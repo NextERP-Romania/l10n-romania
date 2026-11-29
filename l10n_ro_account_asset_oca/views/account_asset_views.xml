@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="account_asset_view_form_l10n_ro" model="ir.ui.view">
+        <field name="name">account.asset.form.l10n.ro</field>
+        <field name="model">account.asset</field>
+        <field
+            name="inherit_id"
+            ref="account_asset_management.account_asset_view_form"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='depreciation_line_ids']/list/field[@name='amount']"
+                position="after"
+            >
+                <field
+                    name="l10n_ro_nondeductible_amount"
+                    optional="show"
+                    readonly="1"
+                />
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Deductibility" name="l10n_ro_deductibility">
+                    <group>
+                        <field name="l10n_ro_saft_class" />
+                    </group>
+                    <p class="text-muted">
+                        The depreciation is booked in full; the part above the monthly cap or not used for the business is a non-deductible expense of the profit tax return (D101). A new line changes the rule from its date on: posted depreciation lines keep their rule.
+                    </p>
+                    <field name="l10n_ro_deductibility_ids">
+                        <list editable="bottom">
+                            <field name="date_from" />
+                            <field name="monthly_cap" />
+                            <field name="deductible_percent" />
+                            <field name="note" />
+                            <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_asset_profile_view_form_l10n_ro" model="ir.ui.view">
+        <field name="name">account.asset.profile.form.l10n.ro</field>
+        <field name="model">account.asset.profile</field>
+        <field
+            name="inherit_id"
+            ref="account_asset_management.account_asset_profile_view_form"
+        />
+        <field name="arch" type="xml">
+            <field name="open_asset" position="after">
+                <field name="l10n_ro_saft_class" />
+                <field name="l10n_ro_currency_id" invisible="1" />
+                <field name="l10n_ro_deductible_monthly_cap" />
+                <field name="l10n_ro_deductible_percent" />
+            </field>
+        </field>
+    </record>
+</odoo>
