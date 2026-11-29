@@ -5,7 +5,7 @@
 from collections import defaultdict
 from contextlib import contextmanager
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.fields import Command
 from odoo.tools import float_compare
 
@@ -28,6 +28,37 @@ class AccountMove(models.Model):
         copy=False,
         readonly=True,
     )
+
+    l10n_ro_nondeductible_account_warning = fields.Char(
+        compute="_compute_l10n_ro_nondeductible_account_warning",
+        string="Romania - Non Deductible Account Warning",
+    )
+
+    @api.depends(
+        "move_type",
+        "invoice_line_ids.account_id",
+        "invoice_line_ids.deductible_amount",
+        "invoice_line_ids.l10n_ro_nondeductible_situation_id",
+    )
+    def _compute_l10n_ro_nondeductible_account_warning(self):
+        """Accounts of non-deductible lines that have no non-deductible
+        account: the non-deductible part then stays on the same account."""
+        for move in self:
+            accounts = self.env["account.account"]
+            if move.is_purchase_document(include_receipts=True):
+                for line in move.invoice_line_ids:
+                    situation = line.l10n_ro_nondeductible_situation_id
+                    if (
+                        line.display_type == "product"
+                        and line.account_id
+                        and line.deductible_amount < 100
+                        and not situation.expense_account_id
+                        and not line.account_id.l10n_ro_nondeductible_account_id
+                    ):
+                        accounts |= line.account_id
+            move.l10n_ro_nondeductible_account_warning = (
+                ", ".join(accounts.mapped("display_name")) if accounts else False
+            )
 
     def _post(self, soft=True):
         # Realize the deferred non-deductibility on the cash-basis entry that

@@ -111,8 +111,12 @@ class AccountMoveLine(models.Model):
                 vals["deductible_amount"] = deductible
             if vals:
                 # One write: the invoice sync must not run between the tax
-                # and the deductibility change.
-                line.write(vals)
+                # and the deductibility change. In the form (onchange) the
+                # line is a new record: assign, never write.
+                if line._origin == line:
+                    line.write(vals)
+                else:
+                    line.update(vals)
 
     @api.onchange("l10n_ro_nondeductible_situation_id")
     def _onchange_l10n_ro_nondeductible_situation_id(self):

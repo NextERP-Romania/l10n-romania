@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="rule_nondeductible_situation_company" model="ir.rule">
+        <field name="name">Non deductible situation: multi-company</field>
+        <field name="model_id" ref="model_l10n_ro_nondeductible_situation" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_nondeductible_situation_tax_company" model="ir.rule">
+        <field name="name">Non deductible situation tax mapping: multi-company</field>
+        <field name="model_id" ref="model_l10n_ro_nondeductible_situation_tax" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
