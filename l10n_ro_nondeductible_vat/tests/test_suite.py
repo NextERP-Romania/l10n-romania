@@ -34,8 +34,9 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                 "product_uom_qty": qty,
                 "location_id": self.location.id,
                 "location_dest_id": consume_location.id,
-                "l10n_ro_nondeductible_percent": percent,
-                "l10n_ro_nondeductible_tax_id": self.tax.id,
+                "l10n_ro_nondeductible_situation_id": self._situation(
+                    percent, [(self.tax, self.tax)]
+                ).id,
             }
         )
         move._action_confirm()
@@ -123,8 +124,9 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                 "product_uom_qty": 1,
                 "location_id": self.location.id,
                 "location_dest_id": consume_location.id,
-                "l10n_ro_nondeductible_percent": percent,
-                "l10n_ro_nondeductible_tax_id": tax.id,
+                "l10n_ro_nondeductible_situation_id": self._situation(
+                    percent, [(self.tax, tax)]
+                ).id,
             }
         )
         move._action_confirm()
@@ -220,8 +222,9 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
         quant = quant.with_context(inventory_mode=True)
         quant.write(
             {
-                "l10n_ro_nondeductible_tax_id": self.tax.id,
-                "l10n_ro_nondeductible_percent": percent,
+                "l10n_ro_nondeductible_situation_id": self._situation(
+                    percent, [(self.tax, self.tax)]
+                ).id,
                 "inventory_quantity": counted,
             }
         )
@@ -388,8 +391,9 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                 "product_uom_qty": 1,
                 "location_id": self.location.id,
                 "location_dest_id": customers_location.id,
-                "l10n_ro_nondeductible_percent": "50",
-                "l10n_ro_nondeductible_tax_id": self.tax.id,
+                "l10n_ro_nondeductible_situation_id": self._situation(
+                    "50", [(self.tax, self.tax)]
+                ).id,
             }
         )
         move._action_confirm()
@@ -792,17 +796,22 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
         )
 
     # --- non-deductible situations ---
-    def _situation(self, percent, usage="all", mapping=None):
+    def _situation(self, percent, mapping=None, expense=None):
         return self.env["l10n.ro.nondeductible.situation"].create(
             {
-                "name": f"Situation {percent} {usage}",
-                "usage": usage,
+                "name": f"Situation {percent}",
                 "vat_nondeductible_percent": percent,
+                "expense_nondeductible_percent": expense or percent,
                 "tax_mapping_ids": [
                     Command.create({"tax_src_id": src.id, "tax_dest_id": dest.id})
                     for src, dest in (mapping or [])
                 ],
             }
+        )
+
+    def _d101(self, move, row="33"):
+        return self.env["l10n.ro.nondeductible.situation"]._l10n_ro_d101_expenses(
+            move.company_id, move.date, move.date, row
         )
 
     def _regular_tax(self):
@@ -839,32 +848,32 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
             }
         )
 
-    def test_situation_from_product_sets_tax_and_deductibility(self):
-        """The bill line gets the situation of the product: the regular tax
+    def test_situation_sets_tax_and_deductibility(self):
+        """The situation chosen on the bill line: the regular tax
         becomes the non-deductible one and the line is 50% deductible."""
         regular = self._regular_tax()
-        situation = self._situation("50", "invoice", [(regular, self.tax)])
+        situation = self._situation("50", [(regular, self.tax)])
         product = self.env["product.product"].create(
             {
                 "name": "Fuel car",
                 "type": "service",
                 "supplier_taxes_id": [Command.set(regular.ids)],
-                "l10n_ro_nondeductible_situation_id": situation.id,
             }
         )
-        bill = self._bill(product)
+        bill = self._bill(product, situation)
         line = bill.invoice_line_ids
         self.assertEqual(line.l10n_ro_nondeductible_situation_id, situation)
         self.assertEqual(line.tax_ids, self.tax)
         self.assertEqual(line.deductible_amount, 50)
-        # Non-deductible expense for the profit tax return: 50 + 10.5
-        flagged = bill.line_ids.filtered("l10n_ro_nondeductible_expense")
-        self.assertAlmostEqual(sum(flagged.mapped("balance")), 60.5)
-        self.assertEqual(flagged.l10n_ro_nondeductible_situation_id, situation)
+        # D101: 50% of the expense with its non-deductible VAT, (100 + 10.5)
+        bill.action_post()
+        self.assertAlmostEqual(self._d101(bill), 55.25)
+        situation.expense_nondeductible_percent = "100"
+        self.assertAlmostEqual(self._d101(bill), 110.5)
 
     def test_situation_removed_restores_regular_tax(self):
         regular = self._regular_tax()
-        situation = self._situation("100", "invoice", [(regular, self.tax)])
+        situation = self._situation("100", [(regular, self.tax)])
         product = self.env["product.product"].create(
             {
                 "name": "Gift",
@@ -898,7 +907,7 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                     "tag_ids": [Command.clear()],
                 }
             )
-        situation = self._situation("50", "invoice", [(regular, split_tax)])
+        situation = self._situation("50", [(regular, split_tax)])
         product = self.env["product.product"].create(
             {
                 "name": "Fuel 2",
@@ -915,7 +924,7 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
 
     def test_situation_on_consumption(self):
         """On a consumption the situation gives the tax and the percent."""
-        situation = self._situation("50", "stock", [(self.tax, self.tax)])
+        situation = self._situation("50", [(self.tax, self.tax)])
         self.product_fifo.supplier_taxes_id = self.tax
         consume_location = self.env.company.l10n_ro_consume_location_id
         move = self.env["stock.move"].create(
@@ -927,8 +936,8 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                 "l10n_ro_nondeductible_situation_id": situation.id,
             }
         )
-        self.assertEqual(move.l10n_ro_nondeductible_tax_id, self.tax)
-        self.assertEqual(move.l10n_ro_nondeductible_percent, "50")
+        self.assertEqual(move._l10n_ro_nondeductible_tax(), self.tax)
+        self.assertEqual(move._l10n_ro_nondeductible_percent(), 50)
         move._action_confirm()
         move._action_assign()
         move._set_quantity_done(1)
@@ -936,27 +945,8 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
         move._action_done()
         self._assert_consume_50(move.account_move_id)
 
-    def test_situation_from_picking_type(self):
-        situation = self._situation("100", "stock", [(self.tax, self.tax)])
-        picking_type = self.env["stock.picking.type"].search(
-            [("code", "=", "internal"), ("company_id", "=", self.env.company.id)],
-            limit=1,
-        )
-        picking_type.l10n_ro_nondeductible_situation_id = situation
-        move = self.env["stock.move"].create(
-            {
-                "product_id": self.product_fifo.id,
-                "product_uom_qty": 1,
-                "location_id": self.location.id,
-                "location_dest_id": self.env.company.l10n_ro_consume_location_id.id,
-                "picking_type_id": picking_type.id,
-            }
-        )
-        self.assertEqual(move.l10n_ro_nondeductible_situation_id, situation)
-        self.assertEqual(move.l10n_ro_nondeductible_percent, "100")
-
     def test_situation_on_inventory_loss(self):
-        situation = self._situation("100", "stock", [(self.tax, self.tax)])
+        situation = self._situation("100", [(self.tax, self.tax)])
         self.product_fifo.supplier_taxes_id = self.tax
         quant = self.env["stock.quant"]._gather(self.product_fifo, self.location)
         quant = quant.with_context(inventory_mode=True)
@@ -994,11 +984,8 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                 [("company_id", "=", self.env.company.id)]
             )
         self.assertEqual(len(situations), 5)
-        self.assertEqual(
-            situations.filtered(lambda s: s.stock_vat_treatment == "collect").usage,
-            "stock",
-        )
-        self.assertEqual(set(situations.mapped("usage")), {"invoice", "stock"})
+        car = situations.filtered(lambda s: s.vat_nondeductible_percent == "50")
+        self.assertEqual(car.expense_nondeductible_percent, "50")
 
     def _dump_signature(self, move, display_types):
         return sorted(
@@ -1011,16 +998,15 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
         """A credit note reverses the bill: the non-deductible expense and
         VAT go back with the opposite sign."""
         regular = self._regular_tax()
-        situation = self._situation("50", "invoice", [(regular, self.tax)])
+        situation = self._situation("50", [(regular, self.tax)])
         product = self.env["product.product"].create(
             {
                 "name": "Fuel refund",
                 "type": "service",
                 "supplier_taxes_id": [Command.set(regular.ids)],
-                "l10n_ro_nondeductible_situation_id": situation.id,
             }
         )
-        bill = self._bill(product)
+        bill = self._bill(product, situation)
         bill.action_post()
         wizard = (
             self.env["account.move.reversal"]
@@ -1043,7 +1029,7 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
     def test_situation_consumption_return_reverses(self):
         """The return of a non-deductible consumption takes its situation,
         tax and percent, and reverses the VAT adjustment."""
-        situation = self._situation("50", "stock", [(self.tax, self.tax)])
+        situation = self._situation("50", [(self.tax, self.tax)])
         self.product_fifo.supplier_taxes_id = self.tax
         consume_location = self.env.company.l10n_ro_consume_location_id
         move = self.env["stock.move"].create(
@@ -1069,8 +1055,8 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
             }
         )
         self.assertEqual(ret.l10n_ro_nondeductible_situation_id, situation)
-        self.assertEqual(ret.l10n_ro_nondeductible_tax_id, self.tax)
-        self.assertEqual(ret.l10n_ro_nondeductible_percent, "50")
+        self.assertEqual(ret._l10n_ro_nondeductible_tax(), self.tax)
+        self.assertEqual(ret._l10n_ro_nondeductible_percent(), 50)
         ret._action_confirm()
         ret._action_assign()
         ret._set_quantity_done(1)
@@ -1131,17 +1117,9 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                 "refund_repartition_line_ids": rep_lines(),
             }
         )
-        situation = self._situation("100", "stock", [(self.tax, sale_tax)])
-        situation.write(
-            {
-                "stock_vat_treatment": "collect",
-                "self_invoice_journal_id": self.env["l10n.ro.nondeductible.situation"]
-                ._l10n_ro_self_invoice_journal(self.env.company)
-                .id,
-            }
-        )
+        situation = self._situation("100", [(self.tax, sale_tax)])
+        situation.stock_vat_treatment = "collect"
         self.product_fifo.supplier_taxes_id = self.tax
-        self.product_fifo.l10n_ro_nondeductible_situation_id = situation
 
         order = self.env["sale.order"].create(
             {
@@ -1157,18 +1135,22 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                 ],
             }
         )
-        self.assertEqual(order.order_line.l10n_ro_nondeductible_situation_id, situation)
         order.action_confirm()
         picking = order.picking_ids
         move = picking.move_ids
-        self.assertEqual(move.l10n_ro_nondeductible_situation_id, situation)
-        self.assertEqual(move.l10n_ro_nondeductible_tax_id, sale_tax)
+        # The situation is chosen on the delivery note.
+        move.l10n_ro_nondeductible_situation_id = situation
+        self.assertEqual(move._l10n_ro_nondeductible_tax(), sale_tax)
         move.quantity = 1
         move.picked = True
         picking.button_validate()
 
         invoice = move.l10n_ro_self_invoice_id
         self.assertTrue(invoice)
+        self.assertEqual(picking.l10n_ro_self_invoice_count, 1)
+        self.assertEqual(
+            picking.action_view_l10n_ro_self_invoices()["res_id"], invoice.id
+        )
         self.assertEqual(invoice.state, "draft")
         self.assertEqual(invoice.move_type, "out_invoice")
         self.assertEqual(invoice.partner_id, self.env.company.partner_id)
@@ -1192,8 +1174,8 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
         )
         self.assertAlmostEqual(vat_line.balance, -21.0)
         self.assertEqual(vat_line.tax_tag_ids.mapped("name"), ["09 - VAT"])
-        flagged = lines.filtered("l10n_ro_nondeductible_expense")
-        self.assertAlmostEqual(sum(flagged.mapped("balance")), 21.0)
+        # D101: the collected VAT booked as expense.
+        self.assertAlmostEqual(self._d101(invoice), 21.0)
         nd_account = self.env.company.l10n_ro_nondeductible_account_id
         self.assertAlmostEqual(
             sum(
@@ -1202,6 +1184,17 @@ class TestNonDeductibleVAT(TestNondeductibleCommon):
                 )
             ),
             21.0,
+        )
+        # Booked through the revenue of the product, closed to nothing.
+        revenue_account = invoice.invoice_line_ids.account_id
+        self.assertEqual(revenue_account.account_type, "income")
+        self.assertAlmostEqual(
+            sum(
+                lines.filtered(lambda aml: aml.account_id == revenue_account).mapped(
+                    "balance"
+                )
+            ),
+            0.0,
         )
 
         return_wizard = self.env["stock.return.picking"].create(

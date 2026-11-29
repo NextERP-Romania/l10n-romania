@@ -12,21 +12,9 @@ class StockQuant(models.Model):
     l10n_ro_nondeductible_situation_id = fields.Many2one(
         "l10n.ro.nondeductible.situation",
         string="Non Deductible Situation",
-        domain="[('usage', 'in', ('stock', 'all'))]",
         copy=False,
         help="Why the missing quantity is non-deductible, e.g. an inventory "
         "loss that cannot be attributed. Empty: no VAT adjustment.",
-    )
-    l10n_ro_nondeductible_tax_id = fields.Many2one(
-        "account.tax",
-        string="Non Deductible Tax",
-        domain=[("l10n_ro_is_nondeductible", "=", True)],
-        copy=False,
-    )
-    l10n_ro_nondeductible_percent = fields.Selection(
-        [("0", "Deductible"), ("50", "50% Nondeductible"), ("100", "Nondeductible")],
-        string="Deductibility",
-        default="0",
     )
 
     def _get_inventory_move_values(
@@ -44,15 +32,6 @@ class StockQuant(models.Model):
             res["l10n_ro_nondeductible_situation_id"] = (
                 self.l10n_ro_nondeductible_situation_id.id
             )
-        elif self.l10n_ro_nondeductible_tax_id:
-            nd_tax = self.l10n_ro_nondeductible_tax_id
-            nd_perc = self.l10n_ro_nondeductible_percent
-            res.update(
-                {
-                    "l10n_ro_nondeductible_tax_id": nd_tax.id,
-                    "l10n_ro_nondeductible_percent": nd_perc,
-                }
-            )
         return res
 
     @api.model
@@ -62,8 +41,6 @@ class StockQuant(models.Model):
         res = super()._get_inventory_fields_create()
         res += [
             "l10n_ro_nondeductible_situation_id",
-            "l10n_ro_nondeductible_tax_id",
-            "l10n_ro_nondeductible_percent",
             "is_l10n_ro_record",
         ]
         return res
@@ -75,25 +52,15 @@ class StockQuant(models.Model):
         res = super()._get_inventory_fields_write()
         res += [
             "l10n_ro_nondeductible_situation_id",
-            "l10n_ro_nondeductible_tax_id",
-            "l10n_ro_nondeductible_percent",
             "is_l10n_ro_record",
         ]
         return res
 
     def _apply_inventory(self, date=None):
-        nondeductible = self.filtered(
-            lambda q: q.l10n_ro_nondeductible_situation_id
-            or q.l10n_ro_nondeductible_tax_id
-        )
+        nondeductible = self.filtered(lambda q: q.l10n_ro_nondeductible_situation_id)
         if nondeductible:
             self = self.with_context(l10n_ro_exclude_from_stock=True)
         res = super()._apply_inventory(date=date)
         if nondeductible:
-            nondeductible.write(
-                {
-                    "l10n_ro_nondeductible_situation_id": False,
-                    "l10n_ro_nondeductible_tax_id": False,
-                }
-            )
+            nondeductible.l10n_ro_nondeductible_situation_id = False
         return res

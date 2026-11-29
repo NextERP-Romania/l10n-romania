@@ -7,11 +7,10 @@
             <list>
                 <field name="sequence" widget="handle" />
                 <field name="name" />
-                <field name="usage" />
                 <field name="vat_nondeductible_percent" />
                 <field name="stock_vat_treatment" optional="show" />
+                <field name="expense_nondeductible_percent" />
                 <field name="d101_row" optional="show" />
-                <field name="expense_account_id" optional="show" />
                 <field name="company_id" groups="base.group_multi_company" />
             </list>
         </field>
@@ -44,30 +43,21 @@
                         </h1>
                     </div>
                     <group>
-                        <group>
-                            <field name="usage" />
+                        <group string="VAT">
+                            <field name="vat_nondeductible_percent" />
+                            <field name="stock_vat_treatment" />
+                        </group>
+                        <group string="Expense (profit tax)">
+                            <field name="expense_nondeductible_percent" />
                             <field
-                                name="stock_vat_treatment"
-                                invisible="usage == 'invoice'"
-                            />
-                            <field
-                                name="vat_nondeductible_percent"
-                                invisible="stock_vat_treatment == 'collect' and usage == 'stock'"
+                                name="d101_row"
+                                invisible="expense_nondeductible_percent == '0'"
                             />
                         </group>
-                        <group>
-                            <field name="expense_account_id" />
-                            <field name="d101_row" />
-                            <field
-                                name="d101_vat_share"
-                                invisible="d101_row == 'none' or vat_nondeductible_percent == '100'"
-                            />
-                            <field
-                                name="company_id"
-                                groups="base.group_multi_company"
-                            />
-                            <field name="active" invisible="1" />
-                        </group>
+                    </group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company" />
+                        <field name="active" invisible="1" />
                     </group>
                     <notebook>
                         <page string="Tax Mapping" name="tax_mapping">
@@ -111,46 +101,14 @@
         sequence="30"
     />
 
-    <record id="product_template_form_view_nondeductible" model="ir.ui.view">
-        <field name="name">product.template.form.l10n.ro.nondeductible</field>
-        <field name="model">product.template</field>
-        <field name="inherit_id" ref="account.product_template_form_view" />
+    <record id="view_account_journal_form_self_invoice" model="ir.ui.view">
+        <field name="name">account.journal.form.l10n.ro.self.invoice</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form" />
         <field name="arch" type="xml">
-            <field name="supplier_taxes_id" position="after">
-                <field name="l10n_ro_nondeductible_situation_id" />
+            <field name="code" position="after">
+                <field name="l10n_ro_self_invoice" invisible="type != 'sale'" />
             </field>
-        </field>
-    </record>
-
-    <record id="view_picking_type_form_nondeductible" model="ir.ui.view">
-        <field name="name">stock.picking.type.form.l10n.ro.nondeductible</field>
-        <field name="model">stock.picking.type</field>
-        <field name="inherit_id" ref="stock.view_picking_type_form" />
-        <field name="arch" type="xml">
-            <field name="sequence_code" position="after">
-                <field
-                    name="l10n_ro_nondeductible_situation_id"
-                    invisible="code != 'internal'"
-                />
-            </field>
-        </field>
-    </record>
-    <record id="view_order_form_nondeductible" model="ir.ui.view">
-        <field name="name">sale.order.form.l10n.ro.nondeductible</field>
-        <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_form" />
-        <field name="arch" type="xml">
-            <xpath
-                expr="//field[@name='order_line']/list/field[@name='price_unit']"
-                position="before"
-            >
-                <field
-                    name="l10n_ro_nondeductible_situation_id"
-                    string="Given Free"
-                    optional="hide"
-                    options="{'no_create': True}"
-                />
-            </xpath>
         </field>
     </record>
 
@@ -160,10 +118,6 @@
         <field name="inherit_id" ref="account.view_move_form" />
         <field name="arch" type="xml">
             <field name="ref" position="after">
-                <field
-                    name="l10n_ro_is_self_invoice"
-                    invisible="not l10n_ro_is_self_invoice"
-                />
                 <field
                     name="l10n_ro_self_invoice_closing_id"
                     invisible="not l10n_ro_self_invoice_closing_id"

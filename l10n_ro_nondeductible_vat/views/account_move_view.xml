@@ -17,8 +17,7 @@
                     class="fw-bold"
                 />:
                     the non-deductible part stays on the same account. Set the
-                    non-deductible account on the account or on the
-                    non-deductible situation.
+                    non-deductible account on the account.
                 </div>
             </xpath>
             <xpath expr="//field[@name='price_subtotal']" position="before">

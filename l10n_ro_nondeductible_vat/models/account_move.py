@@ -14,14 +14,6 @@ class AccountMove(models.Model):
     _name = "account.move"
     _inherit = ["account.move", "l10n.ro.mixin"]
 
-    l10n_ro_is_self_invoice = fields.Boolean(
-        string="Romania - Self-Invoice",
-        copy=False,
-        readonly=True,
-        help="Self-invoice in the name of the company collecting the VAT of "
-        "goods given away free of charge; posting it books the VAT on the "
-        "non-deductible VAT expense.",
-    )
     l10n_ro_self_invoice_closing_id = fields.Many2one(
         "account.move",
         string="Romania - Self-Invoice Closing Entry",
@@ -47,12 +39,10 @@ class AccountMove(models.Model):
             accounts = self.env["account.account"]
             if move.is_purchase_document(include_receipts=True):
                 for line in move.invoice_line_ids:
-                    situation = line.l10n_ro_nondeductible_situation_id
                     if (
                         line.display_type == "product"
                         and line.account_id
                         and line.deductible_amount < 100
-                        and not situation.expense_account_id
                         and not line.account_id.l10n_ro_nondeductible_account_id
                     ):
                         accounts |= line.account_id
@@ -68,15 +58,17 @@ class AccountMove(models.Model):
         self._l10n_ro_split_cash_basis_non_deductible()
         posted = super()._post(soft=soft)
         posted.filtered(
-            lambda m: m.l10n_ro_is_self_invoice
+            lambda m: m.journal_id.l10n_ro_self_invoice
+            and m.is_sale_document()
             and not m.l10n_ro_self_invoice_closing_id
         )._l10n_ro_close_self_invoice()
         return posted
 
     def _l10n_ro_close_self_invoice(self):
         """Nobody pays a self-invoice: its receivable on the company is
-        closed against the account of its lines (635), so the net effect is
-        the VAT collected on the non-deductible VAT expense (635 = 4427)."""
+        closed against its revenue (the value of the goods) and against the
+        non-deductible VAT expense (the VAT), so the net effect is the VAT
+        collected on the expense (635 = 4427) and no revenue."""
         for invoice in self:
             receivable = invoice.line_ids.filtered(
                 lambda line: line.display_type == "payment_term"
@@ -84,10 +76,52 @@ class AccountMove(models.Model):
             amount = sum(receivable.mapped("balance"))
             if invoice.currency_id.is_zero(amount):
                 continue
-            expense_account = invoice.invoice_line_ids[:1].account_id
+            situation = invoice.invoice_line_ids[:1].l10n_ro_nondeductible_situation_id
+            vat_account = invoice.company_id.l10n_ro_nondeductible_account_id
             journal = self.env["account.journal"].search(
                 [("company_id", "=", invoice.company_id.id), ("type", "=", "general")],
                 limit=1,
+            )
+            name = invoice.name
+            partner = invoice.partner_id.id
+            lines = []
+            revenue = 0.0
+            for line in invoice.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+            ):
+                revenue -= line.balance
+                lines.append(
+                    Command.create(
+                        {
+                            "account_id": line.account_id.id,
+                            "partner_id": partner,
+                            "name": line.name,
+                            "balance": -line.balance,
+                        }
+                    )
+                )
+            vat = amount - revenue
+            if not invoice.currency_id.is_zero(vat):
+                lines.append(
+                    Command.create(
+                        {
+                            "account_id": vat_account.id,
+                            "partner_id": partner,
+                            "name": name,
+                            "balance": vat,
+                            "l10n_ro_nondeductible_situation_id": situation.id,
+                        }
+                    )
+                )
+            lines.append(
+                Command.create(
+                    {
+                        "account_id": receivable.account_id[:1].id,
+                        "partner_id": partner,
+                        "name": name,
+                        "balance": -amount,
+                    }
+                )
             )
             closing = self.create(
                 {
@@ -95,30 +129,7 @@ class AccountMove(models.Model):
                     "journal_id": journal.id,
                     "date": invoice.date,
                     "ref": self.env._("Closing of self-invoice %s", invoice.name),
-                    "line_ids": [
-                        Command.create(
-                            {
-                                "account_id": expense_account.id,
-                                "partner_id": invoice.partner_id.id,
-                                "name": invoice.name,
-                                "balance": amount,
-                                "l10n_ro_nondeductible_situation_id": (
-                                    invoice.invoice_line_ids[
-                                        :1
-                                    ].l10n_ro_nondeductible_situation_id.id
-                                ),
-                                "l10n_ro_nondeductible_expense": True,
-                            }
-                        ),
-                        Command.create(
-                            {
-                                "account_id": receivable.account_id[:1].id,
-                                "partner_id": invoice.partner_id.id,
-                                "name": invoice.name,
-                                "balance": -amount,
-                            }
-                        ),
-                    ],
+                    "line_ids": lines,
                 }
             )
             closing._post(soft=False)
@@ -459,12 +470,7 @@ class AccountMove(models.Model):
                     }
                 )
                 non_deductible_acc = line.account_id
-                situation_account = (
-                    line.l10n_ro_nondeductible_situation_id.expense_account_id
-                )
-                if situation_account:
-                    non_deductible_acc = situation_account
-                elif non_deductible_acc.l10n_ro_nondeductible_account_id:
+                if non_deductible_acc.l10n_ro_nondeductible_account_id:
                     non_deductible_acc = (
                         non_deductible_acc.l10n_ro_nondeductible_account_id
                     )
@@ -481,7 +487,6 @@ class AccountMove(models.Model):
                         "l10n_ro_nondeductible_situation_id": (
                             line.l10n_ro_nondeductible_situation_id.id
                         ),
-                        "l10n_ro_nondeductible_expense": True,
                         "name": self.env._("private part"),
                         "analytic_distribution": line.analytic_distribution,
                         "balance": non_deductible_base,
@@ -613,11 +618,10 @@ class AccountMove(models.Model):
                                     line.l10n_ro_nondeductible_situation_id.id
                                 ),
                                 "name": f"{tax.name} (non-deductible total)",
-                                "l10n_ro_nondeductible_expense": True,
                                 "balance": tax_line_amount * move.direction_sign,
                                 "amount_currency": tax_line_amount
                                 * move.direction_sign,
-                                "sequence": max(move.line_ids.mapped("sequence")) + 2,
+                                "sequence": (max(move.line_ids.mapped("sequence")) + 2),
                                 "l10n_ro_non_deductible_line_id": line.id,
                                 "tax_tag_ids": [
                                     Command.set(

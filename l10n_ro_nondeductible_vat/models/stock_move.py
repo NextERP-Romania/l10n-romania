@@ -16,7 +16,6 @@ class StockMove(models.Model):
         store=True,
         readonly=False,
         check_company=True,
-        domain="[('usage', 'in', ('stock', 'all'))]",
         copy=False,
     )
     l10n_ro_self_invoice_id = fields.Many2one(
@@ -27,74 +26,48 @@ class StockMove(models.Model):
         help="Self-invoice that collects the VAT of the goods given away free "
         "of charge.",
     )
-    l10n_ro_nondeductible_tax_id = fields.Many2one(
-        "account.tax",
-        string="Romania - Non Deductible Tax",
-        compute="_compute_l10n_ro_nondeductible_tax",
-        store=True,
-        readonly=False,
-        copy=False,
-    )
-    l10n_ro_nondeductible_percent = fields.Selection(
-        [("0", "Deductible"), ("50", "50% Nondeductible"), ("100", "Nondeductible")],
-        string="Romania - Non Deductible Percent",
-        compute="_compute_l10n_ro_nondeductible_tax",
-        store=True,
-        readonly=False,
-        # Computed with the tax: a value copied here would stop the tax
-        # from being computed on a return.
-        copy=False,
-    )
     l10n_ro_nondeductible_usage = fields.Boolean(
         compute="_compute_l10n_ro_nondeductible_usage",
         string="Romania - Allow Non Deductible",
     )
 
-    @api.depends("picking_type_id", "origin_returned_move_id")
+    @api.depends("origin_returned_move_id")
     def _compute_l10n_ro_nondeductible_situation_id(self):
+        """Chosen on the move (or on the inventory line); a return keeps the
+        situation of its origin move."""
         for move in self:
             origin = move.origin_returned_move_id
             move.l10n_ro_nondeductible_situation_id = (
                 origin.l10n_ro_nondeductible_situation_id
-                or move.picking_type_id.l10n_ro_nondeductible_situation_id
                 or move.l10n_ro_nondeductible_situation_id
             )
 
-    @api.depends(
-        "l10n_ro_nondeductible_situation_id", "product_id", "origin_returned_move_id"
-    )
-    def _compute_l10n_ro_nondeductible_tax(self):
-        """The situation gives the tax (the non-deductible tax mapped from
-        the purchase tax of the product) and the percent. A return reverses
-        its origin move with the same tax and percent."""
-        for move in self:
-            origin = move.origin_returned_move_id
-            if origin.l10n_ro_nondeductible_tax_id:
-                move.l10n_ro_nondeductible_tax_id = origin.l10n_ro_nondeductible_tax_id
-                move.l10n_ro_nondeductible_percent = (
-                    origin.l10n_ro_nondeductible_percent
-                )
-                continue
-            situation = move.l10n_ro_nondeductible_situation_id
-            if not situation:
-                move.l10n_ro_nondeductible_tax_id = move.l10n_ro_nondeductible_tax_id
-                move.l10n_ro_nondeductible_percent = (
-                    move.l10n_ro_nondeductible_percent or "0"
-                )
-                continue
-            company = move.company_id or self.env.company
-            taxes = move.product_id.with_company(company).supplier_taxes_id.filtered(
-                lambda t, c=company: t.company_id == c and t.amount_type != "fixed"
-            )
-            tax = situation._map_taxes(taxes)[:1]
-            if not tax:
-                tax = situation.tax_mapping_ids[:1].tax_dest_id
-            move.l10n_ro_nondeductible_tax_id = tax
-            if situation.stock_vat_treatment == "collect":
-                # The VAT is collected, the deduction is not adjusted.
-                move.l10n_ro_nondeductible_percent = "0"
-            else:
-                move.l10n_ro_nondeductible_percent = situation.vat_nondeductible_percent
+    def _l10n_ro_nondeductible_tax(self):
+        """Non-deductible tax of the move, from its situation: the purchase
+        tax of the product mapped by the situation (a sale tax when the VAT
+        is collected). None when the VAT stays deducted."""
+        self.ensure_one()
+        situation = self.l10n_ro_nondeductible_situation_id
+        if not situation or (
+            situation.stock_vat_treatment == "adjust"
+            and situation.vat_nondeductible_percent == "0"
+        ):
+            return self.env["account.tax"]
+        company = self.company_id or self.env.company
+        taxes = self.product_id.with_company(company).supplier_taxes_id.filtered(
+            lambda t, c=company: t.company_id == c and t.amount_type != "fixed"
+        )
+        mapped = situation._map_taxes(taxes) - taxes
+        return mapped[:1] or situation.tax_mapping_ids[:1].tax_dest_id
+
+    def _l10n_ro_nondeductible_percent(self):
+        """Non-deductible percent of the VAT adjusted on the move (0 when the
+        VAT is collected through a self-invoice)."""
+        self.ensure_one()
+        situation = self.l10n_ro_nondeductible_situation_id
+        if not situation or situation.stock_vat_treatment == "collect":
+            return 0
+        return int(situation.vat_nondeductible_percent)
 
     def _l10n_ro_checkUsageLocation(self, listUsageLocation):
         permit_location_usage = ["usage_giving", "consume", "inventory"]
@@ -118,7 +91,7 @@ class StockMove(models.Model):
         # keeps only the non-deductible reversal. This mirrors what
         # stock.quant._apply_inventory does for inventory adjustments.
         if any(
-            move.is_l10n_ro_record and move.l10n_ro_nondeductible_tax_id
+            move.is_l10n_ro_record and move._l10n_ro_nondeductible_tax()
             for move in self
         ):
             self = self.with_context(l10n_ro_exclude_from_stock=True)
@@ -127,7 +100,7 @@ class StockMove(models.Model):
     def _l10n_ro_is_vat_collection(self):
         return (
             self.l10n_ro_nondeductible_situation_id.stock_vat_treatment == "collect"
-            and self.l10n_ro_nondeductible_tax_id.type_tax_use == "sale"
+            and self._l10n_ro_nondeductible_tax().type_tax_use == "sale"
         )
 
     def _get_account_move_line_vals(self):
@@ -137,7 +110,9 @@ class StockMove(models.Model):
             # The VAT is collected through the self-invoice, see
             # ``_l10n_ro_create_self_invoices``.
             return res
-        if self.is_l10n_ro_record and self.l10n_ro_nondeductible_tax_id:
+        nd_tax = self.is_l10n_ro_record and self._l10n_ro_nondeductible_tax()
+        deductible = 100 - self._l10n_ro_nondeductible_percent()
+        if nd_tax:
             for line in res:
                 account = self.env["account.account"].browse(line["account_id"])
                 if account.account_type == "expense":
@@ -146,9 +121,8 @@ class StockMove(models.Model):
                             "l10n_ro_nondeductible_situation_id": (
                                 self.l10n_ro_nondeductible_situation_id.id
                             ),
-                            "tax_ids": [(6, 0, [self.l10n_ro_nondeductible_tax_id.id])],
-                            "deductible_amount": 100
-                            - int(self.l10n_ro_nondeductible_percent),
+                            "tax_ids": [(6, 0, nd_tax.ids)],
+                            "deductible_amount": deductible,
                         }
                     )
         return res
@@ -166,8 +140,6 @@ class StockMove(models.Model):
                 "l10n_ro_nondeductible_situation_id": (
                     move.l10n_ro_nondeductible_situation_id.id
                 ),
-                "l10n_ro_nondeductible_tax_id": move.l10n_ro_nondeductible_tax_id.id,
-                "l10n_ro_nondeductible_percent": move.l10n_ro_nondeductible_percent,
             }
         )
         return res
@@ -184,8 +156,9 @@ class StockMove(models.Model):
 
     def _l10n_ro_create_self_invoices(self):
         """One draft self-invoice per picking, in the name of the company, at
-        the cost of the goods; a return gets a credit note. Posting it closes
-        the receivable against the non-deductible VAT expense, see
+        the cost of the goods, on the revenue account of the product; a return
+        gets a credit note. Posting it closes the receivable against the
+        revenue and the non-deductible VAT expense, see
         ``account.move._l10n_ro_close_self_invoice``."""
         groups = {}
         for move in self:
@@ -197,10 +170,7 @@ class StockMove(models.Model):
             groups[key] |= move
         for (picking, situation, is_return), moves in groups.items():
             company = moves.company_id[:1]
-            account = (
-                situation.expense_account_id or company.l10n_ro_nondeductible_account_id
-            )
-            journal = situation.self_invoice_journal_id or self.env[
+            journal = self.env[
                 "l10n.ro.nondeductible.situation"
             ]._l10n_ro_self_invoice_journal(company)
             lines = []
@@ -217,10 +187,8 @@ class StockMove(models.Model):
                             "quantity": qty,
                             "product_uom_id": move.product_uom.id,
                             "price_unit": price_unit,
-                            "account_id": account.id,
-                            "tax_ids": [(6, 0, move.l10n_ro_nondeductible_tax_id.ids)],
+                            "tax_ids": [(6, 0, move._l10n_ro_nondeductible_tax().ids)],
                             "l10n_ro_nondeductible_situation_id": situation.id,
-                            "l10n_ro_nondeductible_expense": True,
                         },
                     )
                 )
@@ -234,7 +202,6 @@ class StockMove(models.Model):
                     "fiscal_position_id": False,
                     "invoice_origin": picking.name or moves[:1].reference,
                     "ref": self.env._("Goods given free of charge"),
-                    "l10n_ro_is_self_invoice": True,
                     "invoice_line_ids": lines,
                 }
             )

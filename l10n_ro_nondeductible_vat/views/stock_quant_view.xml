@@ -11,16 +11,6 @@
                     invisible=" inventory_diff_quantity &gt;= 0.00"
                     options="{'no_create': True}"
                 />
-                <field
-                    name="l10n_ro_nondeductible_tax_id"
-                    invisible=" inventory_diff_quantity &gt;= 0.00"
-                    optional="hide"
-                />
-                <field
-                    name="l10n_ro_nondeductible_percent"
-                    invisible=" inventory_diff_quantity &gt;= 0.00"
-                    optional="hide"
-                />
             </xpath>
         </field>
     </record>

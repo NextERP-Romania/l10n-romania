@@ -24,14 +24,22 @@ CHART_TAX_MAPPING = {
 }
 
 
+_PERCENTS = [("0", "0%"), ("50", "50%"), ("100", "100%")]
+
+_EXPENSE_TYPES = ("expense", "expense_depreciation", "expense_direct_cost")
+
+
 class L10nRoNondeductibleSituation(models.Model):
     """What makes a purchase or a stock exit (partly) non-deductible.
 
     The accountant sets it up once; whoever enters a bill, a consumption or
-    an inventory only picks the situation (or gets it from the product or the
-    operation type). The situation decides the non-deductible percent of the
-    VAT, the non-deductible tax to use (which gives the SAF-T code) and the
-    account of the non-deductible expense."""
+    an inventory only picks the situation. It answers two separate questions:
+
+    * VAT: which share of the VAT is not deducted (the non-deductible tax,
+      which gives the D300 grid and the SAF-T code), and on stock whether the
+      deducted VAT is adjusted or the VAT is collected;
+    * expense: which share of the expense, the non-deductible VAT included,
+      is not deductible for the profit tax, and on which D101 row."""
 
     _name = "l10n.ro.nondeductible.situation"
     _description = "Romania - Non Deductible Situation"
@@ -44,18 +52,23 @@ class L10nRoNondeductibleSituation(models.Model):
     company_id = fields.Many2one(
         "res.company", required=True, default=lambda self: self.env.company
     )
-    usage = fields.Selection(
-        [("invoice", "Bills"), ("stock", "Stock"), ("all", "Bills and stock")],
-        required=True,
-        default="all",
-        help="Where the situation can be chosen: on vendor bill lines, on "
-        "stock moves and inventories, or on both.",
-    )
     vat_nondeductible_percent = fields.Selection(
-        [("50", "50% non-deductible"), ("100", "100% non-deductible")],
+        _PERCENTS,
         string="Non Deductible VAT",
         required=True,
         default="100",
+        help="Share of the VAT that is not deducted. It picks the "
+        "non-deductible tax in the tax mapping (D300 grids 24_2 / 25_2, "
+        "SAF-T code).",
+    )
+    expense_nondeductible_percent = fields.Selection(
+        _PERCENTS,
+        string="Non Deductible Expense",
+        required=True,
+        default="100",
+        help="Share of the expense, the non-deductible VAT booked as expense "
+        "included, that is not deductible for the profit tax: it is reported "
+        "on the profit tax return row below.",
     )
     stock_vat_treatment = fields.Selection(
         [
@@ -81,40 +94,8 @@ class L10nRoNondeductibleSituation(models.Model):
         required=True,
         default="33",
         help="Row of the profit tax return (D101) that receives the "
-        "non-deductible expenses booked with this situation: the "
-        "non-deductible part of the expense and the non-deductible VAT. The "
-        "value the accountant types on the return wins.",
-    )
-    d101_vat_share = fields.Selection(
-        [
-            ("all", "All the non-deductible VAT"),
-            ("limited", "Limited like the expense"),
-        ],
-        string="Non Deductible VAT On The Profit Tax Return",
-        required=True,
-        default="all",
-        help="How much of the non-deductible VAT booked as expense is reported "
-        "as a non-deductible expense on the profit tax return. All: the whole "
-        "non-deductible VAT. Limited like the expense: only the same percent "
-        "as the expense, e.g. 50% for a car with mixed use (the non-deductible "
-        "VAT is part of the car expenses limited to 50%). Depends on how the "
-        "company reads the law.",
-    )
-    self_invoice_journal_id = fields.Many2one(
-        "account.journal",
-        string="Self-Invoice Journal",
-        check_company=True,
-        domain="[('type', '=', 'sale')]",
-        help="Sales journal of the self-invoices that collect the VAT of the "
-        "goods given away free of charge.",
-    )
-    expense_account_id = fields.Many2one(
-        "account.account",
-        string="Non Deductible Expense Account",
-        check_company=True,
-        help="Account of the non-deductible part of the expense. Empty: the "
-        "non-deductible account set on the expense account, else the "
-        "expense account itself.",
+        "non-deductible expenses booked with this situation. The value the "
+        "accountant types on the return wins.",
     )
     tax_mapping_ids = fields.One2many(
         "l10n.ro.nondeductible.situation.tax",
@@ -190,21 +171,33 @@ class L10nRoNondeductibleSituation(models.Model):
     @api.model
     def _l10n_ro_create_default_situations(self):
         """Standard situations for the Romanian companies, with the taxes of
-        the chart mapped. Existing situations are left alone."""
+        the chart mapped, and the non-deductible VAT expense account (635)
+        when the company has none. Existing situations are left alone."""
+        # (name, VAT %, expense %, VAT on stock)
         defaults = [
-            ("Car with mixed use", "invoice", "50", "adjust"),
-            ("Personal use / not related to the business", "invoice", "100", "adjust"),
-            ("Consumption for non-deductible purposes", "stock", "100", "adjust"),
-            ("Inventory loss not attributable", "stock", "100", "adjust"),
-            (
-                "Goods given free of charge above the threshold",
-                "stock",
-                "100",
-                "collect",
-            ),
+            ("Car with mixed use", "50", "50", "adjust"),
+            ("Personal use / not related to the business", "100", "100", "adjust"),
+            ("Consumption for non-deductible purposes", "100", "100", "adjust"),
+            ("Inventory loss not attributable", "100", "100", "adjust"),
+            ("Goods given free of charge above the threshold", "100", "100", "collect"),
         ]
         companies = self.env["res.company"].search([("l10n_ro_accounting", "=", True)])
         for company in companies:
+            if not company.l10n_ro_nondeductible_account_id:
+                # Expense of the non-deductible VAT: 635 (6352 when present).
+                for prefix in ("6352", "635"):
+                    # The account code depends on the company.
+                    accounts = self.env["account.account"].with_company(company)
+                    account = accounts.search(
+                        [
+                            ("company_ids", "in", company.id),
+                            ("code", "=like", f"{prefix}%"),
+                        ],
+                        limit=1,
+                    )
+                    if account:
+                        company.l10n_ro_nondeductible_account_id = account
+                        break
             if self.with_context(active_test=False).search_count(
                 [("company_id", "=", company.id)]
             ):
@@ -213,18 +206,16 @@ class L10nRoNondeductibleSituation(models.Model):
                 [
                     {
                         "name": self.env._(name),
-                        "usage": usage,
-                        "vat_nondeductible_percent": percent,
+                        "vat_nondeductible_percent": vat,
+                        "expense_nondeductible_percent": expense,
                         "stock_vat_treatment": treatment,
                         "company_id": company.id,
                         "sequence": 10 * (seq + 1),
                     }
-                    for seq, (name, usage, percent, treatment) in enumerate(defaults)
+                    for seq, (name, vat, expense, treatment) in enumerate(defaults)
                 ]
             )
-            situations.filtered(
-                lambda s: s.stock_vat_treatment == "collect"
-            ).self_invoice_journal_id = self._l10n_ro_self_invoice_journal(company)
+            self._l10n_ro_self_invoice_journal(company)
             situations.action_fill_tax_mapping()
         return True
 
@@ -235,20 +226,53 @@ class L10nRoNondeductibleSituation(models.Model):
             [
                 ("company_id", "=", company.id),
                 ("type", "=", "sale"),
+                ("l10n_ro_self_invoice", "=", True),
+            ],
+            limit=1,
+        ) or journal_obj.search(
+            [
+                ("company_id", "=", company.id),
+                ("type", "=", "sale"),
                 ("code", "=", "AUTOF"),
             ],
             limit=1,
         )
+        if journal and not journal.l10n_ro_self_invoice:
+            journal.l10n_ro_self_invoice = True
         if not journal:
             journal = journal_obj.create(
                 {
                     "name": self.env._("Self-Invoices"),
                     "code": "AUTOF",
                     "type": "sale",
+                    "l10n_ro_self_invoice": True,
                     "company_id": company.id,
                 }
             )
         return journal
+
+    @api.model
+    def _l10n_ro_d101_expenses(self, company, date_from, date_to, row):
+        """Non-deductible expenses of the period for the D101 ``row``: the
+        expenses booked with a situation of that row (the non-deductible VAT
+        booked as expense included), times its non-deductible expense
+        percent."""
+        groups = self.env["account.move.line"]._read_group(
+            [
+                ("company_id", "=", company.id),
+                ("parent_state", "=", "posted"),
+                ("date", ">=", date_from),
+                ("date", "<=", date_to),
+                ("account_id.account_type", "in", _EXPENSE_TYPES),
+                ("l10n_ro_nondeductible_situation_id.d101_row", "=", row),
+            ],
+            groupby=["l10n_ro_nondeductible_situation_id"],
+            aggregates=["balance:sum"],
+        )
+        return sum(
+            (balance or 0.0) * int(situation.expense_nondeductible_percent) / 100
+            for situation, balance in groups
+        )
 
 
 class L10nRoNondeductibleSituationTax(models.Model):

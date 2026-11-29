@@ -23,20 +23,7 @@ class AccountMoveLine(models.Model):
     l10n_ro_nondeductible_situation_id = fields.Many2one(
         "l10n.ro.nondeductible.situation",
         string="Romania - Non Deductible Situation",
-        compute="_compute_l10n_ro_nondeductible_situation_id",
-        store=True,
-        readonly=False,
-        precompute=True,
         check_company=True,
-        domain="[('usage', 'in', ('invoice', 'all'))]",
-    )
-    l10n_ro_nondeductible_expense = fields.Boolean(
-        string="Romania - Non Deductible Expense",
-        copy=False,
-        readonly=True,
-        help="The journal item is a non-deductible expense of its situation "
-        "(non-deductible part of the expense, non-deductible VAT): it is "
-        "reported on the row of the situation in the profit tax return.",
     )
     l10n_ro_non_deductible_line_id = fields.Many2one(
         "account.move.line",
@@ -61,26 +48,6 @@ class AccountMoveLine(models.Model):
                 "character varying",
             )
         return super()._auto_init()
-
-    @api.depends("product_id")
-    def _compute_l10n_ro_nondeductible_situation_id(self):
-        for line in self:
-            move = line.move_id
-            if (
-                line.display_type in ("product", False)
-                and line.product_id
-                and move.company_id.l10n_ro_accounting
-                and move.is_purchase_document(include_receipts=True)
-            ):
-                product = line.product_id.with_company(move.company_id)
-                situation = product.l10n_ro_nondeductible_situation_id
-                if situation.usage not in ("invoice", "all"):
-                    situation = situation.browse()
-                line.l10n_ro_nondeductible_situation_id = situation
-            else:
-                line.l10n_ro_nondeductible_situation_id = (
-                    line.l10n_ro_nondeductible_situation_id
-                )
 
     def _get_computed_taxes(self):
         taxes = super()._get_computed_taxes()
