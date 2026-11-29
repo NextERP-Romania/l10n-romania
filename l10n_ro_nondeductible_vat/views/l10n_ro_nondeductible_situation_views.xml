@@ -59,6 +59,10 @@
                             <field name="expense_account_id" />
                             <field name="d101_row" />
                             <field
+                                name="d101_vat_share"
+                                invisible="d101_row == 'none' or vat_nondeductible_percent == '100'"
+                            />
+                            <field
                                 name="company_id"
                                 groups="base.group_multi_company"
                             />

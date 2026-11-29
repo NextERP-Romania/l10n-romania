@@ -85,6 +85,21 @@ class L10nRoNondeductibleSituation(models.Model):
         "non-deductible part of the expense and the non-deductible VAT. The "
         "value the accountant types on the return wins.",
     )
+    d101_vat_share = fields.Selection(
+        [
+            ("all", "All the non-deductible VAT"),
+            ("limited", "Limited like the expense"),
+        ],
+        string="Non Deductible VAT On The Profit Tax Return",
+        required=True,
+        default="all",
+        help="How much of the non-deductible VAT booked as expense is reported "
+        "as a non-deductible expense on the profit tax return. All: the whole "
+        "non-deductible VAT. Limited like the expense: only the same percent "
+        "as the expense, e.g. 50% for a car with mixed use (the non-deductible "
+        "VAT is part of the car expenses limited to 50%). Depends on how the "
+        "company reads the law.",
+    )
     self_invoice_journal_id = fields.Many2one(
         "account.journal",
         string="Self-Invoice Journal",
