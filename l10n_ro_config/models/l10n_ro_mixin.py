@@ -75,7 +75,9 @@ class L10nRoMixin(models.AbstractModel):
 
     @api.model
     def _get_view_cache_key(self, view_id=None, view_type="form", **options):
-        key = super()._get_view_cache_key(view_id=view_id, view_type=view_type, **options)
+        key = super()._get_view_cache_key(
+            view_id=view_id, view_type=view_type, **options
+        )
         return key + (self.env.company._check_is_l10n_ro_record(),)
 
     @api.model
