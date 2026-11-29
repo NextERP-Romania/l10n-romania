@@ -375,18 +375,20 @@ ul.auto-toc {
 !! source digest: sha256:eb187fe6d60eace9ac7a41bd1b5003158acd413e6a74c84304923a7d4c1c3c35
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
 <p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Mature" src="https://img.shields.io/badge/maturity-Mature-brightgreen.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/OCA/l10n-romania/tree/19.0/l10n_ro_nondeductible_vat"><img alt="OCA/l10n-romania" src="https://img.shields.io/badge/github-OCA%2Fl10n--romania-lightgray.png?logo=github" /></a> <a class="reference external image-reference" href="https://translation.odoo-community.org/projects/l10n-romania-19-0/l10n-romania-19-0-l10n_ro_nondeductible_vat"><img alt="Translate me on Weblate" src="https://img.shields.io/badge/weblate-Translate%20me-F47D42.png" /></a> <a class="reference external image-reference" href="https://runboat.odoo-community.org/builds?repo=OCA/l10n-romania&amp;target_branch=19.0"><img alt="Try me on Runboat" src="https://img.shields.io/badge/runboat-Try%20me-875A7B.png" /></a></p>
-<p>This module allows you to register non deductible VAT from Invoices or
-Stock Operations.</p>
+<p>This module registers non-deductible VAT on vendor bills, consumptions
+and inventory losses, from a non-deductible situation such as a car with
+mixed use, personal use or an inventory loss that cannot be attributed.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
 <li><a class="reference internal" href="#installation" id="toc-entry-1">Installation</a></li>
-<li><a class="reference internal" href="#usage" id="toc-entry-2">Usage</a></li>
-<li><a class="reference internal" href="#bug-tracker" id="toc-entry-3">Bug Tracker</a></li>
-<li><a class="reference internal" href="#credits" id="toc-entry-4">Credits</a><ul>
-<li><a class="reference internal" href="#authors" id="toc-entry-5">Authors</a></li>
-<li><a class="reference internal" href="#contributors" id="toc-entry-6">Contributors</a></li>
-<li><a class="reference internal" href="#maintainers" id="toc-entry-7">Maintainers</a></li>
+<li><a class="reference internal" href="#configuration" id="toc-entry-2">Configuration</a></li>
+<li><a class="reference internal" href="#usage" id="toc-entry-3">Usage</a></li>
+<li><a class="reference internal" href="#bug-tracker" id="toc-entry-4">Bug Tracker</a></li>
+<li><a class="reference internal" href="#credits" id="toc-entry-5">Credits</a><ul>
+<li><a class="reference internal" href="#authors" id="toc-entry-6">Authors</a></li>
+<li><a class="reference internal" href="#contributors" id="toc-entry-7">Contributors</a></li>
+<li><a class="reference internal" href="#maintainers" id="toc-entry-8">Maintainers</a></li>
 </ul>
 </li>
 </ul>
@@ -402,13 +404,51 @@ Stock Operations.</p>
 <li>install the module</li>
 </ul>
 </div>
+<div class="section" id="configuration">
+<h2><a class="toc-backref" href="#toc-entry-2">Configuration</a></h2>
+<p>Go to <em>Accounting &gt; Configuration &gt; Non Deductible Situations</em>. The
+Romanian companies get five situations on installation: car with mixed
+use (50%), personal use (100%), consumption for non-deductible purposes
+(100%), inventory loss not attributable (100%) and goods given free of
+charge above the threshold (VAT collected through a self-invoice).</p>
+<p>On each situation set:</p>
+<ul class="simple">
+<li>where it is used: bills, stock or both;</li>
+<li>the non-deductible part of the VAT: 50% or 100%;</li>
+<li>the tax mapping: the regular purchase tax and the non-deductible tax
+that replaces it, which gives the SAF-T (D406) code. <em>Fill from the
+chart of accounts</em> maps the taxes of the Romanian chart;</li>
+<li>on stock situations, the VAT treatment: adjust the deducted VAT (635 =
+4426) or collect it through a self-invoice (goods given away free of
+charge), with the sales journal of the self-invoices;</li>
+<li>optionally the account of the non-deductible part of the expense.</li>
+</ul>
+<p>Then set the situation on the products that are usually non-deductible
+(purchase tab) and on the operation types used for non-deductible
+consumptions.</p>
+</div>
 <div class="section" id="usage">
-<h2><a class="toc-backref" href="#toc-entry-2">Usage</a></h2>
-<p>Select the nondeductible tax on invoice line, consume stock move or
-minus inventory.</p>
+<h2><a class="toc-backref" href="#toc-entry-3">Usage</a></h2>
+<p>On a vendor bill line, the situation comes from the product or is chosen
+in the <em>Non Deductible</em> column. The tax and the deductibility of the
+line follow it; clearing the situation brings the regular tax back.</p>
+<p>On a consumption, the situation comes from the operation type or is
+chosen on the move. On an inventory, choose it on the line with the
+missing quantity. The VAT deducted on reception is adjusted (credit
+4426, debit the non-deductible VAT expense) and the expense moves to the
+non-deductible account. The non-deductible base and VAT move from the
+deductible grids to their non-deductible counterpart (24 to 24_2).</p>
+<p>Goods given away free of charge above the legal threshold are delivered
+from a sale order at price 0, with the situation <em>Goods given free of
+charge above the threshold</em> on the line (or on the product). Validating
+the delivery note creates a draft self-invoice in the name of the
+company, at the cost of the goods, with the collected VAT. Posting it
+closes its receivable against the non-deductible VAT expense, so the net
+entry is 635 = 4427. A return of the delivery creates a self credit
+note. The sale order is invoiced at 0.</p>
 </div>
 <div class="section" id="bug-tracker">
-<h2><a class="toc-backref" href="#toc-entry-3">Bug Tracker</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-4">Bug Tracker</a></h2>
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/OCA/l10n-romania/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
@@ -416,16 +456,16 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
-<h2><a class="toc-backref" href="#toc-entry-4">Credits</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-5">Credits</a></h2>
 <div class="section" id="authors">
-<h3><a class="toc-backref" href="#toc-entry-5">Authors</a></h3>
+<h3><a class="toc-backref" href="#toc-entry-6">Authors</a></h3>
 <ul class="simple">
 <li>Dakai Soft SRL</li>
 <li>NextERP Romania</li>
 </ul>
 </div>
 <div class="section" id="contributors">
-<h3><a class="toc-backref" href="#toc-entry-6">Contributors</a></h3>
+<h3><a class="toc-backref" href="#toc-entry-7">Contributors</a></h3>
 <ul class="simple">
 <li><a class="reference external" href="https://www.dakai.ro">Dakai Soft SRL</a>:<ul>
 <li>Adrian Vacaru &lt;<a class="reference external" href="mailto:adrian.vacaru&#64;dakai.ro">adrian.vacaru&#64;dakai.ro</a>&gt;</li>
@@ -440,7 +480,7 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 technical issues.</p>
 </div>
 <div class="section" id="maintainers">
-<h3><a class="toc-backref" href="#toc-entry-7">Maintainers</a></h3>
+<h3><a class="toc-backref" href="#toc-entry-8">Maintainers</a></h3>
 <p>This module is maintained by the OCA.</p>
 <a class="reference external image-reference" href="https://odoo-community.org">
 <img alt="Odoo Community Association" src="https://odoo-community.org/logo.png" />

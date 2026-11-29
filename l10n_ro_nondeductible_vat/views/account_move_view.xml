@@ -7,6 +7,13 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='price_subtotal']" position="before">
                 <field
+                    name="l10n_ro_nondeductible_situation_id"
+                    column_invisible="parent.move_type not in ('in_invoice', 'in_refund', 'in_receipt')"
+                    string="Non Deductible"
+                    optional="show"
+                    options="{'no_create': True}"
+                />
+                <field
                     name="l10n_ro_nondeductible_percent"
                     column_invisible="parent.move_type not in ('in_invoice', 'in_refund', 'in_receipt')"
                     string="Deductibility %"
@@ -17,7 +24,7 @@
                     name="l10n_ro_nondeductible_percent"
                     column_invisible="parent.move_type not in ('in_invoice', 'in_refund', 'in_receipt')"
                     string="Deductibility %"
-                    optional="show"
+                    optional="hide"
                     groups="account.group_partial_purchase_deductibility"
                 />
             </xpath>

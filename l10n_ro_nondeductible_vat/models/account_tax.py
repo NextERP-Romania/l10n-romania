@@ -28,6 +28,15 @@ class AccountTax(models.Model):
             else:
                 record.l10n_ro_is_nondeductible = False
 
+    def _l10n_ro_splits_nondeductible_vat(self):
+        """The tax books itself only part of its VAT on the deductible
+        account (``tva_ned_21_50`` of the chart: 50% 4426, 50% 6352): the
+        non-deductible part is already in the tax, the line stays 100%
+        deductible to avoid halving it twice."""
+        self.ensure_one()
+        deducted = self.invoice_repartition_line_ids._l10n_ro_deducted_lines()
+        return bool(deducted) and sum(deducted.mapped("factor")) < 1
+
     @api.model
     def _prepare_tax_lines(self, base_lines, company, tax_lines=None):
         if company.l10n_ro_accounting:

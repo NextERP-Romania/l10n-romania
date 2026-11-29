@@ -5,7 +5,7 @@
 from collections import defaultdict
 from contextlib import contextmanager
 
-from odoo import models
+from odoo import fields, models
 from odoo.fields import Command
 from odoo.tools import float_compare
 
@@ -14,13 +14,90 @@ class AccountMove(models.Model):
     _name = "account.move"
     _inherit = ["account.move", "l10n.ro.mixin"]
 
+    l10n_ro_is_self_invoice = fields.Boolean(
+        string="Romania - Self-Invoice",
+        copy=False,
+        readonly=True,
+        help="Self-invoice in the name of the company collecting the VAT of "
+        "goods given away free of charge; posting it books the VAT on the "
+        "non-deductible VAT expense.",
+    )
+    l10n_ro_self_invoice_closing_id = fields.Many2one(
+        "account.move",
+        string="Romania - Self-Invoice Closing Entry",
+        copy=False,
+        readonly=True,
+    )
+
     def _post(self, soft=True):
         # Realize the deferred non-deductibility on the cash-basis entry that
         # is generated at payment for VAT-on-payment taxes. On the invoice the
         # split is skipped (see _get_sync_stack); it materializes here, when the
         # VAT becomes deductible.
         self._l10n_ro_split_cash_basis_non_deductible()
-        return super()._post(soft=soft)
+        posted = super()._post(soft=soft)
+        posted.filtered(
+            lambda m: m.l10n_ro_is_self_invoice
+            and not m.l10n_ro_self_invoice_closing_id
+        )._l10n_ro_close_self_invoice()
+        return posted
+
+    def _l10n_ro_close_self_invoice(self):
+        """Nobody pays a self-invoice: its receivable on the company is
+        closed against the account of its lines (635), so the net effect is
+        the VAT collected on the non-deductible VAT expense (635 = 4427)."""
+        for invoice in self:
+            receivable = invoice.line_ids.filtered(
+                lambda line: line.display_type == "payment_term"
+            )
+            amount = sum(receivable.mapped("balance"))
+            if invoice.currency_id.is_zero(amount):
+                continue
+            expense_account = invoice.invoice_line_ids[:1].account_id
+            journal = self.env["account.journal"].search(
+                [("company_id", "=", invoice.company_id.id), ("type", "=", "general")],
+                limit=1,
+            )
+            closing = self.create(
+                {
+                    "move_type": "entry",
+                    "journal_id": journal.id,
+                    "date": invoice.date,
+                    "ref": self.env._("Closing of self-invoice %s", invoice.name),
+                    "line_ids": [
+                        Command.create(
+                            {
+                                "account_id": expense_account.id,
+                                "partner_id": invoice.partner_id.id,
+                                "name": invoice.name,
+                                "balance": amount,
+                                "l10n_ro_nondeductible_situation_id": (
+                                    invoice.invoice_line_ids[
+                                        :1
+                                    ].l10n_ro_nondeductible_situation_id.id
+                                ),
+                                "l10n_ro_nondeductible_expense": True,
+                            }
+                        ),
+                        Command.create(
+                            {
+                                "account_id": receivable.account_id[:1].id,
+                                "partner_id": invoice.partner_id.id,
+                                "name": invoice.name,
+                                "balance": -amount,
+                            }
+                        ),
+                    ],
+                }
+            )
+            closing._post(soft=False)
+            (
+                receivable
+                | closing.line_ids.filtered(
+                    lambda line, acc=receivable.account_id: line.account_id == acc
+                )
+            ).reconcile()
+            invoice.l10n_ro_self_invoice_closing_id = closing
 
     def _l10n_ro_nd_fraction_from_origin(self, origin):
         """Map {tax_id: non_deductible_fraction} for the on-payment taxes of
@@ -235,6 +312,34 @@ class AccountMove(models.Model):
             base_lines
         )
 
+    def _l10n_ro_is_stock_non_deductible_move(self):
+        """Valuation entry of a stock move (consumption, usage giving,
+        inventory loss) with a non-deductible tax: the VAT was deducted on
+        reception, the entry only adjusts that deduction.
+
+        The stock move is linked to the entry only after it is created, so
+        the context set by the stock flows marks it while it is built."""
+        self.ensure_one()
+        if self.is_purchase_document(include_receipts=True):
+            return False
+        return bool(
+            self.env.context.get("l10n_ro_exclude_from_stock") or self.stock_move_ids
+        )
+
+    def _l10n_ro_stock_nd_tax_repartition_lines(self, rep_lines):
+        """Repartition lines that carry the deducted VAT, with their weight.
+
+        A tax may split its VAT between the deductible account and an expense
+        account (``tva_ned_21_50`` of the chart: 50% 4426 with the VAT grid,
+        50% 6352 without grid or with the non-deductible grid). On stock only
+        the deducted part is adjusted, so the whole VAT x non-deductible
+        percent goes on the deducted lines, weighted among them."""
+        deducted = rep_lines._l10n_ro_deducted_lines().filtered("account_id")
+        total = sum(deducted.mapped("factor"))
+        if not total:
+            return []
+        return [(line, line.factor / total) for line in deducted]
+
     def _get_l10n_ro_nd_repartition_lines(self, tax):
         self.ensure_one()
         rep_lines = tax.invoice_repartition_line_ids
@@ -276,9 +381,6 @@ class AccountMove(models.Model):
             if non_deductible_base_lines:
                 to_delete += non_deductible_base_lines.ids
 
-            sign = move.direction_sign
-            rate = move.invoice_currency_rate
-
             for line in move.line_ids.filtered(
                 lambda line: line.display_type == "product"
             ):
@@ -291,18 +393,13 @@ class AccountMove(models.Model):
                     continue
 
                 percentage = 1 - line.deductible_amount / 100
-                non_deductible_subtotal = line.currency_id.round(
+                # Balance and amount in currency are already signed (a refund
+                # is negative): the non-deductible part is a share of them.
+                non_deductible_base = line.company_currency_id.round(
                     line.balance * percentage
                 )
-                non_deductible_base = line.currency_id.round(
-                    sign * non_deductible_subtotal
-                )
-                non_deductible_base_currency = (
-                    line.company_currency_id.round(
-                        sign * non_deductible_subtotal / rate
-                    )
-                    if rate
-                    else sign * non_deductible_subtotal
+                non_deductible_base_currency = line.currency_id.round(
+                    line.amount_currency * percentage
                 )
                 tax = line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
                 rep_lines = move._get_l10n_ro_nd_repartition_lines(tax)
@@ -315,6 +412,9 @@ class AccountMove(models.Model):
                         "move_id": move.id,
                         "account_id": line.account_id.id,
                         "display_type": "non_deductible_product",
+                        "l10n_ro_nondeductible_situation_id": (
+                            line.l10n_ro_nondeductible_situation_id.id
+                        ),
                         "name": line.name,
                         "analytic_distribution": line.analytic_distribution,
                         "is_storno": True,
@@ -328,7 +428,12 @@ class AccountMove(models.Model):
                     }
                 )
                 non_deductible_acc = line.account_id
-                if non_deductible_acc.l10n_ro_nondeductible_account_id:
+                situation_account = (
+                    line.l10n_ro_nondeductible_situation_id.expense_account_id
+                )
+                if situation_account:
+                    non_deductible_acc = situation_account
+                elif non_deductible_acc.l10n_ro_nondeductible_account_id:
                     non_deductible_acc = (
                         non_deductible_acc.l10n_ro_nondeductible_account_id
                     )
@@ -342,6 +447,10 @@ class AccountMove(models.Model):
                         "move_id": move.id,
                         "account_id": non_deductible_acc.id,
                         "display_type": "non_deductible_product_total",
+                        "l10n_ro_nondeductible_situation_id": (
+                            line.l10n_ro_nondeductible_situation_id.id
+                        ),
+                        "l10n_ro_nondeductible_expense": True,
                         "name": self.env._("private part"),
                         "analytic_distribution": line.analytic_distribution,
                         "balance": non_deductible_base,
@@ -424,20 +533,28 @@ class AccountMove(models.Model):
                     tax_amount = line.currency_id.round(line_tax_amount)
                     # For each tax distributed on this line, create:
                     rep_lines = move._get_l10n_ro_nd_repartition_lines(tax)
-                    for tax_repartition_line in rep_lines:
-                        if tax_repartition_line.repartition_type != "tax":
-                            continue
-                        tax_line_amount = (
-                            tax_amount
-                            * tax_repartition_line.factor
-                            * (100 - line.deductible_amount)
-                            / 100
+                    if move._l10n_ro_is_stock_non_deductible_move():
+                        weighted = move._l10n_ro_stock_nd_tax_repartition_lines(
+                            rep_lines
+                        )
+                    else:
+                        weighted = [
+                            (rep, rep.factor)
+                            for rep in rep_lines
+                            if rep.repartition_type == "tax"
+                        ]
+                    for tax_repartition_line, factor in weighted:
+                        tax_line_amount = line.currency_id.round(
+                            tax_amount * factor * (100 - line.deductible_amount) / 100
                         )
                         to_create.append(
                             {
                                 "move_id": move.id,
                                 "account_id": tax_repartition_line.account_id.id,
                                 "display_type": "non_deductible_tax_ro",
+                                "l10n_ro_nondeductible_situation_id": (
+                                    line.l10n_ro_nondeductible_situation_id.id
+                                ),
                                 "name": tax.name,
                                 "is_storno": True,
                                 "balance": -1 * tax_line_amount * move.direction_sign,
@@ -461,7 +578,11 @@ class AccountMove(models.Model):
                                 "move_id": move.id,
                                 "account_id": account.id,
                                 "display_type": "non_deductible_tax_ro",
+                                "l10n_ro_nondeductible_situation_id": (
+                                    line.l10n_ro_nondeductible_situation_id.id
+                                ),
                                 "name": f"{tax.name} (non-deductible total)",
+                                "l10n_ro_nondeductible_expense": True,
                                 "balance": tax_line_amount * move.direction_sign,
                                 "amount_currency": tax_line_amount
                                 * move.direction_sign,

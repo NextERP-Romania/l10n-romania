@@ -9,12 +9,25 @@
             <xpath expr="//field[@name='lot_ids']" position="before">
                 <field name="l10n_ro_nondeductible_usage" column_invisible="1" />
                 <field
+                    name="l10n_ro_nondeductible_situation_id"
+                    column_invisible="parent.picking_type_code not in ('internal', 'outgoing')"
+                    invisible="not l10n_ro_nondeductible_usage and parent.picking_type_code != 'outgoing'"
+                    options="{'no_create': True}"
+                />
+                <field
+                    name="l10n_ro_self_invoice_id"
+                    column_invisible="parent.picking_type_code != 'outgoing'"
+                    optional="show"
+                />
+                <field
                     name="l10n_ro_nondeductible_tax_id"
+                    optional="hide"
                     column_invisible=" parent.picking_type_code != 'internal'"
                     invisible="l10n_ro_nondeductible_usage == False"
                 />
                 <field
                     name="l10n_ro_nondeductible_percent"
+                    optional="hide"
                     column_invisible=" parent.picking_type_code != 'internal'"
                     invisible="l10n_ro_nondeductible_usage == False"
                 />

@@ -6,3 +6,8 @@ from . import account_tax_repartition_line
 from . import account_tax
 from . import stock_quant
 from . import stock_move
+from . import l10n_ro_nondeductible_situation
+from . import product_template
+from . import stock_picking_type
+from . import sale_order_line
+from . import stock_rule

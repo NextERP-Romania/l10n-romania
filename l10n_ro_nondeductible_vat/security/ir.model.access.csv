@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_situation_user,situation user,model_l10n_ro_nondeductible_situation,base.group_user,1,0,0,0
+access_situation_manager,situation manager,model_l10n_ro_nondeductible_situation,account.group_account_manager,1,1,1,1
+access_situation_tax_user,situation tax user,model_l10n_ro_nondeductible_situation_tax,base.group_user,1,0,0,0
+access_situation_tax_manager,situation tax manager,model_l10n_ro_nondeductible_situation_tax,account.group_account_manager,1,1,1,1

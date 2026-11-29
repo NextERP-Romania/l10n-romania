@@ -32,8 +32,9 @@ Romania - Nondeductible VAT
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-This module allows you to register non deductible VAT from Invoices or
-Stock Operations.
+This module registers non-deductible VAT on vendor bills, consumptions
+and inventory losses, from a non-deductible situation such as a car with
+mixed use, personal use or an inventory loss that cannot be attributed.
 
 **Table of contents**
 
@@ -51,11 +52,53 @@ To install this module, you need to:
 - search for "Romania - Nondeductible VAT" in your addons
 - install the module
 
+Configuration
+=============
+
+Go to *Accounting > Configuration > Non Deductible Situations*. The
+Romanian companies get five situations on installation: car with mixed
+use (50%), personal use (100%), consumption for non-deductible purposes
+(100%), inventory loss not attributable (100%) and goods given free of
+charge above the threshold (VAT collected through a self-invoice).
+
+On each situation set:
+
+- where it is used: bills, stock or both;
+- the non-deductible part of the VAT: 50% or 100%;
+- the tax mapping: the regular purchase tax and the non-deductible tax
+  that replaces it, which gives the SAF-T (D406) code. *Fill from the
+  chart of accounts* maps the taxes of the Romanian chart;
+- on stock situations, the VAT treatment: adjust the deducted VAT (635 =
+  4426) or collect it through a self-invoice (goods given away free of
+  charge), with the sales journal of the self-invoices;
+- optionally the account of the non-deductible part of the expense.
+
+Then set the situation on the products that are usually non-deductible
+(purchase tab) and on the operation types used for non-deductible
+consumptions.
+
 Usage
 =====
 
-Select the nondeductible tax on invoice line, consume stock move or
-minus inventory.
+On a vendor bill line, the situation comes from the product or is chosen
+in the *Non Deductible* column. The tax and the deductibility of the
+line follow it; clearing the situation brings the regular tax back.
+
+On a consumption, the situation comes from the operation type or is
+chosen on the move. On an inventory, choose it on the line with the
+missing quantity. The VAT deducted on reception is adjusted (credit
+4426, debit the non-deductible VAT expense) and the expense moves to the
+non-deductible account. The non-deductible base and VAT move from the
+deductible grids to their non-deductible counterpart (24 to 24_2).
+
+Goods given away free of charge above the legal threshold are delivered
+from a sale order at price 0, with the situation *Goods given free of
+charge above the threshold* on the line (or on the product). Validating
+the delivery note creates a draft self-invoice in the name of the
+company, at the cost of the goods, with the collected VAT. Posting it
+closes its receivable against the non-deductible VAT expense, so the net
+entry is 635 = 4427. A return of the delivery creates a self credit
+note. The sale order is invoiced at 0.
 
 Bug Tracker
 ===========

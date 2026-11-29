@@ -3,7 +3,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.sql import column_exists, create_column
 
@@ -19,6 +19,24 @@ class AccountMoveLine(models.Model):
         inverse="_inverse_l10n_ro_nondeductible_amount",
         store=True,
         readonly=False,
+    )
+    l10n_ro_nondeductible_situation_id = fields.Many2one(
+        "l10n.ro.nondeductible.situation",
+        string="Romania - Non Deductible Situation",
+        compute="_compute_l10n_ro_nondeductible_situation_id",
+        store=True,
+        readonly=False,
+        precompute=True,
+        check_company=True,
+        domain="[('usage', 'in', ('invoice', 'all'))]",
+    )
+    l10n_ro_nondeductible_expense = fields.Boolean(
+        string="Romania - Non Deductible Expense",
+        copy=False,
+        readonly=True,
+        help="The journal item is a non-deductible expense of its situation "
+        "(non-deductible part of the expense, non-deductible VAT): it is "
+        "reported on the row of the situation in the profit tax return.",
     )
     l10n_ro_non_deductible_line_id = fields.Many2one(
         "account.move.line",
@@ -43,6 +61,62 @@ class AccountMoveLine(models.Model):
                 "character varying",
             )
         return super()._auto_init()
+
+    @api.depends("product_id")
+    def _compute_l10n_ro_nondeductible_situation_id(self):
+        for line in self:
+            move = line.move_id
+            if (
+                line.display_type in ("product", False)
+                and line.product_id
+                and move.company_id.l10n_ro_accounting
+                and move.is_purchase_document(include_receipts=True)
+            ):
+                product = line.product_id.with_company(move.company_id)
+                situation = product.l10n_ro_nondeductible_situation_id
+                if situation.usage not in ("invoice", "all"):
+                    situation = situation.browse()
+                line.l10n_ro_nondeductible_situation_id = situation
+            else:
+                line.l10n_ro_nondeductible_situation_id = (
+                    line.l10n_ro_nondeductible_situation_id
+                )
+
+    def _get_computed_taxes(self):
+        taxes = super()._get_computed_taxes()
+        situation = self.l10n_ro_nondeductible_situation_id
+        if situation and self.move_id.is_purchase_document(include_receipts=True):
+            taxes = situation._map_taxes(taxes)
+        return taxes
+
+    def _l10n_ro_apply_nondeductible_situation(self):
+        """The situation chooses the tax and the deductibility of the line."""
+        for line in self:
+            if not line.move_id.is_purchase_document(include_receipts=True):
+                continue
+            situation = line.l10n_ro_nondeductible_situation_id
+            taxes = situation._unmap_taxes(line.tax_ids, line.company_id)
+            if situation:
+                taxes = situation._map_taxes(taxes)
+            deductible = 100
+            if situation and not any(
+                tax._l10n_ro_splits_nondeductible_vat()
+                for tax in taxes.filtered(lambda t: t.amount_type != "fixed")
+            ):
+                deductible = 100 - int(situation.vat_nondeductible_percent)
+            vals = {}
+            if taxes != line.tax_ids:
+                vals["tax_ids"] = [Command.set(taxes.ids)]
+            if line.deductible_amount != deductible:
+                vals["deductible_amount"] = deductible
+            if vals:
+                # One write: the invoice sync must not run between the tax
+                # and the deductibility change.
+                line.write(vals)
+
+    @api.onchange("l10n_ro_nondeductible_situation_id")
+    def _onchange_l10n_ro_nondeductible_situation_id(self):
+        self._l10n_ro_apply_nondeductible_situation()
 
     @api.depends("deductible_amount")
     def _compute_l10n_ro_nondeductible_amount(self):
@@ -118,13 +192,36 @@ class AccountMoveLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
+        with_situation = lines.filtered(
+            lambda line: line.l10n_ro_nondeductible_situation_id
+            and line.display_type == "product"
+        )
+        for line, vals in zip(lines, vals_list, strict=True):
+            if line in with_situation and "deductible_amount" not in vals:
+                line._l10n_ro_apply_nondeductible_situation()
         to_remove_lines = self.env["account.move.line"]
         for line in lines.filtered(lambda aml: aml.company_id.l10n_ro_accounting):
             # Remove the lines marked to be removed from stock non deductible
-            tax_rep_line = line.tax_repartition_line_id
-            if self.env.context.get("l10n_ro_exclude_from_stock"):
-                if tax_rep_line.l10n_ro_exclude_from_stock:
-                    to_remove_lines |= line
+            # On the valuation entry of a non-deductible stock move the VAT
+            # was deducted on reception: the tax line core computes from the
+            # tax of the expense line is never booked (it would deduct the VAT
+            # again, balanced on the journal account). Only the
+            # non-deductible adjustment stays.
+            if (
+                self.env.context.get("l10n_ro_exclude_from_stock")
+                and line.tax_repartition_line_id.repartition_type == "tax"
+            ):
+                to_remove_lines |= line
         lines -= to_remove_lines
         to_remove_lines.with_context(dynamic_unlink=True).sudo().unlink()
         return lines
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "l10n_ro_nondeductible_situation_id" in vals and not (
+            {"tax_ids", "deductible_amount"} & set(vals)
+        ):
+            self.filtered(
+                lambda line: line.display_type == "product"
+            )._l10n_ro_apply_nondeductible_situation()
+        return res
