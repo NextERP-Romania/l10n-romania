@@ -4,6 +4,11 @@
 from odoo.tests import tagged
 
 from odoo.addons.l10n_ro_stock_account.tests.common import TestROStockCommon
+from odoo.addons.sale_mrp.models.stock_move import StockMove as SaleMrpStockMove
+
+# odoo/odoo@1156354b2 removed the sale_mrp override that priced the
+# component moves of a kit per kit unit.
+CORE_KIT_PRICED = hasattr(SaleMrpStockMove, "_get_kit_value_per_unit")
 
 
 @tagged("post_install", "-at_install")
@@ -102,7 +107,6 @@ class TestROStockKitCost(TestROStockCommon):
         odoo/odoo@1156354b2 removed that override."""
         self._update_stock(24)
         delivery = self._sell_kits(2)
-        kit_priced = hasattr(type(delivery.move_ids), "_get_kit_value_per_unit")
         self.assertAlmostEqual(
-            delivery.move_ids._get_price_unit(), 120.0 if kit_priced else 10.0
+            delivery.move_ids._get_price_unit(), 120.0 if CORE_KIT_PRICED else 10.0
         )

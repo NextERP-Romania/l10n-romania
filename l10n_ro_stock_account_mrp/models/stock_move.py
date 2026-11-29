@@ -12,7 +12,13 @@ class StockMove(models.Model):
         linked to the sale line of a kit: right for the COGS of the kit, wrong
         as the cost of the component (a customer return of a kit as last
         incoming move set the cost of the component to the price of a whole
-        kit). Fall back to the unit value of the move in that case."""
+        kit). Fall back to the unit value of the move in that case.
+
+        odoo/odoo@1156354b2 removed the method from sale_mrp: nothing calls
+        it any more and the component cost is right in core."""
         if self.env.context.get("l10n_ro_no_kit_price_unit"):
             return 0
-        return super()._get_kit_value_per_unit()
+        parent = super()
+        if not hasattr(parent, "_get_kit_value_per_unit"):
+            return 0
+        return parent._get_kit_value_per_unit()
