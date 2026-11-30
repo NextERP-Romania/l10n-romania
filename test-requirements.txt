@@ -1,0 +1,3 @@
+odoo-addon-account_nondeductible_base @ git+https://github.com/OCA/account-financial-tools.git@refs/pull/2477/head#subdirectory=account_nondeductible_base
+odoo-addon-account_nondeductible_invoice @ git+https://github.com/OCA/account-financial-tools.git@refs/pull/2477/head#subdirectory=account_nondeductible_invoice
+odoo-addon-account_nondeductible_stock @ git+https://github.com/OCA/account-financial-tools.git@refs/pull/2477/head#subdirectory=account_nondeductible_stock
