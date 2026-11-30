@@ -12,6 +12,7 @@
     "depends": ["account_asset_management", "l10n_ro_config"],
     "data": [
         "security/ir.model.access.csv",
+        "data/l10n.ro.asset.category.csv",
         "views/account_asset_views.xml",
         "wizard/l10n_ro_asset_report_wizard_views.xml",
         "report/l10n_ro_asset_report.xml",

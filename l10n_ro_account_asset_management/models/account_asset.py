@@ -10,9 +10,10 @@ class AccountAsset(models.Model):
     _name = "account.asset"
     _inherit = ["account.asset", "l10n.ro.mixin"]
 
-    l10n_ro_saft_class = fields.Char(
-        string="Romania - SAF-T Asset Class",
-        compute="_compute_l10n_ro_saft_class",
+    l10n_ro_asset_category_id = fields.Many2one(
+        "l10n.ro.asset.category",
+        string="Romania - Asset Category",
+        compute="_compute_l10n_ro_asset_category_id",
         store=True,
         readonly=False,
         help="Class of the catalogue of fixed assets, reported in the SAF-T "
@@ -20,10 +21,11 @@ class AccountAsset(models.Model):
     )
 
     @api.depends("profile_id")
-    def _compute_l10n_ro_saft_class(self):
+    def _compute_l10n_ro_asset_category_id(self):
         for asset in self:
-            asset.l10n_ro_saft_class = (
-                asset.profile_id.l10n_ro_saft_class or asset.l10n_ro_saft_class
+            asset.l10n_ro_asset_category_id = (
+                asset.profile_id.l10n_ro_asset_category_id
+                or asset.l10n_ro_asset_category_id
             )
 
     def _get_depreciation_start_date(self, fy):

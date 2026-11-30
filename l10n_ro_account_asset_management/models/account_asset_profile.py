@@ -4,7 +4,7 @@
 from odoo import api, fields, models
 
 # Standard Romanian asset profiles: (name, asset, accumulated depreciation,
-# SAF-T class of the catalogue of fixed assets)
+# class of the catalogue of fixed assets)
 RO_PROFILES = [
     ("Constructions", "212", "2812", "1"),
     ("Technical installations and machines", "2131", "2813", "2.1"),
@@ -18,8 +18,9 @@ RO_PROFILES = [
 class AccountAssetProfile(models.Model):
     _inherit = "account.asset.profile"
 
-    l10n_ro_saft_class = fields.Char(
-        string="Romania - SAF-T Asset Class",
+    l10n_ro_asset_category_id = fields.Many2one(
+        "l10n.ro.asset.category",
+        string="Romania - Asset Category",
         help="Class of the catalogue of fixed assets (e.g. 2.3.2.1.1), reported "
         "as the valuation class of the assets in the SAF-T (D406) assets file.",
     )
@@ -52,7 +53,8 @@ class AccountAssetProfile(models.Model):
         expense = self._l10n_ro_account(company, "6811")
         residual = self._l10n_ro_account(company, "6583")
         profiles = self.browse()
-        for name, asset_code, depreciation_code, saft_class in RO_PROFILES:
+        category_obj = self.env["l10n.ro.asset.category"]
+        for name, asset_code, depreciation_code, category_code in RO_PROFILES:
             asset_account = self._l10n_ro_account(company, asset_code)
             depreciation_account = self._l10n_ro_account(company, depreciation_code)
             if not (asset_account and depreciation_account and expense):
@@ -73,7 +75,8 @@ class AccountAssetProfile(models.Model):
                     "account_depreciation_id": depreciation_account.id,
                     "account_expense_depreciation_id": expense.id,
                     "account_residual_value_id": residual.id,
-                    "l10n_ro_saft_class": saft_class,
+                    "l10n_ro_asset_category_id": category_code
+                    and category_obj.search([("code", "=", category_code)], limit=1).id,
                     "method": "linear",
                     "method_time": "number",
                     "method_period": "month",

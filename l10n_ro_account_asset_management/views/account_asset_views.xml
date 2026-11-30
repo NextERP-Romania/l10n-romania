@@ -11,7 +11,7 @@
             <xpath expr="//notebook" position="inside">
                 <page string="Romania" name="l10n_ro">
                     <group>
-                        <field name="l10n_ro_saft_class" />
+                        <field name="l10n_ro_asset_category_id" />
                     </group>
                 </page>
             </xpath>
@@ -27,8 +27,49 @@
         />
         <field name="arch" type="xml">
             <field name="open_asset" position="after">
-                <field name="l10n_ro_saft_class" />
+                <field name="l10n_ro_asset_category_id" />
             </field>
         </field>
     </record>
+
+    <record id="l10n_ro_asset_category_view_list" model="ir.ui.view">
+        <field name="model">l10n.ro.asset.category</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="code" />
+                <field name="name" />
+                <field name="depreciation_min" />
+                <field name="depreciation_max" />
+                <field name="active" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_ro_asset_category_view_search" model="ir.ui.view">
+        <field name="model">l10n.ro.asset.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code" />
+                <field name="name" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_l10n_ro_asset_category" model="ir.actions.act_window">
+        <field name="name">Asset Categories (Romania)</field>
+        <field name="res_model">l10n.ro.asset.category</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem
+        id="menu_l10n_ro_asset_category"
+        action="action_l10n_ro_asset_category"
+        parent="account_asset_management.menu_finance_config_assets"
+        sequence="50"
+    />
 </odoo>

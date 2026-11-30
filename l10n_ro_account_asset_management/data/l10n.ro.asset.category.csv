@@ -1,0 +1,8 @@
+id,code,name
+asset_category_1,1,Constructions
+asset_category_2,2,"Technical installations, means of transport, animals and plantations"
+asset_category_2_1,2.1,Technical installations and working machines
+asset_category_2_2,2.2,"Measuring, control and adjusting devices and installations"
+asset_category_2_3,2.3,Means of transport
+asset_category_2_4,2.4,Animals and plantations
+asset_category_3,3,"Furniture, office equipment, equipment for the protection of human and material values and other tangible assets"

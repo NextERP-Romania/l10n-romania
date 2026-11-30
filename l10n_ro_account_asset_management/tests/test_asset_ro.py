@@ -56,10 +56,12 @@ class TestAssetRO(AccountTestInvoicingCommon):
         self.assertEqual(lines[0].line_date.month, 2)
         self.assertAlmostEqual(lines[0].amount, 2000)
 
-    def test_saft_class_from_profile(self):
-        self.assertEqual(self.transport.l10n_ro_saft_class, "2.3")
+    def test_asset_category_from_profile(self):
+        category = self.transport.l10n_ro_asset_category_id
+        self.assertEqual(category.code, "2.3")
+        self.assertEqual(category.display_name, "2.3 Means of transport")
         car = self._car()
-        self.assertEqual(car.l10n_ro_saft_class, "2.3")
+        self.assertEqual(car.l10n_ro_asset_category_id, category)
 
     def test_removal_romanian_residual_value(self):
         """Disposal after two months: 281x = 21x for the depreciation and
