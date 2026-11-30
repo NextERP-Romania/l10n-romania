@@ -56,10 +56,19 @@ class TestAssetRO(AccountTestInvoicingCommon):
         self.assertEqual(lines[0].line_date.month, 2)
         self.assertAlmostEqual(lines[0].amount, 2000)
 
+    def test_asset_category_catalogue(self):
+        category_obj = self.env["l10n.ro.asset.category"]
+        self.assertGreater(category_obj.search_count([]), 500)
+        car = category_obj.search([("code", "=", "2.3.2.1.1")])
+        self.assertEqual((car.depreciation_min, car.depreciation_max), (4, 6))
+        self.assertEqual(
+            category_obj.search([("code", "=", "2.1.6.1.1.b")]).depreciation_max, 10
+        )
+
     def test_asset_category_from_profile(self):
         category = self.transport.l10n_ro_asset_category_id
         self.assertEqual(category.code, "2.3")
-        self.assertEqual(category.display_name, "2.3 Means of transport")
+        self.assertEqual(category.display_name, "2.3 Mijloace de transport")
         car = self._car()
         self.assertEqual(car.l10n_ro_asset_category_id, category)
 
