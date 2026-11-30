@@ -4,8 +4,12 @@
         <field name="name">Fixed Assets Statement</field>
         <field name="model">l10n.ro.asset.report.wizard</field>
         <field name="report_type">qweb-pdf</field>
-        <field name="report_name">l10n_ro_account_asset_oca.report_l10n_ro_asset</field>
-        <field name="report_file">l10n_ro_account_asset_oca.report_l10n_ro_asset</field>
+        <field
+            name="report_name"
+        >l10n_ro_account_asset_management.report_l10n_ro_asset</field>
+        <field
+            name="report_file"
+        >l10n_ro_account_asset_management.report_l10n_ro_asset</field>
         <field name="print_report_name">'Fixed assets statement'</field>
         <field name="paperformat_id" ref="base.paperformat_euro" />
         <field name="binding_type">report</field>
@@ -24,6 +28,14 @@
                         </h4>
                         <t t-set="rows" t-value="o._rows()" />
                         <t t-set="cur" t-value="o.company_id.currency_id" />
+                        <t
+                            t-set="show_nd"
+                            t-value="'nondeductible_amount' in o.env['account.asset.line']._fields"
+                        />
+                        <t
+                            t-set="keys"
+                            t-value="['gross_begin', 'additions', 'disposals', 'gross_end', 'depreciation_begin', 'depreciation_period', 'depreciation_disposals', 'depreciation_end', 'net_end'] + (['nondeductible_period'] if show_nd else [])"
+                        />
                         <table
                             class="table table-sm o_main_table"
                             style="font-size: 9px;"
@@ -43,7 +55,9 @@
                                     <th class="text-end">Depr. disposals</th>
                                     <th class="text-end">Depr. end</th>
                                     <th class="text-end">Net end</th>
-                                    <th class="text-end">Non-deductible depr.</th>
+                                    <th class="text-end" t-if="show_nd">
+                                        Non-deductible depr.
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -60,10 +74,7 @@
                                     <td>
                                         <span t-out="r['asset'].date_start" />
                                     </td>
-                                    <t
-                                        t-foreach="['gross_begin', 'additions', 'disposals', 'gross_end', 'depreciation_begin', 'depreciation_period', 'depreciation_disposals', 'depreciation_end', 'net_end', 'nondeductible_period']"
-                                        t-as="k"
-                                    >
+                                    <t t-foreach="keys" t-as="k">
                                         <td class="text-end">
                                             <span
                                                 t-out="r[k]"
@@ -76,10 +87,7 @@
                             <tfoot>
                                 <tr class="fw-bold">
                                     <td colspan="4">Total</td>
-                                    <t
-                                        t-foreach="['gross_begin', 'additions', 'disposals', 'gross_end', 'depreciation_begin', 'depreciation_period', 'depreciation_disposals', 'depreciation_end', 'net_end', 'nondeductible_period']"
-                                        t-as="k"
-                                    >
+                                    <t t-foreach="keys" t-as="k">
                                         <td class="text-end">
                                             <span
                                                 t-out="sum(r[k] for r in rows)"

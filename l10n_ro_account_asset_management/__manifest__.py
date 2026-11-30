@@ -2,8 +2,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 {
     "name": "Romania - Fixed Assets (OCA Asset Management)",
-    "summary": "Romanian depreciation rules and deductible depreciation cap "
-    "on the OCA asset management",
+    "summary": "Romanian depreciation rules, inventory numbers and SAF-T "
+    "asset classes on the OCA asset management",
     "version": "19.0.1.0.0",
     "category": "Localization",
     "license": "AGPL-3",

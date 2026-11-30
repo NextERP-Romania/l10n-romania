@@ -18,19 +18,6 @@ RO_PROFILES = [
 class AccountAssetProfile(models.Model):
     _inherit = "account.asset.profile"
 
-    l10n_ro_deductible_monthly_cap = fields.Monetary(
-        string="Romania - Monthly Deductible Cap",
-        currency_field="l10n_ro_currency_id",
-        help="Default cap of the deductible depreciation per month for the "
-        "assets of this profile, e.g. 1,500 lei for cars. 0: no cap.",
-    )
-    l10n_ro_deductible_percent = fields.Float(
-        string="Romania - Deductible %",
-        default=100.0,
-        help="Default deductible share of the depreciation, e.g. 50% for cars "
-        "with mixed use.",
-    )
-    l10n_ro_currency_id = fields.Many2one(related="company_id.currency_id")
     l10n_ro_saft_class = fields.Char(
         string="Romania - SAF-T Asset Class",
         help="Class of the catalogue of fixed assets (e.g. 2.3.2.1.1), reported "

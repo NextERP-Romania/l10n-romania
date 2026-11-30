@@ -7,10 +7,10 @@ Romanian rules on the OCA asset management:
   class of the catalogue of fixed assets for the SAF-T;
 - the disposal is booked on the residual value: 281x = 21x for the
   depreciation and 6583 = 21x for the value not depreciated;
-- the deductible depreciation can be capped per month and limited to a
-  share (e.g. 1,500 lei and 50% for a car with mixed use). The
-  depreciation is booked in full; the non-deductible part of each line is
-  reported in the profit tax return;
 - a fixed assets statement for a period: gross value and depreciation at
-  the start, movements and at the end, with the non-deductible
-  depreciation.
+  the start, movements and at the end, and the non-deductible depreciation
+  when `account_nondeductible_asset` is installed.
+
+The deductible cap and the non-deductible share of the depreciation (e.g.
+1,500 lei a month and 50% for a car with mixed use) come with
+`account_nondeductible_asset`.

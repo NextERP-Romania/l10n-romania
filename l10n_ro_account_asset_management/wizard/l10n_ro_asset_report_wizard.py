@@ -69,9 +69,10 @@ class L10nRoAssetReportWizard(models.TransientModel):
             else 0.0,
             "depreciation_end": depreciated(date_to),
             "net_end": gross(date_to) - depreciated(date_to),
-            "nondeductible_period": sum(
-                in_period.mapped("l10n_ro_nondeductible_amount")
-            ),
+            # With account_nondeductible_asset: the non deductible part.
+            "nondeductible_period": sum(in_period.mapped("nondeductible_amount"))
+            if "nondeductible_amount" in in_period._fields
+            else 0.0,
         }
 
     def _rows(self):
@@ -96,5 +97,5 @@ class L10nRoAssetReportWizard(models.TransientModel):
     def action_print(self):
         self.ensure_one()
         return self.env.ref(
-            "l10n_ro_account_asset_oca.action_report_l10n_ro_asset"
+            "l10n_ro_account_asset_management.action_report_l10n_ro_asset"
         ).report_action(self)

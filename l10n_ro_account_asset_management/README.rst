@@ -21,10 +21,10 @@ Romania - Fixed Assets (OCA Asset Management)
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fl10n--romania-lightgray.png?logo=github
-    :target: https://github.com/OCA/l10n-romania/tree/19.0/l10n_ro_account_asset_oca
+    :target: https://github.com/OCA/l10n-romania/tree/19.0/l10n_ro_account_asset_management
     :alt: OCA/l10n-romania
 .. |badge4| image:: https://img.shields.io/badge/weblate-Translate%20me-F47D42.png
-    :target: https://translation.odoo-community.org/projects/l10n-romania-19-0/l10n-romania-19-0-l10n_ro_account_asset_oca
+    :target: https://translation.odoo-community.org/projects/l10n-romania-19-0/l10n-romania-19-0-l10n_ro_account_asset_management
     :alt: Translate me on Weblate
 .. |badge5| image:: https://img.shields.io/badge/runboat-Try%20me-875A7B.png
     :target: https://runboat.odoo-community.org/builds?repo=OCA/l10n-romania&target_branch=19.0
@@ -41,13 +41,13 @@ Romanian rules on the OCA asset management:
   class of the catalogue of fixed assets for the SAF-T;
 - the disposal is booked on the residual value: 281x = 21x for the
   depreciation and 6583 = 21x for the value not depreciated;
-- the deductible depreciation can be capped per month and limited to a
-  share (e.g. 1,500 lei and 50% for a car with mixed use). The
-  depreciation is booked in full; the non-deductible part of each line
-  is reported in the profit tax return;
 - a fixed assets statement for a period: gross value and depreciation at
-  the start, movements and at the end, with the non-deductible
-  depreciation.
+  the start, movements and at the end, and the non-deductible
+  depreciation when ``account_nondeductible_asset`` is installed.
+
+The deductible cap and the non-deductible share of the depreciation
+(e.g. 1,500 lei a month and 50% for a car with mixed use) come with
+``account_nondeductible_asset``.
 
 **Table of contents**
 
@@ -57,12 +57,8 @@ Romanian rules on the OCA asset management:
 Usage
 =====
 
-On the asset, the *Deductibility* tab holds the rules of the deductible
-depreciation, each from a date: monthly cap and deductible share. They
-start from the profile defaults. When the use of the asset changes, add
-a rule from the date of the change: the posted depreciation lines keep
-the rule they were posted with, the next lines follow the new one. Each
-depreciation line shows its non-deductible part.
+On the asset, the *Romania* tab holds the class of the catalogue of
+fixed assets for the SAF-T, taken from the profile.
 
 The fixed assets statement is printed from *Accounting > Reporting >
 Fixed Assets Statement (Romania)*, for a period and optionally some
@@ -74,7 +70,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/OCA/l10n-romania/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/l10n-romania/issues/new?body=module:%20l10n_ro_account_asset_oca%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/OCA/l10n-romania/issues/new?body=module:%20l10n_ro_account_asset_management%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -114,6 +110,6 @@ Current `maintainer <https://odoo-community.org/page/maintainer-role>`__:
 
 |maintainer-feketemihai| 
 
-This module is part of the `OCA/l10n-romania <https://github.com/OCA/l10n-romania/tree/19.0/l10n_ro_account_asset_oca>`_ project on GitHub.
+This module is part of the `OCA/l10n-romania <https://github.com/OCA/l10n-romania/tree/19.0/l10n_ro_account_asset_management>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.
