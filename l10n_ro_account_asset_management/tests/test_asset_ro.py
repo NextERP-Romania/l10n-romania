@@ -65,10 +65,20 @@ class TestAssetRO(AccountTestInvoicingCommon):
             category_obj.search([("code", "=", "2.1.6.1.1.b")]).depreciation_max, 10
         )
 
+    def test_asset_category_translation(self):
+        self.env["res.lang"]._activate_lang("ro_RO")
+        self.env["ir.module.module"]._load_module_terms(
+            ["l10n_ro_account_asset_management"], ["ro_RO"], overwrite=True
+        )
+        category = self.env.ref(
+            "l10n_ro_account_asset_management.asset_category_2_3_2_1_1"
+        ).with_context(lang="ro_RO")
+        self.assertEqual(category.name, "- autoturisme, în afară de:")
+
     def test_asset_category_from_profile(self):
         category = self.transport.l10n_ro_asset_category_id
         self.assertEqual(category.code, "2.3")
-        self.assertEqual(category.display_name, "2.3 Mijloace de transport")
+        self.assertEqual(category.display_name, "2.3 Means of transport")
         car = self._car()
         self.assertEqual(car.l10n_ro_asset_category_id, category)
 
