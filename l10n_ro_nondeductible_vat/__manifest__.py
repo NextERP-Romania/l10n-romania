@@ -4,23 +4,18 @@
 {
     "name": "Romania - Nondeductible VAT",
     "category": "Localization",
-    "summary": "Romania - Nondeductible VAT",
+    "summary": "Romanian non deductible situations on the bills and stock",
     "license": "AGPL-3",
-    "version": "19.0.0.8.0",
-    "data": [
-        "views/account_account_view.xml",
-        "views/account_move_view.xml",
-        "views/account_tax_view.xml",
-        "views/stock_quant_view.xml",
-        "views/stock_picking_view.xml",
+    "version": "19.0.2.0.0",
+    "depends": [
+        "account_nondeductible_invoice",
+        "account_nondeductible_stock",
+        "l10n_ro_stock_account",
     ],
-    "demo": [
-        "demo/account_nondeductible_demo.xml",
-    ],
-    "depends": ["l10n_ro_stock_account", "l10n_ro_vat_on_payment"],
     "author": "Dakai Soft SRL,NextERP Romania,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-romania",
+    "post_init_hook": "post_init_hook",
     "installable": True,
-    "development_status": "Mature",
+    "development_status": "Beta",
     "maintainers": ["adrian-dks", "feketemihai"],
 }
