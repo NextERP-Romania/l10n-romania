@@ -1,3 +1,12 @@
+## 19.0.1.20.3
+
+- **A shop manager with inventory rights only can validate a transfer.** The
+  extra Romanian stock entry is booked in sudo, like core books the valuation
+  entry, and the FIFO split writes its value (`value_manual`, stored through
+  `product.value`, a stock manager's model) in sudo too. Before, a POS sale's
+  delivery or a return to the vendor done by an Inventory / User stayed
+  unvalidated with an access error.
+
 ## 19.0.1.20.2
 
 - **A transfer mixing FIFO goods with other goods is done in full.** With FIFO

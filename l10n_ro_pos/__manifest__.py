@@ -3,7 +3,7 @@
 # See README.rst file on addons root folder for license details
 {
     "name": "Romania - Point of Sale",
-    "version": "19.0.1.15.0",
+    "version": "19.0.1.16.0",
     "category": "Localization",
     "countries": ["ro"],
     "license": "AGPL-3",
@@ -19,6 +19,8 @@
     "auto_install": True,
     "maintainers": ["dhongu", "cristianPanaite"],
     "data": [
+        "security/ir.model.access.csv",
+        "security/pos_security.xml",
         "views/report_saledetails.xml",
     ],
     "demo": [

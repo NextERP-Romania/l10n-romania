@@ -386,9 +386,13 @@ class StockMove(models.Model):
                     )
                 )
         if fifo_split_vals_list:
-            fifo_splitted_moves = self.env["stock.move"].create(fifo_split_vals_list)
+            # Created in sudo for the same reason: the split values carry
+            # ``value_manual`` (see ``_l10n_ro_process_fifo_split``).
+            fifo_splitted_moves = (
+                self.env["stock.move"].sudo().create(fifo_split_vals_list)
+            )
             fifo_splitted_moves.write({"state": "assigned"})
-            return fifo_splitted_moves
+            return fifo_splitted_moves.sudo(False)
         return self.env["stock.move"]
 
     @api.model
@@ -457,7 +461,10 @@ class StockMove(models.Model):
                 # so it is stored in the product UoM too.
                 move_vals["fifo_neg_pending_qty"] = move_qty
                 move_vals["fifo_neg_origin_value"] = unit_value * move_qty
-            move.write(move_vals)
+            # ``value_manual`` is written through ``product.value``, which only
+            # a stock manager may create; the value comes from the FIFO stack,
+            # not from the user, so it is written whoever validates.
+            move.sudo().write(move_vals)
             new_move_vals_list = []
             if fifo_item:
                 move._l10n_ro_update_fifo_move(fifo_item, move)

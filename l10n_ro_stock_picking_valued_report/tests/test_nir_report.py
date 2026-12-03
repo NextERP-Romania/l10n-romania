@@ -5,6 +5,7 @@
 
 import logging
 
+from odoo import Command
 from odoo.tests import tagged
 
 from .common import TestStockPickingValued
@@ -127,3 +128,24 @@ class TestNirReport(TestStockPickingValued):
         Report = self.env["ir.actions.report"]
         slip_env = Report._l10n_ro_picking_report_env("stock.report_deliveryslip")
         self.assertEqual(picking.with_env(slip_env.env)._get_report_lang(), "ro_RO")
+
+    def test_nir_prints_for_an_inventory_user(self):
+        """A shop manager prints the receipt he validated: Inventory / User,
+        with neither the landed costs (Inventory / Administrator) nor the mail
+        templates (Mail Template Editor) the slip reads behind the scenes."""
+        picking = self._receive(10, 2.0)
+        user = self.env["res.users"].create(
+            {
+                "name": "Shop manager",
+                "login": "ro_nir_inventory_user",
+                "company_id": self.env.company.id,
+                "company_ids": [Command.set(self.env.company.ids)],
+                "group_ids": [Command.set([self.env.ref("stock.group_stock_user").id])],
+            }
+        )
+        html, dummy = (
+            self.env["ir.actions.report"]
+            .with_user(user)
+            ._render_qweb_html("stock.report_deliveryslip", picking.ids)
+        )
+        self.assertIn(picking.name, html.decode())

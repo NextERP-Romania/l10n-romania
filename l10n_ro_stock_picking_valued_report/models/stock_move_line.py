@@ -181,8 +181,10 @@ class StockMoveLine(models.Model):
         move_qty = self._get_move_line_quantity()
         stock_move = self.move_id
         currency = self.company_id.currency_id
-        sm_value = stock_move._get_value_data(add_extra_value=False)
-        sm_value_with_extra = stock_move._get_value_data(add_extra_value=True)
+        # Read in sudo: the landed costs behind the extra value are for stock
+        # managers only, and the printed price must not depend on who prints.
+        sm_value = stock_move.sudo()._get_value_data(add_extra_value=False)
+        sm_value_with_extra = stock_move.sudo()._get_value_data(add_extra_value=True)
         if not sm_value.get("quantity"):
             return {
                 "l10n_ro_currency_id": stock_move.company_id.currency_id.id,
