@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_retail_zone_list" model="ir.ui.view">
+        <field name="name">l10n.ro.retail.zone.list</field>
+        <field name="model">l10n.ro.retail.zone</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="manager_id" widget="many2one_avatar_user" />
+                <field name="pricelist_id" />
+                <field name="min_markup" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </list>
+        </field>
+    </record>
+    <record id="view_retail_zone_form" model="ir.ui.view">
+        <field name="name">l10n.ro.retail.zone.form</field>
+        <field name="model">l10n.ro.retail.zone</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_assign_warehouses_by_county"
+                        type="object"
+                        string="Assign Warehouses by County"
+                        invisible="not state_ids"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_view_proposals"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-tags"
+                        >
+                            <field
+                                name="proposal_count"
+                                widget="statinfo"
+                                string="Proposals"
+                            />
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Zone name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="manager_id" />
+                            <field name="pricelist_id" />
+                            <field name="min_markup" />
+                        </group>
+                        <group>
+                            <field name="state_ids" widget="many2many_tags" />
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                            <field name="active" invisible="1" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Retail Warehouses" name="warehouses">
+                            <field name="warehouse_ids" readonly="1">
+                                <list>
+                                    <field name="name" />
+                                    <field name="code" />
+                                    <field name="partner_id" />
+                                    <field name="l10n_ro_retail_pricelist_id" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Minimum Markup Rules" name="rules">
+                            <field
+                                name="rule_ids"
+                                context="{'default_company_id': company_id}"
+                            >
+                                <list editable="bottom">
+                                    <field name="level" />
+                                    <field name="product_id" />
+                                    <field name="categ_id" />
+                                    <field name="partner_id" />
+                                    <field name="min_markup" />
+                                    <field name="company_id" column_invisible="1" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="action_retail_zone" model="ir.actions.act_window">
+        <field name="name">Retail Zones</field>
+        <field name="res_model">l10n.ro.retail.zone</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

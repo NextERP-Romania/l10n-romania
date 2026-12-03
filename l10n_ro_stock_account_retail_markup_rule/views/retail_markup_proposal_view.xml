@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_retail_markup_proposal_list" model="ir.ui.view">
+        <field name="name">l10n.ro.retail.markup.proposal.list</field>
+        <field name="model">l10n.ro.retail.markup.proposal</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="date" />
+                <field name="zone_id" />
+                <field name="picking_id" />
+                <field name="partner_id" />
+                <field name="manager_id" widget="many2one_avatar_user" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-success="state == 'approved'"
+                />
+            </list>
+        </field>
+    </record>
+    <record id="view_retail_markup_proposal_form" model="ir.ui.view">
+        <field name="name">l10n.ro.retail.markup.proposal.form</field>
+        <field name="model">l10n.ro.retail.markup.proposal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_approve"
+                        type="object"
+                        string="Approve"
+                        class="btn-primary"
+                        invisible="state != 'draft'"
+                    />
+                    <button
+                        name="action_cancel"
+                        type="object"
+                        string="Cancel"
+                        invisible="state != 'draft'"
+                    />
+                    <button
+                        name="action_draft"
+                        type="object"
+                        string="Reset to Draft"
+                        invisible="state != 'cancel'"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="zone_id" readonly="1" />
+                            <field name="manager_id" />
+                            <field name="pricelist_id" />
+                        </group>
+                        <group>
+                            <field name="picking_id" />
+                            <field name="partner_id" />
+                            <field name="date" />
+                            <field
+                                name="approved_by_id"
+                                invisible="not approved_by_id"
+                            />
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom" create="0">
+                            <field name="product_id" readonly="1" />
+                            <field name="current_price" readonly="1" />
+                            <field name="new_cost" readonly="1" />
+                            <field name="max_cost" readonly="1" optional="hide" />
+                            <field name="min_markup" readonly="1" />
+                            <field name="proposed_price" readonly="1" />
+                            <field name="approved_price" />
+                            <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="view_retail_markup_proposal_search" model="ir.ui.view">
+        <field name="name">l10n.ro.retail.markup.proposal.search</field>
+        <field name="model">l10n.ro.retail.markup.proposal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="zone_id" />
+                <field name="picking_id" />
+                <field name="partner_id" />
+                <filter
+                    name="my"
+                    string="My Zones"
+                    domain="[('manager_id', '=', uid)]"
+                />
+                <filter
+                    name="draft"
+                    string="To Approve"
+                    domain="[('state', '=', 'draft')]"
+                />
+                <group>
+                    <filter
+                        name="group_zone"
+                        string="Zone"
+                        context="{'group_by': 'zone_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_retail_markup_proposal" model="ir.actions.act_window">
+        <field name="name">Shelf Price Proposals</field>
+        <field name="res_model">l10n.ro.retail.markup.proposal</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_draft': 1}</field>
+    </record>
+</odoo>

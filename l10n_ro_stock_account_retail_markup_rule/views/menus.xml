@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="menu_retail_markup_proposal"
+        name="Shelf Price Proposals"
+        parent="stock.menu_stock_warehouse_mgmt"
+        action="action_retail_markup_proposal"
+        sequence="61"
+    />
+    <menuitem
+        id="menu_retail_zone"
+        name="Retail Zones"
+        parent="stock.menu_stock_config_settings"
+        action="action_retail_zone"
+        groups="stock.group_stock_manager"
+    />
+    <menuitem
+        id="menu_retail_markup_rule"
+        name="Minimum Markup Rules"
+        parent="stock.menu_stock_config_settings"
+        action="action_retail_markup_rule"
+        groups="stock.group_stock_manager"
+    />
+</odoo>
