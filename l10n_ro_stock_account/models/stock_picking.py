@@ -28,3 +28,10 @@ class StockPicking(models.Model):
             "view_mode": "list,form",
             "domain": [("id", "in", acc_lines.ids)],
         }
+
+    def _create_backorder(self, backorder_moves=None):
+        # See StockMove._action_done (fifo): the first of its two passes must
+        # not move the FIFO goods still to be done to a backorder.
+        if self.env.context.get("l10n_ro_fifo_skip_picking_backorder"):
+            return self.browse()
+        return super()._create_backorder(backorder_moves=backorder_moves)

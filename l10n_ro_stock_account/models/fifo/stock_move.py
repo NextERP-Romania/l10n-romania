@@ -163,9 +163,15 @@ class StockMove(models.Model):
             and not m.product_id.lot_valuated
             and m.product_uom.compare(m.quantity, 0) != 0
         )
-        res = super(StockMove, self - ro_fifo_moves_out)._action_done(
-            cancel_backorder=cancel_backorder
-        )
+        # The moves are done in two passes. Core ends each pass by moving
+        # whatever is not done yet to a backorder, so on a transfer mixing
+        # per-location FIFO goods with other goods (a bottle and its SGR
+        # deposit) the first pass sent the FIFO goods away before the second
+        # pass could do them. The backorder is the second pass's to make.
+        first = self - ro_fifo_moves_out
+        if ro_fifo_moves_out:
+            first = first.with_context(l10n_ro_fifo_skip_picking_backorder=True)
+        res = super(StockMove, first)._action_done(cancel_backorder=cancel_backorder)
         if ro_fifo_moves_out:
             moves_out_fifo_splitted = ro_fifo_moves_out._split_for_fifo_assignment()
             for move in moves_out_fifo_splitted:

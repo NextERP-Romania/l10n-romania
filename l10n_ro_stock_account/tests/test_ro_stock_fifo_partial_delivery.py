@@ -257,3 +257,50 @@ class FifoPartialDeliveryCases:
         self.assertAlmostEqual(
             self._qty_at_location(), 10.0, msg="The stock must be left untouched"
         )
+
+    def test_mixed_fifo_and_other_goods_leave_together(self):
+        """A transfer carrying per-location FIFO goods and goods valued
+        otherwise (a bottle and its SGR deposit) is done in full: the first
+        of the two passes of ``_action_done`` used to move the FIFO goods to
+        a backorder before the second pass could do them."""
+        self._receive(10, 100, "mx_po1")
+        category = self.category_marfa_fifo.copy(
+            {"name": "Deposits", "property_cost_method": "standard"}
+        )
+        deposit = self.env["product.product"].create(
+            {
+                "name": "Deposit",
+                "is_storable": True,
+                "categ_id": category.id,
+                "standard_price": 0.5,
+            }
+        )
+        self.env["stock.quant"]._update_available_quantity(deposit, self.location, 10)
+        picking = self._make_delivery(4)
+        picking.write(
+            {
+                "move_ids": [
+                    Command.create(
+                        {
+                            "product_id": deposit.id,
+                            "product_uom_qty": 4,
+                            "product_uom": deposit.uom_id.id,
+                            "location_id": self.location.id,
+                            "location_dest_id": self.customer_location.id,
+                        }
+                    )
+                ]
+            }
+        )
+        picking.action_confirm()
+        picking.action_assign()
+        for move in picking.move_ids:
+            move.quantity = 4
+            move.picked = True
+        picking.button_validate()
+
+        self.assertEqual(picking.state, "done")
+        self.assertEqual(set(picking.move_ids.mapped("state")), {"done"})
+        self.assertFalse(
+            self.env["stock.picking"].search([("backorder_id", "=", picking.id)])
+        )
