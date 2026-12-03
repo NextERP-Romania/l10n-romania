@@ -169,6 +169,9 @@ class PosOrder(models.Model):
                     # Settle the credit note directly instead of parking the
                     # amount on the journal's suspense account.
                     "counterpart_account_id": receivable_lines.account_id.id,
+                    # It is a payment disposal: it takes its number from the
+                    # cash journal's cash-out sequence, like one made by hand.
+                    "is_l10n_ro_payment_disposal": True,
                 }
             )
         )
