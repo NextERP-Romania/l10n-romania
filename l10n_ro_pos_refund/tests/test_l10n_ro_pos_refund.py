@@ -100,8 +100,10 @@ class TestL10nRoPosRefund(CommonPosTest):
         )
         return order
 
-    def _refund(self, order, payment_method=None, generate_pdf=False):
+    def _refund(self, order, payment_method=None, generate_pdf=False, employee=None):
         refund = self.env["pos.order"].browse(order.refund()["res_id"])
+        if employee:
+            refund.employee_id = employee
         context = {
             "active_ids": refund.ids,
             "active_id": refund.id,
@@ -172,6 +174,15 @@ class TestL10nRoPosRefund(CommonPosTest):
             "The cash line is flagged as a payment disposal, so it is numbered "
             "from the cash-out sequence",
         )
+
+    def test_the_payment_disposal_names_the_cashier(self):
+        if "employee_id" not in self.env["account.bank.statement.line"]._fields:
+            self.skipTest("pos_hr is not installed")
+        cashier = (
+            self.env["hr.employee"].sudo().create({"name": "Refund Badge Cashier"})
+        )
+        refund = self._refund(self._sale(self.customer), employee=cashier)
+        self.assertEqual(refund.l10n_ro_payment_disposal_id.employee_id, cashier)
 
     def test_the_payment_disposal_settles_the_credit_note(self):
         refund = self._refund(self._sale(self.customer))
