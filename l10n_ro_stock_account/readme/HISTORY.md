@@ -1,3 +1,13 @@
+## 19.0.1.20.2
+
+- **A transfer mixing FIFO goods with other goods is done in full.** With FIFO
+  per location, the moves leaving stock are done in two passes, and core ends
+  each pass by moving what is not done yet to a backorder. On a transfer
+  carrying both per-location FIFO goods and goods valued otherwise - a bottle
+  and its SGR deposit at standard cost - the first pass sent the FIFO goods to
+  a backorder before the second pass could do them. The backorder is now left
+  to the second pass.
+
 ## 19.0.1.20.1
 
 - **The revenue of a delivery on notice is booked without VAT.** The notice
