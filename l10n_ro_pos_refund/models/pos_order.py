@@ -175,6 +175,11 @@ class PosOrder(models.Model):
                 }
             )
         )
+        # Named on the cashier who handed the money back, like any cash
+        # movement of a till that logs in with badges (pos_hr): otherwise the
+        # closing groups it under no one.
+        if "employee_id" in statement_line._fields and "employee_id" in self._fields:
+            statement_line.employee_id = self.employee_id
         self.l10n_ro_payment_disposal_id = statement_line
         payments.l10n_ro_payment_disposal_id = statement_line
 

@@ -1,3 +1,10 @@
+## 19.0.1.4.2
+
+- **The payment disposal names the cashier.** Where the till logs in with
+  badges, the cash line of a refund now carries the employee who handed the
+  money back, so the closing lists it under that person instead of under no
+  one.
+
 ## 19.0.1.4.1
 
 - **The cash handed back on a refund is flagged as a payment disposal.** The
