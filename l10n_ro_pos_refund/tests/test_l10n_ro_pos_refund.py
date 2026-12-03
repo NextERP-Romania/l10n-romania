@@ -167,6 +167,11 @@ class TestL10nRoPosRefund(CommonPosTest):
         self.assertEqual(disposal.partner_id, self.customer)
         self.assertEqual(disposal.amount, -10.0, "Cash out of the till")
         self.assertEqual(refund.payment_ids.l10n_ro_payment_disposal_id, disposal)
+        self.assertTrue(
+            disposal.is_l10n_ro_payment_disposal,
+            "The cash line is flagged as a payment disposal, so it is numbered "
+            "from the cash-out sequence",
+        )
 
     def test_the_payment_disposal_settles_the_credit_note(self):
         refund = self._refund(self._sale(self.customer))
