@@ -304,3 +304,31 @@ class FifoPartialDeliveryCases:
         self.assertFalse(
             self.env["stock.picking"].search([("backorder_id", "=", picking.id)])
         )
+
+    def test_inventory_user_validates_a_fifo_split(self):
+        """A shop manager has Inventory / User, not Inventory / Administrator.
+        Validating a delivery that spans two layers writes the FIFO value of
+        each part, which goes through ``product.value`` (a stock manager's
+        model): it must not be refused for him."""
+        self._two_layers()
+        picking = self._make_delivery(15)
+        user = self.env["res.users"].create(
+            {
+                "name": "Shop manager",
+                "login": "ro_fifo_inventory_user",
+                "company_id": self.env.company.id,
+                "company_ids": [Command.set(self.env.company.ids)],
+                "group_ids": [Command.set([self.env.ref("stock.group_stock_user").id])],
+            }
+        )
+        picking = picking.with_user(user)
+        picking.move_ids._set_quantity_done(15)
+        picking.move_ids.picked = True
+        self.assertIs(picking.button_validate(), True)
+        self.assertEqual(picking.state, "done")
+        done_moves = self._done_moves(picking)
+        self.assertEqual(sorted(done_moves.mapped("quantity")), [5.0, 10.0])
+        self.assertAlmostEqual(
+            sum(abs(value) for value in done_moves.sudo().mapped("value")),
+            10 * 100 + 5 * 150,
+        )

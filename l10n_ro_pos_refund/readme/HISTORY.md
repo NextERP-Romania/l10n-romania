@@ -1,3 +1,8 @@
+## 19.0.1.4.3
+
+- Test: a Point of Sale / User with no accounting rights closes his session,
+  prints the daily sale report and the payment disposal of a cash move.
+
 ## 19.0.1.4.2
 
 - **The payment disposal names the cashier.** Where the till logs in with

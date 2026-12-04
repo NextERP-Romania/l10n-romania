@@ -389,7 +389,12 @@ class StockMove(models.Model):
                             company=move.company_id.display_name,
                         )
                     )
-                account_move = self.env["account.move"].create(
+                # The journal entry belongs to the stock move, not to whoever
+                # validated it: a shop manager receiving goods has inventory
+                # rights, not accounting ones (core books its valuation entry
+                # the same way).
+                AccountMove = self.env["account.move"].sudo()
+                account_move = AccountMove.create(
                     {
                         "l10n_ro_extra_stock_move_id": move.id,
                         "journal_id": journal.id,

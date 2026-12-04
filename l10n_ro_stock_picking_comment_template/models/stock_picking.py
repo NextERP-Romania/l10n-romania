@@ -80,3 +80,14 @@ class StockPicking(models.Model):
             if not domain or self.filtered_domain(domain):
                 result |= template
         return result
+
+    def render_comment(self, comment, engine=False, add_context=None, options=None):
+        """Render the comment templates whoever prints the transfer.
+
+        The templates are written by those allowed to manage them; rendered as
+        a user outside the Mail Template Editor group, the restricted QWeb
+        refuses their expressions and the delivery slip cannot be printed.
+        """
+        return super(StockPicking, self.sudo()).render_comment(
+            comment, engine=engine, add_context=add_context, options=options
+        )

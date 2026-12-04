@@ -475,7 +475,11 @@ class StockMove(models.Model):
                     account_list, aml_vals_list
                 )
                 if aml_vals_list:
-                    account_move = self.env["account.move"].create(
+                    # Booked for the stock move, whoever validated it: an
+                    # inventory user has no accounting rights (core books its
+                    # valuation entry the same way).
+                    AccountMove = self.env["account.move"].sudo()
+                    account_move = AccountMove.create(
                         {
                             "l10n_ro_extra_stock_move_id": move.id,
                             "journal_id": self.company_id.account_stock_journal_id.id,
