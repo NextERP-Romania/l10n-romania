@@ -19,8 +19,6 @@
     "auto_install": True,
     "maintainers": ["dhongu", "cristianPanaite"],
     "data": [
-        "security/ir.model.access.csv",
-        "security/pos_security.xml",
         "views/report_saledetails.xml",
     ],
     "demo": [

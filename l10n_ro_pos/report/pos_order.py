@@ -14,6 +14,27 @@ class ReportSaleDetails(models.AbstractModel):
     _inherit = "report.point_of_sale.report_saledetails"
 
     @api.model
+    def _l10n_ro_sale_details_env(self, session_ids):
+        """The report, as whoever may read what the closing of a session needs.
+
+        The daily sale report of a session counts the session's payments
+        (``account.payment``), which a Point of Sale / User may not read: the
+        cashier closing the till got an access error. For the sessions he may
+        read himself, the report data is gathered in sudo; anything else
+        (several shops by date, from the back office) stays as the user.
+        """
+        if (
+            session_ids
+            and not self.env.su
+            and self.env.user.has_group("point_of_sale.group_pos_user")
+            and not self.env["account.payment"].has_access("read")
+        ):
+            sessions = self.env["pos.session"].browse(session_ids).exists()
+            sessions.check_access("read")
+            return self.sudo()
+        return self
+
+    @api.model
     def get_sale_details(
         self,
         date_start=False,
@@ -22,9 +43,9 @@ class ReportSaleDetails(models.AbstractModel):
         session_ids=False,
         **kwargs,
     ):
-        res = super().get_sale_details(
-            date_start, date_stop, config_ids, session_ids, **kwargs
-        )
+        res = super(
+            ReportSaleDetails, self._l10n_ro_sale_details_env(session_ids)
+        ).get_sale_details(date_start, date_stop, config_ids, session_ids, **kwargs)
         if not self.env.company._check_is_l10n_ro_record():
             return res
 
