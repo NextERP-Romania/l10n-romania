@@ -1,7 +1,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 {
     "name": "Romania - Stock Accounting Landed Cost",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "category": "Localization",
     "summary": "Romania - Stock Accounting Landed Cost",
     "author": "NextERP Romania,"
@@ -17,6 +17,9 @@
     "data": [
         "security/ir.access.csv",
         "views/stock_landed_cost_view.xml",
+    ],
+    "demo": [
+        "demo/stock_landed_cost_demo.xml",
     ],
     "installable": True,
     "development_status": "Mature",

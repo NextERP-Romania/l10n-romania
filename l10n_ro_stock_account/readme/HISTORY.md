@@ -1,10 +1,10 @@
-## 20.0.1.0.1
+## 20.0.1.2.0
 
-- Fix the value of a receipt fed by several origin moves. In a two-step
-  transfer the FIFO split cuts the outgoing leg into one move per stock layer,
-  and all of them feed the receipt at the destination: the receipt was valued
-  from the first origin only and crashed with `Expected singleton` on the
-  origin reference. It now takes its share of the value of every origin.
+- **The negative stock compensation posts on the accounts of the move it
+  corrects.** It always went to the expense account, so an internal transfer
+  out of an empty warehouse was corrected on 607 instead of between the two
+  stock accounts. It now reuses the accounts of the move's Romanian type, in
+  red when the move was overvalued, and takes `force_period_date` as its date.
 
 ## 19.0.1.11.0
 
