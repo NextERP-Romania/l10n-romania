@@ -328,3 +328,68 @@ class TestNondeductibleRO(TestROStockCommon):
         adjustment = self._bill(self.car).nondeductible_move_ids
         self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 105)
         self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 105)
+
+    # ------------------------------------------------------------------
+    # Self-invoice journal
+    # ------------------------------------------------------------------
+    def _autof(self):
+        return self.env["account.journal"].search(
+            [("company_id", "=", self.company.id), ("code", "=", "AUTOF")]
+        )
+
+    def _autof_decision_lines(self, journal):
+        if "l10n.ro.numbering.decision.line" not in self.env:
+            return None
+        return (
+            self.env["l10n.ro.numbering.decision.line"]
+            .with_context(active_test=False)
+            .search([("journal_id", "=", journal.id)])
+        )
+
+    def _assert_autof(self, journal):
+        self.assertEqual(len(journal), 1)
+        self.assertEqual(journal.type, "sale")
+        self.assertEqual(self.gifts.self_invoice_journal_id, journal)
+        if "l10n_ro_sequence_type" in journal._fields:
+            self.assertEqual(journal.l10n_ro_sequence_type, "autoinv1")
+        if "l10n_ro_partner_id" in journal._fields:
+            self.assertEqual(journal.l10n_ro_partner_id, self.company.partner_id)
+        lines = self._autof_decision_lines(journal)
+        if lines is not None:
+            self.assertEqual(len(lines), 1)
+            self.assertEqual(lines.document_type, "autoinvoice")
+            self.assertTrue(lines.prefix)
+            self.assertEqual(lines.date_from.year, lines.date_to.year)
+
+    def test_self_invoice_journal(self):
+        """The setup gives a self-invoice journal of the company, with its
+        numbering decision line; running it again adds nothing."""
+        self._assert_autof(self._autof())
+        self.company._l10n_ro_nondeductible_setup()
+        self.company._l10n_ro_nondeductible_setup()
+        self._assert_autof(self._autof())
+
+    def _run_migration(self, version):
+        path = Path(__file__).parents[1] / "migrations" / version / "end-migrate.py"
+        spec = importlib.util.spec_from_file_location("nd_end_migrate", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.migrate(self.env.cr, "19.0.2.0.3")
+        self.env.invalidate_all()
+
+    def test_self_invoice_journal_migration(self):
+        """A journal created by 19.0.2.0.3 (plain invoice journal, no
+        decision line) is fixed by the migration, once."""
+        journal = self._autof()
+        vals = {}
+        if "l10n_ro_sequence_type" in journal._fields:
+            vals["l10n_ro_sequence_type"] = "normal"
+        if "l10n_ro_partner_id" in journal._fields:
+            vals["l10n_ro_partner_id"] = False
+        journal.write(vals)
+        lines = self._autof_decision_lines(journal)
+        if lines is not None:
+            lines.unlink()
+        for _run in range(2):
+            self._run_migration("19.0.2.0.4")
+            self._assert_autof(self._autof())

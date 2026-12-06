@@ -1,7 +1,12 @@
 # Copyright (C) 2026 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+import logging
+
 from odoo import Command, fields, models
+from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
 
 # VAT rates of the Romanian chart with a deductible purchase tax and a 50%
 # non deductible tax: ``tvad_<rate>`` and ``tva_ned_<rate>_50``.
@@ -255,6 +260,42 @@ class ResCompany(models.Model):
             ),
         ]
 
+    def _l10n_ro_nd_self_invoice_journal(self, journal):
+        """Configure the self-invoice journal of the company.
+
+        The Romanian self-invoicing fields of the journal come with the
+        Romanian accounting (``l10n_ro_sequence_type`` and
+        ``l10n_ro_partner_id``, defined by ``l10n_ro_accounting`` and by
+        ``l10n_ro_edi_autoinvoice``): when installed, the journal numbers
+        self-invoices (Customer Auto Invoicing) issued to the company itself.
+        The numbering decision of the journal (series and range of the year)
+        is added through ``_l10n_ro_ensure_numbering_decision`` when a module
+        provides it. Idempotent: only the missing values are written."""
+        self.ensure_one()
+        vals = {}
+        if (
+            "l10n_ro_sequence_type" in journal._fields
+            and journal.l10n_ro_sequence_type != "autoinv1"
+        ):
+            vals["l10n_ro_sequence_type"] = "autoinv1"
+        if "l10n_ro_partner_id" in journal._fields and not journal.l10n_ro_partner_id:
+            vals["l10n_ro_partner_id"] = self.partner_id.id
+        if vals:
+            try:
+                with self.env.cr.savepoint():
+                    journal.write(vals)
+            except UserError as error:
+                # Journal with posted entries locked by the self-invoicing
+                # module: left as it is, to be changed by hand.
+                _logger.warning(
+                    "Self-invoice journal %s not configured: %s",
+                    journal.display_name,
+                    error,
+                )
+        if hasattr(journal, "_l10n_ro_ensure_numbering_decision"):
+            journal._l10n_ro_ensure_numbering_decision()
+        return True
+
     def _l10n_ro_nondeductible_setup(self):
         """Romanian non deductible situations, the self-invoice taxes and
         their fiscal position, the adjustment and self-invoice journals.
@@ -318,6 +359,7 @@ class ResCompany(models.Model):
                     "company_id": company.id,
                 }
             )
+            company._l10n_ro_nd_self_invoice_journal(sale_journal)
             if not company.l10n_ro_nondeductible_vat_account_id:
                 company.l10n_ro_nondeductible_vat_account_id = (
                     company._l10n_ro_nd_vat_expense_account()
