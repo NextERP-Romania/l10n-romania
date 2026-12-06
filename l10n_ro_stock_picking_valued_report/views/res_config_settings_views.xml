@@ -8,7 +8,7 @@
             <xpath expr="//block[@name='shipping_setting_container']" position="inside">
                 <setting
                     string="Print delivery note (aviz) with prices"
-                    help="Print price and value columns on outgoing Romanian delivery notes."
+                    help="Print the unit price and value columns on the outgoing Romanian delivery note (aviz). Only affects outgoing pickings."
                 >
                     <field name="l10n_ro_print_aviz_with_prices" />
                 </setting>

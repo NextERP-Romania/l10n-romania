@@ -447,6 +447,7 @@ class MessageSPV(models.Model):
             invoice = invoices.filtered(
                 lambda i, m=message: (
                     i.company_id == m.company_id
+                    and i.partner_id == m.partner_id
                     and (
                         i.l10n_ro_edi_download == m.name
                         or i.l10n_ro_edi_transaction == m.request_id
@@ -463,10 +464,10 @@ class MessageSPV(models.Model):
                     move_type = ("out_invoice", "out_refund")
 
                 domain = [
-                    ("company_id", "=", message.company_id.id),
                     ("commercial_partner_id", "=", message.partner_id.id),
                     ("ref", "=", message.ref),
                     ("move_type", "in", move_type),
+                    ("company_id", "=", message.company_id.id),
                 ]
                 invoice = self.env["account.move"].search(domain, limit=1)
 
@@ -615,7 +616,6 @@ class MessageSPV(models.Model):
             )
             exist_invoice = move_obj.search(
                 [
-                    ("company_id", "=", message.company_id.id),
                     ("ref", "=", new_invoice.ref),
                     ("move_type", "in", ("in_invoice", "in_receipt")),
                     ("state", "!=", "cancel"),
@@ -625,6 +625,7 @@ class MessageSPV(models.Model):
                         new_invoice.commercial_partner_id.id,
                     ),
                     ("id", "!=", new_invoice.id),
+                    ("company_id", "=", message.company_id.id),
                 ],
                 limit=1,
             )
