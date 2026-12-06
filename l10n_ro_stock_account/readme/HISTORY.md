@@ -6,33 +6,6 @@
   stock accounts. It now reuses the accounts of the move's Romanian type, in
   red when the move was overvalued, and takes `force_period_date` as its date.
 
-## 19.0.1.20.2
-
-- **A transfer mixing FIFO goods with other goods is done in full.** With FIFO
-  per location, the moves leaving stock are done in two passes, and core ends
-  each pass by moving what is not done yet to a backorder. On a transfer
-  carrying both per-location FIFO goods and goods valued otherwise - a bottle
-  and its SGR deposit at standard cost - the first pass sent the FIFO goods to
-  a backorder before the second pass could do them. The backorder is now left
-  to the second pass.
-
-## 19.0.1.20.1
-
-- **The revenue of a delivery on notice is booked without VAT.** The notice
-  (418 = 707) took the sale line's unit price, which holds the VAT when the
-  sale tax is price-included and ignores the line discount; the invoice then
-  reversed 418 without VAT and left the difference on 418, with 707 inflated
-  by the same amount. The notice now books the line's untaxed, discounted
-  price, with the moved quantity converted to the unit the line is sold in.
-
-## 19.0.1.18.1
-
-- Fix the value of a receipt fed by several origin moves. In a two-step
-  transfer the FIFO split cuts the outgoing leg into one move per stock layer,
-  and all of them feed the receipt at the destination: the receipt was valued
-  from the first origin only and crashed with `Expected singleton` on the
-  origin reference. It now takes its share of the value of every origin.
-
 ## 19.0.1.11.0
 
 - Fix an internal transfer expensing the goods instead of handing them over to
