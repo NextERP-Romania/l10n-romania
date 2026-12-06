@@ -1,6 +1,9 @@
 # Copyright (C) 2026 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+import importlib.util
+from pathlib import Path
+
 from odoo import Command
 from odoo.tests import tagged
 
@@ -14,6 +17,23 @@ class TestNondeductibleRO(TestROStockCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
+        # The D300 grid of the non deductible VAT comes with the tax report
+        # of the Romanian enterprise localization.
+        tag_obj = cls.env["account.account.tag"]
+        cls.tag_24_2 = tag_obj.search(
+            [
+                ("name", "=", "24_2 - VAT"),
+                ("country_id", "=", cls.env.ref("base.ro").id),
+                ("applicability", "=", "taxes"),
+            ],
+            limit=1,
+        ) or tag_obj.create(
+            {
+                "name": "24_2 - VAT",
+                "country_id": cls.env.ref("base.ro").id,
+                "applicability": "taxes",
+            }
+        )
         cls.company._l10n_ro_nondeductible_setup()
         cls.situations = cls.env["account.nondeductible.situation"].search(
             [("company_id", "=", cls.company.id)]
@@ -36,7 +56,7 @@ class TestNondeductibleRO(TestROStockCommon):
         )
 
     def test_setup(self):
-        self.assertEqual(len(self.situations), 6)
+        self.assertEqual(len(self.situations), 9)
         self.assertEqual(
             self.car.fiscal_position_id.map_tax(self.tvad_21), self.tva_ned_21_50
         )
@@ -64,7 +84,7 @@ class TestNondeductibleRO(TestROStockCommon):
             self.env["account.nondeductible.situation"].search_count(
                 [("company_id", "=", self.company.id)]
             ),
-            6,
+            9,
         )
 
     def test_car_bill(self):
@@ -97,6 +117,132 @@ class TestNondeductibleRO(TestROStockCommon):
         self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 105)
         self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), -105)
         self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 552.5)
+        # The non deductible VAT on row 24.2 of the D300, the base stays on
+        # row 24 (booked back and again on the same grid).
+        nd_vat = adjustment.line_ids.filtered(lambda ml: ml.account_id == self.vat_6352)
+        self.assertEqual(nd_vat.tax_tag_ids, self.tag_24_2)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 105)
+        base_tags = self.tvad_21.invoice_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "base"
+        ).tag_ids
+        self.assertTrue(base_tags)
+        self.assertAlmostEqual(self._tag_balance(adjustment, base_tags), 0)
+
+    def _tag_balance(self, move, tags):
+        return sum(
+            move.line_ids.filtered(lambda ml: ml.tax_tag_ids & tags).mapped("balance")
+        )
+
+    def _bill(self, situation, amount=1000):
+        bill = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": self.supplier_1.id,
+                "invoice_date": "2026-01-15",
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Service",
+                            "price_unit": amount,
+                            "account_id": self.expense_6022.id,
+                            "tax_ids": [Command.set(self.tvad_21.ids)],
+                            "nondeductible_situation_id": situation.id,
+                        }
+                    )
+                ],
+            }
+        )
+        bill.action_post()
+        return bill
+
+    def test_repartition(self):
+        def lines(tax):
+            return sorted(
+                (r.factor_percent, r.account_id.code[:4], r.use_in_tax_closing)
+                for r in tax.invoice_repartition_line_ids
+                if r.repartition_type == "tax"
+            )
+
+        self.assertEqual(
+            lines(self.tva_ned_21_50),
+            [(50, "4426", True), (50, "6352", False)],
+        )
+        nd_100 = self.personal.fiscal_position_id.map_tax(self.tvad_21)
+        self.assertEqual(lines(nd_100), [(100, "6352", False)])
+        for tax in self.tva_ned_21_50 | nd_100:
+            nd_line = tax.invoice_repartition_line_ids.filtered(
+                lambda r: r.account_id == self.vat_6352
+            )
+            self.assertEqual(nd_line.tag_ids, self.tag_24_2)
+
+    def test_100_percent_situation(self):
+        protocol = self.situations.filtered(lambda s: s.sequence == 70)
+        self.assertEqual(protocol.fiscal_position_id, self.personal.fiscal_position_id)
+        bill = self._bill(protocol)
+        adjustment = bill.nondeductible_move_ids
+        self.assertEqual(adjustment.journal_id.code, "NDED")
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 210)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), -210)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 210)
+        # Reset to draft cancels the adjustment entry, posting books a new one.
+        bill.button_draft()
+        self.assertEqual(adjustment.state, "cancel")
+        self.assertFalse(bill.nondeductible_move_ids)
+        bill.action_post()
+        self.assertNotEqual(bill.nondeductible_move_ids, adjustment)
+        self.assertAlmostEqual(
+            self._balance(bill.nondeductible_move_ids, self.vat_6352), 210
+        )
+
+    def test_upgrade_migration(self):
+        """A database upgraded from 19.0.0.x: no situations, the 50% non
+        deductible tax with the whole VAT in the tax closing (as rewritten by
+        l10n_ro_accounting). The migration runs the setup once."""
+        situation_obj = self.env["account.nondeductible.situation"].with_context(
+            active_test=False
+        )
+        situation_obj.search([("company_id", "=", self.company.id)]).unlink()
+        self.env["ir.model.data"].search(
+            [
+                ("module", "=", "l10n_ro_nondeductible_vat"),
+                ("model", "=", "account.nondeductible.situation"),
+            ]
+        ).unlink()
+        vat_4426 = self.vat_4426
+        self.tva_ned_21_50.repartition_line_ids.filtered(
+            lambda r: r.account_id == self.vat_6352
+        ).unlink()
+        self.tva_ned_21_50.repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "tax"
+        ).write({"factor_percent": 100, "account_id": vat_4426.id})
+
+        path = (
+            Path(__file__).parents[1] / "migrations" / "19.0.2.0.1" / "post-migrate.py"
+        )
+        spec = importlib.util.spec_from_file_location("nd_post_migrate", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for _run in range(2):
+            module.migrate(self.env.cr, "19.0.2.0.0")
+            self.env.invalidate_all()
+            self.assertEqual(
+                situation_obj.search_count([("company_id", "=", self.company.id)]), 9
+            )
+        tax_lines = self.tva_ned_21_50.invoice_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "tax"
+        )
+        self.assertEqual(sorted(tax_lines.mapped("factor_percent")), [50.0, 50.0])
+        self.assertEqual(tax_lines.account_id, vat_4426 | self.vat_6352)
+        # No duplicate 100% non deductible tax.
+        self.assertEqual(
+            self.env["account.tax"].search_count(
+                [
+                    ("company_id", "=", self.company.id),
+                    ("name", "=", self.tva_ned_21_50.name.replace("50%", "100%")),
+                ]
+            ),
+            1,
+        )
 
     def test_consumption_personal_use(self):
         self._receive(10, 100, 1)
