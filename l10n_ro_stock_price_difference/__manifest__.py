@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 {
     "name": "Romania - Stock Accounting Price Difference",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "category": "Localization",
     "summary": "Romania - Stock Accounting Price Difference",
     "author": "NextERP Romania,Dorin Hongu,Odoo Community Association (OCA)",
@@ -16,6 +16,9 @@
     "data": [
         "wizard/price_difference_confirmation.xml",
         "security/ir.access.csv",
+    ],
+    "demo": [
+        "demo/purchase_price_difference_demo.xml",
     ],
     "installable": True,
     "auto_install": False,
