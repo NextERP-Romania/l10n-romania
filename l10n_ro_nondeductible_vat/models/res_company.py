@@ -1,7 +1,7 @@
 # Copyright (C) 2026 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo import Command, models
+from odoo import Command, fields, models
 
 # VAT rates of the Romanian chart with a deductible purchase tax and a 50%
 # non deductible tax: ``tvad_<rate>`` and ``tva_ned_<rate>_50``.
@@ -12,6 +12,14 @@ MODULE = "l10n_ro_nondeductible_vat"
 
 class ResCompany(models.Model):
     _inherit = "res.company"
+
+    l10n_ro_nondeductible_vat_account_id = fields.Many2one(
+        "account.account",
+        string="Non Deductible VAT Account",
+        check_company=True,
+        help="Default account of the non deductible VAT, when neither the "
+        "situation nor the account of the line give one (635 by default).",
+    )
 
     def _l10n_ro_nd_ref(self, xmlid):
         """Tax of the chart of the company, or an empty recordset."""
@@ -105,120 +113,6 @@ class ResCompany(models.Model):
                 return nd_tag
         return tag_obj
 
-    def _l10n_ro_nd_repartition(self, nd_tax, regular, percent):
-        """Repartition of a non deductible tax, from the regular tax:
-
-        * the base on the base grid of the regular tax (row 24): a base line
-          cannot be split between two grids, so the base stays deductible;
-        * the deductible part (100 - ``percent``) on the VAT account and grid
-          of the regular tax (4426, row 24), in the tax closing;
-        * the non deductible part on the non deductible VAT expense (6352)
-          and grid (row 24.2), out of the tax closing.
-
-        The existing lines are updated in place: the journal items already
-        posted keep their accounts and grids."""
-        self.ensure_one()
-        expense = self._l10n_ro_nd_vat_expense_account()
-        regular = regular[:1]
-        commands = []
-        for document_type in ("invoice", "refund"):
-            lines = regular.repartition_line_ids.filtered(
-                lambda r, d=document_type: r.document_type == d
-            )
-            base = lines.filtered(lambda r: r.repartition_type == "base")[:1]
-            vat = lines.filtered(lambda r: r.repartition_type == "tax")[:1]
-            want = [
-                {"repartition_type": "base", "tag_ids": base.tag_ids, "account": None}
-            ]
-            if percent < 100:
-                want.append(
-                    {
-                        "repartition_type": "tax",
-                        "factor_percent": 100 - percent,
-                        "account": vat.account_id,
-                        "tag_ids": vat.tag_ids,
-                    }
-                )
-            want.append(
-                {
-                    "repartition_type": "tax",
-                    "factor_percent": percent,
-                    "account": expense,
-                    "tag_ids": self._l10n_ro_nd_tag(vat.tag_ids),
-                }
-            )
-            have = nd_tax.repartition_line_ids.filtered(
-                lambda r, d=document_type: r.document_type == d
-            ).sorted(lambda r: (r.repartition_type != "base", r.sequence, r.id))
-            for index, vals in enumerate(want):
-                values = {
-                    "document_type": document_type,
-                    "repartition_type": vals["repartition_type"],
-                    "sequence": index,
-                    "tag_ids": [Command.set(vals["tag_ids"].ids)],
-                }
-                if vals["repartition_type"] == "tax":
-                    values.update(
-                        factor_percent=vals["factor_percent"],
-                        account_id=vals["account"].id,
-                        use_in_tax_closing=vals["account"] != expense,
-                    )
-                if index < len(have):
-                    commands.append(Command.update(have[index].id, values))
-                else:
-                    commands.append(Command.create(values))
-            for line in have[len(want) :]:
-                used = self.env["account.move.line"].search_count(
-                    [("tax_repartition_line_id", "=", line.id)], limit=1
-                )
-                commands.append(
-                    Command.update(
-                        line.id,
-                        {
-                            "factor_percent": 0,
-                            "account_id": False,
-                            "tag_ids": [Command.clear()],
-                        },
-                    )
-                    if used
-                    else Command.delete(line.id)
-                )
-        nd_tax.repartition_line_ids = commands
-
-    def _l10n_ro_nd_tax_100(self, nd_50, regular, rate):
-        """100% non deductible tax of the rate: the one of the chart
-        (``tva_ned_<rate>_100``) or the one created by the module before,
-        else a copy of the 50% non deductible tax."""
-        self.ensure_one()
-        tax = self._l10n_ro_nd_ref(f"tva_ned_{rate}_100") or self._l10n_ro_nd_get(
-            "account.tax", f"tva_ned_{rate}_100"
-        )
-        if not tax:
-            # Created by the 2.0.0 setup in the ``account`` module.
-            data = self.env["ir.model.data"].search(
-                [
-                    ("module", "=", "account"),
-                    ("name", "=", f"{self.id}_l10n_ro_tva_ned_{rate}_100"),
-                ],
-                limit=1,
-            )
-            tax = self.env["account.tax"].browse(data.res_id).exists()
-        if not tax:
-            tax = nd_50.copy(
-                {
-                    "name": nd_50.name.replace("50%", "100%"),
-                    "description": nd_50.description.replace("50%", "100%")
-                    if nd_50.description
-                    else False,
-                    "invoice_label": False,
-                    "fiscal_position_ids": [Command.clear()],
-                }
-            )
-            self._l10n_ro_nd_set(tax, f"tva_ned_{rate}_100")
-        tax.original_tax_ids = regular
-        self._l10n_ro_nd_repartition(tax, regular, 100)
-        return tax
-
     def _l10n_ro_nd_self_invoice_tax(self, collected, regular, rate):
         """Copy of the collected VAT for the self-invoices, mapped from the
         deductible tax (the collected VAT of the chart serves the regime
@@ -249,19 +143,54 @@ class ResCompany(models.Model):
         )
         return tax
 
+    def _l10n_ro_nd_revert_taxes(self):
+        """Undo the non deductible taxes of 19.0.2.0.1, which put the non
+        deductible VAT on 6352 with the 24_2 grid through the taxes: the
+        situations give it now. The non deductible grids leave the
+        ``tva_ned_*`` taxes (back to the split of the chart), the 100% copies
+        are archived and the situations leave their tax mapping. Posted
+        entries are not changed."""
+        for company in self:
+            taxes = self.env["account.tax"]
+            for rate in RATES:
+                taxes |= company._l10n_ro_nd_ref(f"tva_ned_{rate}_50")
+                copy = company._l10n_ro_nd_get("account.tax", f"tva_ned_{rate}_100")
+                if copy:
+                    copy.active = False
+                    taxes |= copy
+            for line in taxes.repartition_line_ids:
+                nd_tags = line.tag_ids.filtered(
+                    lambda t: t.name.lstrip("+-").partition(" - ")[0].endswith("_2")
+                )
+                if nd_tags:
+                    line.tag_ids -= nd_tags
+            positions = company._l10n_ro_nd_get(
+                "account.fiscal.position", "position_50"
+            ) | company._l10n_ro_nd_get("account.fiscal.position", "position_100")
+            if positions:
+                self.env["account.nondeductible.situation"].with_context(
+                    active_test=False
+                ).search(
+                    [
+                        ("company_id", "=", company.id),
+                        ("fiscal_position_id", "in", positions.ids),
+                    ]
+                ).write({"fiscal_position_id": False})
+                positions.active = False
+
     # Setup
 
     def _l10n_ro_nd_situations(self):
-        """Standard situations: ``(key, sequence, position key, values)``.
-        The position keys: ``50``, ``100``, ``gift`` or None."""
+        """Standard situations: ``(key, sequence, values)``."""
         self.ensure_one()
+        full = {"vat_nondeductible_percent": 100}
         return [
             (
                 "car_mixed",
                 10,
-                "50",
                 {
                     "name": self.env._("Car with mixed use"),
+                    "vat_nondeductible_percent": 50,
                     "expense_nondeductible_percent": 50,
                     "monthly_cap": 1500,
                 },
@@ -269,7 +198,6 @@ class ResCompany(models.Model):
             (
                 "car_business",
                 20,
-                None,
                 {
                     "name": self.env._("Car used only for the business"),
                     "adjust_vat": False,
@@ -280,25 +208,23 @@ class ResCompany(models.Model):
             (
                 "personal_use",
                 30,
-                "100",
-                {"name": self.env._("Personal use / not related to the business")},
+                dict(
+                    full, name=self.env._("Personal use / not related to the business")
+                ),
             ),
             (
                 "consumption",
                 40,
-                "100",
-                {"name": self.env._("Consumption for non deductible purposes")},
+                dict(full, name=self.env._("Consumption for non deductible purposes")),
             ),
             (
                 "inventory_loss",
                 50,
-                "100",
-                {"name": self.env._("Inventory loss not attributable")},
+                dict(full, name=self.env._("Inventory loss not attributable")),
             ),
             (
                 "gift",
                 60,
-                "gift",
                 {
                     "name": self.env._(
                         "Goods given free of charge above the threshold"
@@ -310,101 +236,66 @@ class ResCompany(models.Model):
             (
                 "protocol",
                 70,
-                "100",
-                {"name": self.env._("Protocol expenses above the threshold")},
+                dict(full, name=self.env._("Protocol expenses above the threshold")),
             ),
             (
                 "perishables",
                 80,
-                "100",
-                {"name": self.env._("Perishables above the legal norms")},
+                dict(full, name=self.env._("Perishables above the legal norms")),
             ),
             (
                 "no_document",
                 90,
-                "100",
-                {
-                    "name": self.env._(
+                dict(
+                    full,
+                    name=self.env._(
                         "Purchases without a compliant supporting document"
-                    )
-                },
+                    ),
+                ),
             ),
         ]
 
     def _l10n_ro_nondeductible_setup(self):
-        """Romanian non deductible situations: fiscal positions with the non
-        deductible taxes of the chart, the 100% non deductible taxes, the
-        self-invoice taxes, the adjustment and self-invoice journals.
+        """Romanian non deductible situations, the self-invoice taxes and
+        their fiscal position, the adjustment and self-invoice journals.
+
+        The non deductible VAT is given by the percent of the situation on
+        the regular taxes of the bill: the non deductible taxes of the chart
+        (``tva_ned_*``) are neither used nor changed.
 
         Idempotent: it runs on install, with the chart of accounts and on
         upgrade. The records it created are found again (external ids, or
         the sequence of the situations created before 19.0.2.0.1) and the
-        missing ones are added; the repartition of the non deductible taxes
-        is brought in line, the situations changed by the user are kept."""
+        missing ones are added; the situations changed by the user are kept,
+        those of 19.0.2.0.0 get their non deductible VAT percent."""
         situation_obj = self.env["account.nondeductible.situation"].with_context(
             active_test=False
         )
         for company in self.filtered("chart_template"):
-            nd_50 = nd_100 = self_invoice = self.env["account.tax"]
+            self_invoice = self.env["account.tax"]
             for rate in RATES:
                 regular = company._l10n_ro_nd_ref(f"tvad_{rate}")
                 regular |= company._l10n_ro_nd_ref(f"tvad_{rate}_s") or regular
-                tax_50 = company._l10n_ro_nd_ref(f"tva_ned_{rate}_50")
-                if not regular or not tax_50:
-                    continue
-                tax_50.original_tax_ids = regular
-                company._l10n_ro_nd_repartition(tax_50, regular, 50)
-                nd_50 |= tax_50
-                nd_100 |= company._l10n_ro_nd_tax_100(tax_50, regular, rate)
                 collected = company._l10n_ro_nd_ref(f"tvac_{rate}")
-                if collected:
+                if regular and collected:
                     self_invoice |= company._l10n_ro_nd_self_invoice_tax(
                         collected, regular, rate
                     )
-
-            existing = situation_obj.search([("company_id", "=", company.id)])
-            specs = company._l10n_ro_nd_situations()
-            situations = {}
-            for key, sequence, _pos, _vals in specs:
-                situation = company._l10n_ro_nd_get(
-                    situation_obj._name, f"situation_{key}"
+            position = company._l10n_ro_nd_get(
+                "account.fiscal.position", "position_gift"
+            )
+            if not position:
+                position = self.env["account.fiscal.position"].create(
+                    {
+                        "name": self.env._("Goods given free of charge"),
+                        "company_id": company.id,
+                        "auto_apply": False,
+                    }
                 )
-                if not situation and sequence <= 60:
-                    # Created by the 2.0.0 setup, without an external id.
-                    situation = existing.filtered(
-                        lambda s, q=sequence: s.sequence == q
-                    )[:1]
-                    if situation:
-                        company._l10n_ro_nd_set(situation, f"situation_{key}")
-                situations[key] = situation
-
-            positions = {}
-            names = {
-                "50": self.env._("Non deductible 50%"),
-                "100": self.env._("Non deductible 100%"),
-                "gift": self.env._("Goods given free of charge"),
-            }
-            taxes = {"50": nd_50, "100": nd_100, "gift": self_invoice}
-            for pos_key, name in names.items():
-                position = company._l10n_ro_nd_get(
-                    "account.fiscal.position", f"position_{pos_key}"
-                )
-                if not position:
-                    position = next(
-                        (
-                            situations[key].fiscal_position_id
-                            for key, _seq, pkey, _vals in specs
-                            if pkey == pos_key and situations[key].fiscal_position_id
-                        ),
-                        None,
-                    ) or self.env["account.fiscal.position"].create(
-                        {"name": name, "company_id": company.id, "auto_apply": False}
-                    )
-                    company._l10n_ro_nd_set(position, f"position_{pos_key}")
-                # Its taxes belong to it only, so the mapping (their original
-                # taxes) applies to the situations and never to the bills.
-                taxes[pos_key].fiscal_position_ids = position
-                positions[pos_key] = position
+                company._l10n_ro_nd_set(position, "position_gift")
+            # Its taxes belong to it only, so the mapping (their original
+            # taxes) applies to the self-invoices and never to the bills.
+            self_invoice.fiscal_position_ids = position
 
             journal_obj = self.env["account.journal"]
             journal = journal_obj.search(
@@ -427,22 +318,39 @@ class ResCompany(models.Model):
                     "company_id": company.id,
                 }
             )
-            for key, sequence, pos_key, vals in specs:
-                if situations[key]:
+            if not company.l10n_ro_nondeductible_vat_account_id:
+                company.l10n_ro_nondeductible_vat_account_id = (
+                    company._l10n_ro_nd_vat_expense_account()
+                )
+            existing = situation_obj.search([("company_id", "=", company.id)])
+            for key, sequence, vals in company._l10n_ro_nd_situations():
+                xmlid = f"situation_{key}"
+                situation = company._l10n_ro_nd_get(situation_obj._name, xmlid)
+                if not situation and sequence <= 60:
+                    # Created by the 19.0.2.0.0 setup, without an external id.
+                    situation = existing.filtered(
+                        lambda s, q=sequence: s.sequence == q
+                    )[:1]
+                if situation:
+                    if situation.adjust_vat and not (
+                        situation.vat_nondeductible_percent
+                    ):
+                        situation.vat_nondeductible_percent = vals.get(
+                            "vat_nondeductible_percent", 0
+                        )
+                    company._l10n_ro_nd_set(situation, xmlid)
                     continue
                 values = dict(
                     vals,
                     company_id=company.id,
                     journal_id=journal.id,
                     sequence=sequence,
-                    fiscal_position_id=positions[pos_key].id if pos_key else False,
                 )
                 if values.get("self_invoice"):
                     values.update(
+                        fiscal_position_id=position.id,
                         self_invoice_journal_id=sale_journal.id,
                         self_invoice_account_id=company._l10n_ro_nd_account("7588").id,
                     )
-                company._l10n_ro_nd_set(
-                    situation_obj.create(values), f"situation_{key}"
-                )
+                company._l10n_ro_nd_set(situation_obj.create(values), xmlid)
         return True

@@ -1,120 +1,158 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* l10n_ro_nondeductible_vat
+# * l10n_ro_nondeductible_vat
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 18:18+0000\n"
-"PO-Revision-Date: 2026-12-06 18:18+0000\n"
+"POT-Creation-Date: 2026-12-06 18:25+0000\n"
+"PO-Revision-Date: 2026-12-06 18:25+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: \n"
-"Plural-Forms: \n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
+#, python-format
 msgid "%(name)s Self-invoice"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/account_move.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/account_move.py
+#, python-format
 msgid "%(tax)s (non-deductible)"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
-#: model:ir.model,name:l10n_ro_nondeductible_vat.model_account_chart_template
+#. odoo-python
+#: code:addons/l10n_ro_nondeductible_vat/models/account_nondeductible_situation.py
+msgid "A percent must be between 0 and 100."
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
+msgid "Account"
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
 msgid "Account Chart Template"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
+msgid ""
+"Account of the non deductible VAT of the expenses booked on this account,"
+" e.g. 602202 for 602. Used when the non deductible situation has no "
+"account of its own."
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
+msgid ""
+"Account of the non deductible VAT, e.g. 635. Empty: the non deductible "
+"account of the account of the line (e.g. 602 to 602202), else the non "
+"deductible VAT account of the company."
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Car used only for the business"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Car with mixed use"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
-#: model:ir.model,name:l10n_ro_nondeductible_vat.model_res_company
 msgid "Companies"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
+msgid "Config Settings"
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Consumption for non deductible purposes"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
-#: model:ir.model.fields,field_description:l10n_ro_nondeductible_vat.field_account_chart_template__display_name
-#: model:ir.model.fields,field_description:l10n_ro_nondeductible_vat.field_account_move_line__display_name
-#: model:ir.model.fields,field_description:l10n_ro_nondeductible_vat.field_res_company__display_name
-#: model:ir.model.fields,field_description:l10n_ro_nondeductible_vat.field_stock_move__display_name
+msgid "Default account of the non deductible VAT"
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
+msgid ""
+"Default account of the non deductible VAT, when neither the situation nor"
+" the account of the line give one (635 by default)."
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
 msgid "Display Name"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Goods given free of charge"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Goods given free of charge above the threshold"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
-#: model:ir.model.fields,field_description:l10n_ro_nondeductible_vat.field_account_chart_template__id
-#: model:ir.model.fields,field_description:l10n_ro_nondeductible_vat.field_account_move_line__id
-#: model:ir.model.fields,field_description:l10n_ro_nondeductible_vat.field_res_company__id
-#: model:ir.model.fields,field_description:l10n_ro_nondeductible_vat.field_stock_move__id
 msgid "ID"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Inventory loss not attributable"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
-#: model:ir.model,name:l10n_ro_nondeductible_vat.model_account_move_line
 msgid "Journal Item"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
-#. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
-msgid "Non deductible 100%"
+msgid "Non Deductible Account"
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
+msgid "Non Deductible Mixin"
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
+msgid "Non Deductible Situation"
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
+msgid "Non Deductible VAT (%)"
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
+msgid "Non Deductible VAT Account"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
-msgid "Non deductible 50%"
-msgstr ""
-
-#. module: l10n_ro_nondeductible_vat
-#. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Non deductible adjustments"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py
+#, python-format
 msgid ""
 "Only stock moves of type %(types)s allow for non-deductibility of "
 "product/services."
@@ -122,54 +160,64 @@ msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Perishables above the legal norms"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Personal use / not related to the business"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Protocol expenses above the threshold"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Purchases without a compliant supporting document"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py
 msgid "Sales document doesn't allow for deductibility of product/services."
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py
 msgid "Self-invoices"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
-#: model:ir.model,name:l10n_ro_nondeductible_vat.model_stock_move
+msgid ""
+"Share of the VAT of the regular taxes of the document that is not "
+"deductible, e.g. 50 for a car with mixed use. When set, the adjustment "
+"entry takes it out of the deductible VAT (row 24 of the D300) and books "
+"it on the non deductible VAT account with the non deductible grid (row "
+"24.2); the tax mapping of the fiscal position is not used. Empty: the non"
+" deductible taxes of the tax mapping."
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
 msgid "Stock Move"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py
 msgid "The deductibility must be a value between 0 and 100."
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
-#: code:addons/l10n_ro_nondeductible_vat/models/account_move.py:0
-#: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py:0
+#: code:addons/l10n_ro_nondeductible_vat/models/account_move.py
+#: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py
 msgid "private part"
 msgstr ""
+

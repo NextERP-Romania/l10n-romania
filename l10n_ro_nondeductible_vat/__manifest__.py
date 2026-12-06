@@ -6,7 +6,7 @@
     "category": "Localization",
     "summary": "Romanian non deductible situations on the bills and stock",
     "license": "AGPL-3",
-    "version": "19.0.2.0.1",
+    "version": "19.0.2.0.2",
     "depends": [
         "account_nondeductible_invoice",
         "account_nondeductible_stock",
@@ -14,6 +14,11 @@
     ],
     "author": "Dakai Soft SRL,NextERP Romania,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-romania",
+    "data": [
+        "views/account_account_view.xml",
+        "views/account_nondeductible_situation_view.xml",
+        "views/res_config_settings_view.xml",
+    ],
     "post_init_hook": "post_init_hook",
     "installable": True,
     "development_status": "Beta",
