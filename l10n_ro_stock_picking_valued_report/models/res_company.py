@@ -10,9 +10,7 @@ class ResCompany(models.Model):
     l10n_ro_print_aviz_with_prices = fields.Boolean(
         string="Print delivery note (aviz) with prices",
         default=True,
-        help=(
-            "When enabled, the outgoing delivery note (aviz) prints its "
-            "price and value columns. Reception notes and internal transfers "
-            "are unaffected."
-        ),
+        help="When enabled, the outgoing delivery note (aviz) prints the unit "
+        "price and value columns. Only affects outgoing pickings; the "
+        "reception note (NIR) and internal transfers are unaffected.",
     )

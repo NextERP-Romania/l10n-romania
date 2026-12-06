@@ -320,11 +320,19 @@ class StockMove(models.Model):
                 and m.l10n_ro_move_type in ("dropshipped", "dropshipped_return")
             )
         )
-        res = super(StockMove, self - ro_dropship_moves)._set_value(
-            recompute_date=recompute_date, skip_check=skip_check
-        )
+        # Romanian internal transfers are counted both in and out (see
+        # _get_in_move_lines/_get_out_move_lines) to get their double entry
+        # through the transfer account, which core's _set_value does not
+        # expect: an internal return then looks like an incoming move whose
+        # remaining quantity was already consumed, and core replays the whole
+        # average cost history, overwriting the value of the transfers with
+        # whatever the replay order (moves of the same second) gives. They are
+        # valued below from the source warehouse cost, so keep them out.
         ro_internal_moves = self.filtered(
             lambda m: m.is_l10n_ro_record and m.l10n_ro_move_type == "internal_transfer"
+        )
+        res = super(StockMove, self - ro_dropship_moves - ro_internal_moves)._set_value(
+            recompute_date=recompute_date, skip_check=skip_check
         )
         for move in ro_internal_moves:
             # Since we create double entry throught transfer account
@@ -512,6 +520,7 @@ class StockMove(models.Model):
     def _create_account_move_ro_extra(self):
         """Create account move for specific location or analytic."""
         account_moves = self.env["account.move"]
+        AccountMove = self.env["account.move"].sudo()
         for move in self:
             aml_vals_list = []
             if move._should_create_account_move():
@@ -520,7 +529,9 @@ class StockMove(models.Model):
                     account_list, aml_vals_list
                 )
                 if aml_vals_list:
-                    account_move = self.env["account.move"].create(
+                    # Like core ``_create_account_move``: whoever validates the
+                    # transfer (a warehouse user) needs no accounting rights.
+                    account_move = AccountMove.create(
                         {
                             "l10n_ro_extra_stock_move_id": move.id,
                             "journal_id": self.company_id.account_stock_journal_id.id,
