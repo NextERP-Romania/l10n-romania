@@ -16,6 +16,7 @@
     ],
     "license": "AGPL-3",
     "data": [
+        "data/report_paperformat.xml",
         "report/stock_picking_report_retail.xml",
     ],
     "installable": True,
