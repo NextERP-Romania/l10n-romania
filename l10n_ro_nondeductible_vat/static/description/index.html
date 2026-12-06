@@ -378,45 +378,42 @@ ul.auto-toc {
 <p>Romanian layer of the non deductible situations of the
 <tt class="docutils literal">account_nondeductible_*</tt> modules (bills, stock):</p>
 <ul class="simple">
-<li>the standard Romanian situations: car with mixed use (50%, monthly cap
-1,500), car used only for the business, personal use, consumption for
-non deductible purposes, inventory loss not attributable, protocol
-expenses above the threshold, perishables above the legal norms,
-purchases without a compliant supporting document (100%), goods given
-free of charge above the threshold (self-invoice);</li>
-<li>their fiscal positions with the non deductible taxes: the 50% non
-deductible taxes of the chart, the 100% non deductible taxes and the
-collected VAT of the self-invoices;</li>
-<li>the adjustment journal (NDED) and the self-invoice journal (AUTOF);</li>
+<li>the standard Romanian situations: car with mixed use (50% of the VAT
+and of the expense, monthly cap 1,500), car used only for the
+business, personal use, consumption for non deductible purposes,
+inventory loss not attributable, protocol expenses above the
+threshold, perishables above the legal norms, purchases without a
+compliant supporting document (100% of the VAT), goods given free of
+charge above the threshold (self-invoice);</li>
+<li>the adjustment journal (NDED) and the self-invoice journal (AUTOF),
+the self-invoice taxes and their fiscal position;</li>
 <li>the Romanian stock accounting: the non deductible part of the
 consumption, inventory loss and usage giving moves, and of their
 returns;</li>
 <li>the VAT collected by a self-invoice booked on 6352.</li>
 </ul>
-<p>This module is the single source of truth of the Romanian non deductible
-taxes (<tt class="docutils literal">tva_ned_&lt;rate&gt;_50</tt>, <tt class="docutils literal">tva_ned_&lt;rate&gt;_100</tt>), whatever created
-them:</p>
-<ul class="simple">
-<li>50%: half of the VAT on 4426 with the deductible grid (row 24), in the
-tax closing; half on 6352 with the non deductible grid (row 24.2), out
-of it;</li>
-<li>100%: the whole VAT on 6352 with the non deductible grid, out of the
-tax closing;</li>
-<li>the base stays on the deductible base grid (row 24): a base line
-cannot be split between two grids, only the non deductible VAT is on
-row 24.2.</li>
-</ul>
-<p>The non deductible grids (<tt class="docutils literal">24_2 - VAT</tt>, <tt class="docutils literal">25_2 - VAT</tt>…) are used
-when the tax report has them (Romanian enterprise localization). An
-existing 100% tax of the chart is reused, never duplicated.</p>
-<p>The 50% non deductible taxes of the chart are moved from the regimes of
-the bills (national, intra-community) to the fiscal position of the
-situations: they are used only in the adjustment entries, never on the
-bills.</p>
+<p>The bill keeps the regular tax (21%, 11%…). The situation gives the
+non deductible share of its VAT (<em>Non Deductible VAT (%)</em>); the
+adjustment entry takes that share out of the deductible VAT (4426, row
+24 of the D300) and books it, with the non deductible grid
+(<tt class="docutils literal">24_2 - VAT</tt>, row 24.2), on:</p>
+<ol class="arabic simple">
+<li>the account of the situation, if set (e.g. 635);</li>
+<li>else the non deductible account of the account of the line (e.g. 602
+to 602202);</li>
+<li>else the non deductible VAT account of the company (Accounting
+settings, 635 by default).</li>
+</ol>
+<p>The base stays on row 24: only the non deductible VAT is reported on row
+24.2. The non deductible grids come with the tax report of the Romanian
+enterprise localization; without it the lines have no grid.</p>
+<p>The non deductible taxes of the chart (<tt class="docutils literal">tva_ned_*</tt>) are neither used
+nor changed; a situation without a VAT percent still uses the non
+deductible taxes of the tax mapping of its fiscal position (former
+setup).</p>
 <p>The setup runs on install, with the Romanian chart of accounts and on
-upgrade; it is idempotent: it adds the missing situations and brings the
-repartition of the non deductible taxes in line. Posted entries keep
-their accounts and grids.</p>
+upgrade; it is idempotent: it adds the missing situations. Posted
+entries are not changed.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -432,22 +429,20 @@ their accounts and grids.</p>
 </div>
 <div class="section" id="usage">
 <h2><a class="toc-backref" href="#toc-entry-1">Usage</a></h2>
-<p>The situations are created with the Romanian chart of accounts, when the
-module is installed or upgraded.</p>
 <ol class="arabic simple">
-<li>Create the vendor bill with the regular deductible tax (e.g. 21%).</li>
+<li>Create the vendor bill with the regular tax (e.g. 21%).</li>
 <li>Choose the non deductible situation on the line (e.g. car with mixed
 use).</li>
 <li>Confirm the bill: the adjustment entry is booked in the NDED journal;
-it books the non deductible VAT from 4426 to 6352 (row 24.2 of the
-D300).</li>
+it moves the non deductible VAT from 4426 to the non deductible VAT
+account (row 24.2 of the D300).</li>
 <li>Reset to draft or cancel the bill: the adjustment entry is cancelled
 (or reversed when its period is locked); confirming the bill again
 books a new one.</li>
 </ol>
-<p>The same situations are chosen on the transfers or the counted
-quantities; see the usage of <tt class="docutils literal">account_nondeductible_base</tt> for the
-entries booked.</p>
+<p>Set the non deductible VAT account on the situation, on the expense
+accounts (<em>Non Deductible Account</em>) or in the Accounting settings. The
+same situations are chosen on the transfers or the counted quantities.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h2><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h2>
