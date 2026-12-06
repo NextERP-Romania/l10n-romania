@@ -498,7 +498,10 @@ class StockMove(models.Model):
         ro_internal_moves = ro_moves.filtered(
             lambda m: m.l10n_ro_move_type == "internal_transfer"
         )
-        ro_internal_moves._set_value()
+        # The value of a transfer is read off the purchase lines and their
+        # bills, which a warehouse user may not read: valuing is the system's
+        # job, not a right the user validating the transfer must hold.
+        ro_internal_moves.sudo()._set_value()
         res = super()._action_done(cancel_backorder=cancel_backorder)
         # Selling a FIFO product across several layers splits the move per
         # layer inside ``super()``: the new moves are in ``res`` only, and
