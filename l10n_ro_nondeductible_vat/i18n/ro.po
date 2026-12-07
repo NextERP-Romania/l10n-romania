@@ -145,6 +145,12 @@ msgid "Non Deductible Situation"
 msgstr "Situație de nedeductibilitate"
 
 #. module: l10n_ro_nondeductible_vat
+#. odoo-python
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+msgid "Non deductible VAT %(share)s%%"
+msgstr "TVA nedeductibilă %(share)s%%"
+
+#. module: l10n_ro_nondeductible_vat
 msgid "Non Deductible VAT (%)"
 msgstr "TVA nedeductibilă (%)"
 
@@ -211,15 +217,17 @@ msgid ""
 "deductible, e.g. 50 for a car with mixed use. When set, the adjustment "
 "entry takes it out of the deductible VAT (row 24 of the D300) and books "
 "it on the non deductible VAT account with the non deductible grid (row "
-"24.2); the tax mapping of the fiscal position is not used. Empty: the non"
-" deductible taxes of the tax mapping."
+"24.2). The tax mapping of the fiscal position then only gives the non "
+"deductible tax the VAT is reported with in the D406 (SAF-T code). Empty: "
+"the non deductible taxes of the tax mapping are booked."
 msgstr ""
 "Cota din TVA-ul taxelor obișnuite ale documentului care nu este "
 "deductibilă, de ex. 50 pentru un autoturism cu folosință mixtă. Când e "
 "setată, nota de ajustare o scoate din TVA deductibilă (rândul 24 din "
 "D300) și o înregistrează pe contul TVA nedeductibile cu grila de "
-"nedeductibil (rândul 24.2); maparea de taxe a poziției fiscale nu se "
-"folosește. Gol: taxele nedeductibile din maparea de taxe."
+"nedeductibil (rândul 24.2). Maparea de taxe a poziției fiscale dă atunci "
+"doar taxa nedeductibilă cu care TVA-ul se raportează în D406 (cod SAF-T). "
+"Gol: se înregistrează taxele nedeductibile din maparea de taxe."
 
 #. module: l10n_ro_nondeductible_vat
 msgid "Stock Move"

@@ -89,8 +89,47 @@ class TestNondeductibleRO(TestROStockCommon):
     def test_setup(self):
         self.assertEqual(len(self.situations), 9)
         self.assertEqual(self.car.vat_nondeductible_percent, 50)
-        self.assertFalse(self.car.fiscal_position_id)
+        self.assertEqual(
+            self.car.fiscal_position_id.map_tax(self.tvad_21), self.tva_ned_21_50
+        )
         self.assertEqual(self.protocol.vat_nondeductible_percent, 100)
+        tva_ned_21_100 = self.company._l10n_ro_nd_ref("tva_ned_21_100")
+        self.assertTrue(tva_ned_21_100)
+        self.assertEqual(
+            self.protocol.fiscal_position_id.map_tax(self.tvad_21), tva_ned_21_100
+        )
+        self.assertFalse(
+            self.situations.filtered(lambda s: s.sequence == 20).fiscal_position_id
+        )
+        nd_rep = tva_ned_21_100.invoice_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "tax"
+        )
+        # The non deductible half of the 50% tax is reported on row 24.2,
+        # the deductible half on row 24.
+        half_lines = self.tva_ned_21_50.invoice_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "tax"
+        )
+        self.assertEqual(
+            half_lines.filtered(lambda r: r.account_id == self.vat_6352).tag_ids,
+            self.tag_24_2,
+        )
+        self.assertEqual(
+            half_lines.filtered(lambda r: r.account_id == self.vat_4426).tag_ids,
+            self.tag_24,
+        )
+        # The whole VAT (a 100% tax of the chart is kept as it is).
+        self.assertEqual(sum(nd_rep.mapped("factor_percent")), 100)
+        # The national position of the chart still keeps the regular tax.
+        self.assertEqual(
+            self.env["account.chart.template"]
+            .with_company(self.company)
+            .ref("fiscal_position_template_1")
+            .map_tax(self.tvad_21),
+            self.tvad_21,
+        )
+        taxes = self.env["account.tax"].with_context(active_test=False)
+        positions = self.situations.fiscal_position_id
+        tax_count = taxes.search_count([("company_id", "=", self.company.id)])
         self.assertEqual(
             self.gifts.fiscal_position_id.map_tax(self.tvad_21).type_tax_use, "sale"
         )
@@ -109,6 +148,69 @@ class TestNondeductibleRO(TestROStockCommon):
             ),
             9,
         )
+        self.assertEqual(
+            taxes.search_count([("company_id", "=", self.company.id)]), tax_count
+        )
+        self.assertEqual(self.situations.fiscal_position_id, positions)
+
+    def test_saft_tax_of_the_situation(self):
+        """The VAT of a mixed use car bill is reported in the D406 with the
+        50% non deductible tax (its SAF-T code), the deductible VAT and the
+        D300 grids of the bill and of the adjustment entry are unchanged."""
+        bill = self._bill(self.car)
+        line = bill.invoice_line_ids
+        line_obj = self.env["account.move.line"]
+        self.assertEqual(
+            line_obj._l10n_ro_saft_tax_map(bill.line_ids.ids),
+            {(line.id, self.tvad_21.id): self.tva_ned_21_50},
+        )
+        # The bill keeps the regular tax: 210 deductible VAT on row 24.
+        self.assertEqual(line.tax_ids, self.tvad_21)
+        self.assertAlmostEqual(self._tag_balance(bill, self.tag_24), 210)
+        adjustment = bill.nondeductible_move_ids
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24), -105)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 105)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 105)
+        # Without a situation, the regular tax.
+        plain = self._bill(self.env["account.nondeductible.situation"])
+        self.assertFalse(line_obj._l10n_ro_saft_tax_map(plain.line_ids.ids))
+        # A protocol expense: the 100% non deductible tax.
+        protocol = self._bill(self.protocol)
+        self.assertEqual(
+            list(line_obj._l10n_ro_saft_tax_map(protocol.line_ids.ids).values()),
+            [self.company._l10n_ro_nd_ref("tva_ned_21_100")],
+        )
+
+    def test_positions_migration(self):
+        """Databases of 19.0.2.0.4 (situations without fiscal position): the
+        migration links them, once, without new taxes or positions."""
+        self.situations.write({"fiscal_position_id": False})
+        self.gifts.fiscal_position_id = self.company._l10n_ro_nd_get(
+            "account.fiscal.position", "position_gift"
+        )
+        position_obj = self.env["account.fiscal.position"].with_context(
+            active_test=False
+        )
+        taxes = self.env["account.tax"].with_context(active_test=False)
+        counts = None
+        for _run in range(2):
+            self._run_migration("19.0.2.0.5")
+            new_counts = (
+                position_obj.search_count([("company_id", "=", self.company.id)]),
+                taxes.search_count([("company_id", "=", self.company.id)]),
+            )
+            self.assertEqual(counts or new_counts, new_counts)
+            counts = new_counts
+            self.assertEqual(
+                self.car.fiscal_position_id.map_tax(self.tvad_21), self.tva_ned_21_50
+            )
+            for situation in self.situations.filtered(
+                lambda s: s.vat_nondeductible_percent == 100
+            ):
+                self.assertEqual(
+                    situation.fiscal_position_id,
+                    self.protocol.fiscal_position_id,
+                )
 
     def _account(self, code, name):
         return self.env["account.account"].create(
@@ -313,7 +415,8 @@ class TestNondeductibleRO(TestROStockCommon):
         module.migrate(self.env.cr, "19.0.2.0.1")
         self.env.invalidate_all()
 
-        self.assertFalse(nd_line.tag_ids)
+        # Untagged by the revert, tagged again (row 24.2) by the setup.
+        self.assertEqual(nd_line.tag_ids, self.tag_24_2)
         self.assertEqual(
             sorted(
                 self.tva_ned_21_50.invoice_repartition_line_ids.filtered(
@@ -322,8 +425,12 @@ class TestNondeductibleRO(TestROStockCommon):
             ),
             [50.0, 50.0],
         )
+        # The 2.0.1 copy stays archived (the chart's 100% tax is used) and
+        # the setup run by the migration links the 50% position again.
+        self.assertNotEqual(self.company._l10n_ro_nd_ref("tva_ned_21_100"), copy)
         self.assertFalse(copy.active)
-        self.assertFalse(self.car.fiscal_position_id)
+        self.assertEqual(self.car.fiscal_position_id, position)
+        self.assertTrue(position.active)
         self.assertEqual(self.car.vat_nondeductible_percent, 50)
         adjustment = self._bill(self.car).nondeductible_move_ids
         self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 105)

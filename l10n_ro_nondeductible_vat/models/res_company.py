@@ -14,6 +14,19 @@ RATES = ("21", "19", "11", "9", "5")
 
 MODULE = "l10n_ro_nondeductible_vat"
 
+# Rates with a 100% non deductible tax (current rates only): its D406 SAF-T
+# code (350504 / 350505) is published for ``tva_ned_<rate>_100``.
+FULL_RATES = ("21", "11")
+
+# Regular purchase taxes mapped to the non deductible tax of the rate by the
+# fiscal positions of the situations: ``(regular, non deductible)`` xmlid
+# patterns, the VAT on payment variants to theirs when the chart has them.
+ND_TAX_PAIRS = (
+    ("tvad_{rate}", "tva_ned_{rate}_{share}"),
+    ("tvad_{rate}_s", "tva_ned_{rate}_{share}"),
+    ("tvaid_{rate}", "tva_ic_ned_{rate}_{share}"),
+)
+
 
 class ResCompany(models.Model):
     _inherit = "res.company"
@@ -147,6 +160,169 @@ class ResCompany(models.Model):
             }
         )
         return tax
+
+    def _l10n_ro_nd_full_tax(self, rate):
+        """100% non deductible tax of ``rate`` (``tva_ned_<rate>_100``):
+        found by its chart external id (the one the D406 SAF-T codes are
+        published for), else the copy of 19.0.2.0.1, else created from
+        ``tva_ned_<rate>_50`` with the whole VAT on the non deductible VAT
+        account and the non deductible grid (row 24.2). One tax per company
+        and rate, under the chart external id."""
+        self.ensure_one()
+        key = f"tva_ned_{rate}_100"
+        tax = self._l10n_ro_nd_ref(key)
+        if tax:
+            return tax
+        half = self._l10n_ro_nd_ref(f"tva_ned_{rate}_50")
+        regular = self._l10n_ro_nd_ref(f"tvad_{rate}")
+        account = (
+            self.l10n_ro_nondeductible_vat_account_id
+            or self._l10n_ro_nd_vat_expense_account()
+        )
+        tax = self._l10n_ro_nd_get("account.tax", key)
+        if not tax:
+            if not (half and regular and account):
+                return self.env["account.tax"]
+            tax = half.copy(
+                {
+                    "name": half.name.replace("50%", "100%")
+                    if "50%" in half.name
+                    else f"{half.name} 100%",
+                    "fiscal_position_ids": [Command.clear()],
+                }
+            )
+        tax.active = True
+        nd_tags = self._l10n_ro_nd_tag(
+            regular.invoice_repartition_line_ids.filtered(
+                lambda r: r.repartition_type == "tax"
+            ).tag_ids
+        )
+        for document_type in ("invoice", "refund"):
+            lines = tax.repartition_line_ids.filtered(
+                lambda r, d=document_type: r.document_type == d
+                and r.repartition_type == "tax"
+            )
+            vals = {
+                "factor_percent": 100,
+                "account_id": account.id,
+                "tag_ids": [Command.set(nd_tags.ids)],
+                "use_in_tax_closing": False,
+            }
+            if lines:
+                lines[0].write(vals)
+                lines[1:].unlink()
+            else:
+                tax.repartition_line_ids = [
+                    Command.create(
+                        dict(
+                            vals,
+                            document_type=document_type,
+                            repartition_type="tax",
+                        )
+                    )
+                ]
+        self.env["ir.model.data"].search(
+            [("module", "=", MODULE), ("name", "=", self._l10n_ro_nd_xmlid(key))]
+        ).unlink()
+        self.env["ir.model.data"].create(
+            {
+                "module": "account",
+                "name": f"{self.id}_{key}",
+                "model": "account.tax",
+                "res_id": tax.id,
+                "noupdate": True,
+            }
+        )
+        return tax
+
+    def _l10n_ro_nd_tag_taxes(self, taxes):
+        """Non deductible VAT lines (the expense account, e.g. 6352) of the
+        non deductible ``taxes`` without a grid get the non deductible grid
+        of the D300 (``24_2 - VAT`` next to ``24 - VAT``): reported on row
+        24.2. The bills keep the regular taxes (the situations book the non
+        deductible VAT), so nothing is counted twice."""
+        self.ensure_one()
+        for tax in taxes:
+            rate = f"{tax.amount:g}"
+            regular = self._l10n_ro_nd_ref(f"tvad_{rate}")
+            deductible_tags = (
+                (tax.repartition_line_ids | regular.repartition_line_ids)
+                .filtered(
+                    lambda r: r.repartition_type == "tax" and r.use_in_tax_closing
+                )
+                .tag_ids
+            )
+            nd_tags = self._l10n_ro_nd_tag(deductible_tags)
+            if not nd_tags:
+                continue
+            tax.repartition_line_ids.filtered(
+                lambda r: r.repartition_type == "tax"
+                and r.account_id
+                and not r.use_in_tax_closing
+                and r.factor_percent
+                and not r.tag_ids
+            ).tag_ids = nd_tags
+
+    def _l10n_ro_nd_position(self, share):
+        """Fiscal position of the situations with ``share`` (50 or 100) % non
+        deductible VAT: the regular purchase taxes to the non deductible tax
+        of their rate. It gives the tax reported in the D406 (SAF-T code of
+        the non deductible tax); the VAT booked, its accounts and the D300
+        grids still come from the percent of the situation. Found again by
+        its external id (an archived one comes back), the missing mappings
+        are added."""
+        self.ensure_one()
+        key = f"position_{share}"
+        position = self._l10n_ro_nd_get("account.fiscal.position", key)
+        if not position:
+            position = self.env["account.fiscal.position"].create(
+                {
+                    "name": self.env._("Non deductible VAT %(share)s%%", share=share),
+                    "company_id": self.id,
+                    "auto_apply": False,
+                }
+            )
+            self._l10n_ro_nd_set(position, key)
+        position.active = True
+        rates = RATES if share == 50 else FULL_RATES
+        nd_taxes = self.env["account.tax"]
+        for rate in rates:
+            for regular_key, nd_key in ND_TAX_PAIRS:
+                regular = self._l10n_ro_nd_ref(regular_key.format(rate=rate))
+                nd_tax = self._l10n_ro_nd_ref(nd_key.format(rate=rate, share=share))
+                if not (regular and nd_tax):
+                    continue
+                # The non deductible tax belongs to this position only: with
+                # the national positions of the chart it would replace the
+                # regular tax on every bill once it maps it.
+                if nd_tax.fiscal_position_ids != position:
+                    nd_tax.fiscal_position_ids = position
+                if regular not in nd_tax.original_tax_ids:
+                    nd_tax.original_tax_ids |= regular
+                nd_taxes |= nd_tax
+        self._l10n_ro_nd_tag_taxes(nd_taxes)
+        return position
+
+    def _l10n_ro_nd_link_positions(self, positions):
+        """Situations with a non deductible VAT percent of 50 or 100 and no
+        fiscal position get the one of their percent."""
+        self.ensure_one()
+        situations = (
+            self.env["account.nondeductible.situation"]
+            .with_context(active_test=False)
+            .search(
+                [
+                    ("company_id", "=", self.id),
+                    ("fiscal_position_id", "=", False),
+                    ("adjust_vat", "=", True),
+                    ("self_invoice", "=", False),
+                ]
+            )
+        )
+        for situation in situations:
+            position = positions.get(round(situation.vat_nondeductible_percent, 2))
+            if position:
+                situation.fiscal_position_id = position
 
     def _l10n_ro_nd_revert_taxes(self):
         """Undo the non deductible taxes of 19.0.2.0.1, which put the non
@@ -298,11 +474,15 @@ class ResCompany(models.Model):
 
     def _l10n_ro_nondeductible_setup(self):
         """Romanian non deductible situations, the self-invoice taxes and
-        their fiscal position, the adjustment and self-invoice journals.
+        their fiscal position, the adjustment and self-invoice journals, the
+        100% non deductible taxes and the fiscal positions of the 50% and
+        100% situations (regular purchase taxes to the non deductible ones).
 
-        The non deductible VAT is given by the percent of the situation on
-        the regular taxes of the bill: the non deductible taxes of the chart
-        (``tva_ned_*``) are neither used nor changed.
+        The non deductible VAT booked is given by the percent of the
+        situation on the regular taxes of the bill; the fiscal position of
+        the situation gives the tax it is reported with in the D406 (SAF-T
+        code of the non deductible tax), see
+        ``account.move.line._l10n_ro_saft_tax_map``.
 
         Idempotent: it runs on install, with the chart of accounts and on
         upgrade. The records it created are found again (external ids, or
@@ -364,6 +544,12 @@ class ResCompany(models.Model):
                 company.l10n_ro_nondeductible_vat_account_id = (
                     company._l10n_ro_nd_vat_expense_account()
                 )
+            full_taxes = self.env["account.tax"]
+            for rate in FULL_RATES:
+                full_taxes |= company._l10n_ro_nd_full_tax(rate)
+            positions = {
+                share: company._l10n_ro_nd_position(share) for share in (50, 100)
+            }
             existing = situation_obj.search([("company_id", "=", company.id)])
             for key, sequence, vals in company._l10n_ro_nd_situations():
                 xmlid = f"situation_{key}"
@@ -395,4 +581,18 @@ class ResCompany(models.Model):
                         self_invoice_account_id=company._l10n_ro_nd_account("7588").id,
                     )
                 company._l10n_ro_nd_set(situation_obj.create(values), xmlid)
+            company._l10n_ro_nd_link_positions(positions)
+            if full_taxes:
+                company._l10n_ro_nd_link_saft_codes()
         return True
+
+    def _l10n_ro_nd_link_saft_codes(self):
+        """Link the non deductible taxes to the D406 SAF-T codes published
+        for their chart templates, when the D406 codes are installed (Romanian
+        enterprise localization); links set by hand are kept."""
+        model = self.env.get("l10n.ro.anaf.tax.code")
+        if model is None or not hasattr(model, "_apply_default_links"):
+            return
+        model.sudo().search(
+            [("declaration_ids.name", "=ilike", "d406")]
+        )._apply_default_links()

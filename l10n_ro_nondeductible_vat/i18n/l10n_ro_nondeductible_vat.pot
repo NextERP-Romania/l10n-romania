@@ -136,6 +136,12 @@ msgid "Non Deductible Situation"
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat
+#. odoo-python
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+msgid "Non deductible VAT %(share)s%%"
+msgstr ""
+
+#. module: l10n_ro_nondeductible_vat
 msgid "Non Deductible VAT (%)"
 msgstr ""
 
@@ -200,8 +206,9 @@ msgid ""
 "deductible, e.g. 50 for a car with mixed use. When set, the adjustment "
 "entry takes it out of the deductible VAT (row 24 of the D300) and books "
 "it on the non deductible VAT account with the non deductible grid (row "
-"24.2); the tax mapping of the fiscal position is not used. Empty: the non"
-" deductible taxes of the tax mapping."
+"24.2). The tax mapping of the fiscal position then only gives the non "
+"deductible tax the VAT is reported with in the D406 (SAF-T code). Empty: "
+"the non deductible taxes of the tax mapping are booked."
 msgstr ""
 
 #. module: l10n_ro_nondeductible_vat

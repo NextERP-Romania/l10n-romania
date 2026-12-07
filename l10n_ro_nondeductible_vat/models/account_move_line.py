@@ -1,7 +1,7 @@
 # Copyright (C) 2026 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo import models
+from odoo import api, models
 
 
 class AccountMoveLine(models.Model):
@@ -15,3 +15,29 @@ class AccountMoveLine(models.Model):
             if account:
                 return account
         return super()._nondeductible_self_invoice_vat_account()
+
+    @api.model
+    def _l10n_ro_saft_tax_map(self, line_ids):
+        """``{(line id, tax id): non deductible tax}`` of the base lines among
+        ``line_ids`` with a situation giving a non deductible VAT percent:
+        the tax mapped by the fiscal position of the situation (e.g. 21% to
+        21% ND 50%). The D406 reports their VAT with the SAF-T code of the
+        non deductible tax; the bill, its adjustment entry and the D300 are
+        not changed. Read by the D406 of the Romanian enterprise
+        localization."""
+        result = {}
+        lines = self.browse(line_ids).filtered(
+            lambda line: line.nondeductible_situation_id
+            and not line.tax_repartition_line_id
+            and line.tax_ids
+        )
+        for line in lines:
+            situation = line.nondeductible_situation_id
+            position = situation.fiscal_position_id
+            if not (position and situation._l10n_ro_vat_mode()):
+                continue
+            for tax in line.tax_ids:
+                nd_tax = position.map_tax(tax)
+                if len(nd_tax) == 1 and nd_tax != tax:
+                    result[line.id, tax.id] = nd_tax
+        return result
