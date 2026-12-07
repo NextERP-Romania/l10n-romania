@@ -16,8 +16,10 @@ class AccountNondeductibleSituation(models.Model):
         "not deductible, e.g. 50 for a car with mixed use. When set, the "
         "adjustment entry takes it out of the deductible VAT (row 24 of the "
         "D300) and books it on the non deductible VAT account with the non deductible "
-        "grid (row 24.2); the tax mapping of the fiscal position is not "
-        "used. Empty: the non deductible taxes of the tax mapping.",
+        "grid (row 24.2). The tax mapping of the fiscal position then only "
+        "gives the non deductible tax the VAT is reported with in the D406 "
+        "(SAF-T code). Empty: the non deductible taxes of the tax mapping "
+        "are booked.",
     )
     vat_account_id = fields.Many2one(
         "account.account",
