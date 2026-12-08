@@ -39,30 +39,30 @@ Implements the Romanian retail merchandise accounting (gestiunea
 mărfurilor la preț de vânzare cu amănuntul), as described in the
 standard monograph for retail commerce:
 
--  **371 Mărfuri** — stock valued at retail price with VAT
--  **378 Diferențe de preț la mărfuri** — markup (adaosul comercial)
--  **4428 TVA neexigibilă** — VAT included in the retail price, not yet
-   collected
--  **607 Cheltuieli privind mărfurile** — cost of goods sold
--  **707 Venituri din vânzarea mărfurilor** — retail revenue (booked
-   from the POS / sales invoice, not by this module)
+- **371 Mărfuri** — stock valued at retail price with VAT
+- **378 Diferențe de preț la mărfuri** — markup (adaosul comercial)
+- **4428 TVA neexigibilă** — VAT included in the retail price, not yet
+  collected
+- **607 Cheltuieli privind mărfurile** — cost of goods sold
+- **707 Venituri din vânzarea mărfurilor** — retail revenue (booked from
+  the POS / sales invoice, not by this module)
 
 This is the kernel of the family: it defines what a retail location is,
 where the shelf price comes from, and how the markup is booked. The
 price change document, the reporting and the point of sale treatment
 live in modules of their own:
 
--  ``l10n_ro_stock_account_retail_price_change`` — the price change
-   document, its report and the price history on the product
--  ``l10n_ro_stock_account_retail_report`` — retail stock reporting
--  ``l10n_ro_stock_account_retail_landed_cost`` — keeps 371 at the shelf
-   price when a landed cost raises the cost
--  ``l10n_ro_stock_account_retail_price_difference`` — shows what a
-   vendor bill leaves of the markup, before it is posted
--  ``l10n_ro_stock_account_retail_picking_report`` — cost, markup and
-   shelf price columns on the goods receipt note
--  ``l10n_ro_stock_account_retail_pos`` — keeps the point of sale
-   closing entry from discharging the stock a second time
+- ``l10n_ro_stock_account_retail_price_change`` — the price change
+  document, its report and the price history on the product
+- ``l10n_ro_stock_account_retail_report`` — retail stock reporting
+- ``l10n_ro_stock_account_retail_landed_cost`` — keeps 371 at the shelf
+  price when a landed cost raises the cost
+- ``l10n_ro_stock_account_retail_price_difference`` — shows what a
+  vendor bill leaves of the markup, before it is posted
+- ``l10n_ro_stock_account_retail_picking_report`` — cost, markup and
+  shelf price columns on the goods receipt note
+- ``l10n_ro_stock_account_retail_pos`` — keeps the point of sale closing
+  entry from discharging the stock a second time
 
 Configuration
 -------------
@@ -127,15 +127,15 @@ Accounting flow
 Standard ``l10n_ro_stock_account`` keeps booking the cost. This module
 adds the markup leg when a ``stock.move`` crosses the retail boundary:
 
--  **Into a retail location**: ``Dr 371 / Cr 378`` (markup) and
-   ``Dr 371 / Cr 4428`` (VAT)
--  **Out of a retail location**: ``Dr 378 / Cr 371`` and
-   ``Dr 4428 / Cr 371``
--  **Between two retail warehouses**: both legs are booked, the source
-   releasing its own markup and the destination loading its own. A
-   multi-step transfer reaches the same result on its own, the transit
-   location not being a retail one.
--  Moves that stay inside one retail warehouse book nothing.
+- **Into a retail location**: ``Dr 371 / Cr 378`` (markup) and
+  ``Dr 371 / Cr 4428`` (VAT)
+- **Out of a retail location**: ``Dr 378 / Cr 371`` and
+  ``Dr 4428 / Cr 371``
+- **Between two retail warehouses**: both legs are booked, the source
+  releasing its own markup and the destination loading its own. A
+  multi-step transfer reaches the same result on its own, the transit
+  location not being a retail one.
+- Moves that stay inside one retail warehouse book nothing.
 
 A shelf price below cost is refused, since it books a negative markup; a
 shop that legitimately sells below cost ticks *Allow Selling Below Cost*
@@ -205,13 +205,13 @@ Authors
 Contributors
 ------------
 
--  `NextERP Romania <https://www.nexterp.ro>`__:
+- `NextERP Romania <https://www.nexterp.ro>`__:
 
-   -  Fekete Mihai <contact@nexterp.ro>
+  - Fekete Mihai <contact@nexterp.ro>
 
--  `Dakai Soft SRL <https://www.dakai.ro>`__:
+- `Dakai Soft SRL <https://www.dakai.ro>`__:
 
-   -  Adrian Vacaru <adrian.vacaru@dakai.ro>
+  - Adrian Vacaru <adrian.vacaru@dakai.ro>
 
 Do not contact contributors directly about support or help with
 technical issues.
