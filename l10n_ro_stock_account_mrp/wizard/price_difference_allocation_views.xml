@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright (C) 2026 NextERP Romania
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="l10n_ro_price_difference_allocation_form" model="ir.ui.view">
+        <field name="name">l10n.ro.price.difference.allocation.form</field>
+        <field name="model">l10n.ro.price.difference.allocation</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="date_from" />
+                        <field name="date_to" />
+                    </group>
+                    <group>
+                        <field name="journal_id" />
+                        <field name="company_id" invisible="1" />
+                        <field
+                            name="category_ids"
+                            widget="many2many_tags"
+                            domain="[('property_cost_method', '=', 'standard')]"
+                        />
+                    </group>
+                </group>
+                <field name="line_ids">
+                    <list>
+                        <field name="category_id" />
+                        <field name="warehouse_id" />
+                        <field name="product_id" />
+                        <field name="account_id" />
+                        <field name="target_warehouse_id" optional="hide" />
+                        <field name="price_difference_account_id" />
+                        <field name="outflow_value" sum="Total" />
+                        <field name="coefficient" />
+                        <field name="amount" sum="Total" />
+                        <field name="currency_id" column_invisible="1" />
+                    </list>
+                </field>
+                <footer>
+                    <button
+                        name="action_confirm"
+                        type="object"
+                        string="Post"
+                        class="btn-primary"
+                    />
+                    <button string="Cancel" special="cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record
+        id="action_l10n_ro_price_difference_allocation"
+        model="ir.actions.act_window"
+    >
+        <field name="name">Product Price Differences (348)</field>
+        <field name="res_model">l10n.ro.price.difference.allocation</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem
+        id="menu_l10n_ro_price_difference_allocation"
+        action="action_l10n_ro_price_difference_allocation"
+        parent="account.account_closing_menu"
+        groups="account.group_account_manager"
+        sequence="50"
+    />
+</odoo>

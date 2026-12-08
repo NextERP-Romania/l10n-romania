@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright (C) 2026 NextERP Romania
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings - l10n_ro work in progress</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mrp.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <setting id="work_order" position="after">
+                <setting
+                    id="l10n_ro_wip_mode"
+                    string="Work in Progress (331)"
+                    help="When the consumptions and times of the open orders are booked 331 = 711"
+                    company_dependent="1"
+                >
+                    <field name="l10n_ro_wip_mode" />
+                    <div
+                        class="alert alert-warning mt-2"
+                        role="alert"
+                        invisible="not l10n_ro_wip_time_only"
+                    >
+                        The components leave the stock only when the order is
+                        closed, so the work in progress holds the recorded time
+                        only. Install a module that consumes the components
+                        before the close (such as mrp_consumption_time) to
+                        include them, or use the month end wizard.
+                    </div>
+                </setting>
+            </setting>
+        </field>
+    </record>
+</odoo>
