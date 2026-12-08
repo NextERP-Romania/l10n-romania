@@ -194,7 +194,7 @@ class TestNoticeSameProductLines(TestROStockCommon):
         entry = po_lines.move_ids.account_move_id
         self.assertEqual(
             sorted(
-                (line.purchase_line_id.id, line.balance)
+                (line.l10n_ro_purchase_line_id.id, line.balance)
                 for line in entry.line_ids
                 if line.account_id == self.acc_4081
             ),
@@ -202,12 +202,14 @@ class TestNoticeSameProductLines(TestROStockCommon):
         )
         self.assertEqual(
             sorted(
-                (line.purchase_line_id.id, line.balance)
+                (line.l10n_ro_purchase_line_id.id, line.balance)
                 for line in entry.line_ids
                 if line.account_id == self.account_valuation
             ),
             sorted([(po_lines[0].id, 8000.0), (po_lines[1].id, 4500.0)]),
         )
+        # ``purchase_line_id`` marks the bill lines of a purchase line in core
+        self.assertFalse(entry.line_ids.purchase_line_id)
 
     def test_reception_entry_is_not_a_bill_of_the_purchase(self):
         """The purchase line on the stock entry does not count as invoiced,
