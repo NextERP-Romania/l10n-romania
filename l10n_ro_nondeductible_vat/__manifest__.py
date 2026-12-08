@@ -6,7 +6,7 @@
     "category": "Localization",
     "summary": "Romanian non deductible situations on the bills and stock",
     "license": "AGPL-3",
-    "version": "19.0.2.0.9",
+    "version": "19.0.2.0.10",
     "depends": [
         "account_nondeductible_invoice",
         "account_nondeductible_stock",
