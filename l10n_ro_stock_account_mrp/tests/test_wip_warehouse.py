@@ -18,9 +18,7 @@ class TestROWipWarehouse(ROPriceDifferenceCommon):
         cls.warehouse2 = cls.location1.warehouse_id
         cls.diff_account2 = cls.diff_account.copy({"code": "348201"})
         cls.warehouse2.l10n_ro_price_difference_account_id = cls.diff_account2
-        cls.env["stock.quant"]._update_available_quantity(
-            cls.product_fifo, cls.location1, 100
-        )
+        cls._valued_stock(cls.location1, 100)
         cls.wip_account, cls.production_account = (
             cls.env.company._l10n_ro_wip_accounts()
         )
@@ -63,6 +61,8 @@ class TestROWipWarehouse(ROPriceDifferenceCommon):
         mo.workorder_ids.duration = 120  # more time: actual 160
         mo.move_raw_ids.picked = True
         mo.button_mark_done()
+        # components valued at 20 in warehouse 2 as well: actual 40 + 120
+        self.assertEqual(sum(mo.move_raw_ids.mapped("value")), 40)
         self.assertEqual(self._balance_wh(self.diff_account, self.warehouse), 20)
         self.assertEqual(self._balance_wh(self.diff_account2, self.warehouse2), 80)
 

@@ -56,10 +56,20 @@ class ROPriceDifferenceCommon(TestROStockCommon):
                 ],
             }
         )
-        cls.env["stock.quant"]._update_available_quantity(
-            cls.product_fifo, cls.location, 100
-        )
         cls.product_fifo.standard_price = 20
+        cls._valued_stock(cls.location, 100)
+
+    @classmethod
+    def _valued_stock(cls, location, qty):
+        """Opening stock of the component, valued at 20 in the location
+        (FIFO per location)."""
+        cls.env["stock.quant"].with_context(inventory_mode=True).create(
+            {
+                "product_id": cls.product_fifo.id,
+                "location_id": location.id,
+                "inventory_quantity": qty,
+            }
+        ).action_apply_inventory()
 
     def _new_mo(self, qty):
         mo = self.env["mrp.production"].create(
