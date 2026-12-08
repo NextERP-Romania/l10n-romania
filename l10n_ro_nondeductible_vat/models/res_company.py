@@ -252,6 +252,57 @@ class ResCompany(models.Model):
         )
         return tax
 
+    def _l10n_ro_nd_on_payment_tax(self, rate, share):
+        """Non deductible tax of a supplier with VAT on payment
+        (``tva_ic_ned_<rate>_<share>``): ``tva_ned_<rate>_<share>`` with
+        the exigibility and the transition account (4428) of ``tvaid_<rate>``,
+        so both the deductible and the non deductible VAT follow the
+        payments. The VAT on payment fiscal positions (those of
+        ``tvaid_<rate>``) map ``tva_ned_<rate>_<share>`` to it. Found by its
+        chart external id (the one the D406 SAF-T codes are published for),
+        else created under it."""
+        self.ensure_one()
+        key = f"tva_ic_ned_{rate}_{share}"
+        source = self._l10n_ro_nd_ref(f"tva_ned_{rate}_{share}")
+        on_payment = self._l10n_ro_nd_ref(f"tvaid_{rate}")
+        tax = self._l10n_ro_nd_ref(key)
+        if not tax:
+            if not (
+                source
+                and on_payment
+                and on_payment.tax_exigibility == "on_payment"
+                and on_payment.cash_basis_transition_account_id
+            ):
+                return self.env["account.tax"]
+            tax = source.copy(
+                {
+                    "name": f"{on_payment.name} - {source.name}",
+                    "description": source.description,
+                    "tax_exigibility": "on_payment",
+                    "cash_basis_transition_account_id": (
+                        on_payment.cash_basis_transition_account_id.id
+                    ),
+                    "fiscal_position_ids": [Command.clear()],
+                    "original_tax_ids": [Command.clear()],
+                }
+            )
+            self.env["ir.model.data"].create(
+                {
+                    "module": "account",
+                    "name": f"{self.id}_{key}",
+                    "model": "account.tax",
+                    "res_id": tax.id,
+                    "noupdate": True,
+                }
+            )
+        tax.active = True
+        positions = on_payment.fiscal_position_ids
+        if positions - tax.fiscal_position_ids:
+            tax.fiscal_position_ids |= positions
+        if source not in tax.original_tax_ids:
+            tax.original_tax_ids |= source
+        return tax
+
     def _l10n_ro_nd_tag_taxes(self, taxes):
         """Non deductible VAT lines (the expense account, e.g. 6352) of the
         non deductible ``taxes`` without a grid get the non deductible grid
@@ -313,7 +364,12 @@ class ResCompany(models.Model):
                 # the national positions of the chart it would replace the
                 # regular tax on every bill once it maps it.
                 if nd_tax.fiscal_position_ids != position:
-                    nd_tax.fiscal_position_ids = position
+                    # The VAT on payment position of an on payment non
+                    # deductible tax stays (tva_ned -> tva_ic_ned).
+                    nd_tax.fiscal_position_ids = position | (
+                        nd_tax.fiscal_position_ids
+                        & self._l10n_ro_nd_ref(f"tvaid_{rate}").fiscal_position_ids
+                    )
                 if regular not in nd_tax.original_tax_ids:
                     nd_tax.original_tax_ids |= regular
                 nd_taxes |= nd_tax
@@ -566,6 +622,10 @@ class ResCompany(models.Model):
             full_taxes = self.env["account.tax"]
             for rate in FULL_RATES:
                 full_taxes |= company._l10n_ro_nd_full_tax(rate)
+            for rate in RATES:
+                company._l10n_ro_nd_on_payment_tax(rate, 50)
+            for rate in FULL_RATES:
+                company._l10n_ro_nd_on_payment_tax(rate, 100)
             positions = {
                 share: company._l10n_ro_nd_position(share) for share in (50, 100)
             }
