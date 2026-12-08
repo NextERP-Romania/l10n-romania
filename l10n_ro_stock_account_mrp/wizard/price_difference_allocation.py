@@ -148,7 +148,7 @@ class L10nRoPriceDifferenceAllocation(models.TransientModel):
             [("company_id", "=", company.id)]
         )
         for category in self.category_ids.with_company(company):
-            products = Product.search([("categ_id", "=", category.id)])
+            products = Product.search([("categ_id", "=", category._origin.id)])
             if not products:
                 continue
             differences = self._diff_balances(category, products, warehouses)
@@ -197,7 +197,7 @@ class L10nRoPriceDifferenceAllocation(models.TransientModel):
                 for (product, account, target), amount in outflows.items():
                     vals.append(
                         {
-                            "category_id": category.id,
+                            "category_id": category._origin.id,
                             "warehouse_id": warehouse.id,
                             "product_id": product.id,
                             "account_id": account.id,
