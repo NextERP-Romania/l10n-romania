@@ -143,13 +143,30 @@ class ResCompany(models.Model):
         )
         if existing:
             return self.env["account.tax"].browse(existing.res_id)
-        tax = collected.copy(
-            {
-                "name": self.env._("%(name)s Self-invoice", name=collected.name),
-                "original_tax_ids": [Command.set(regular.ids)],
-                "fiscal_position_ids": [Command.clear()],
-            }
+        tax_name = self.env._("%(name)s Self-invoice", name=collected.name)
+        # a database set up before the external id existed has the tax
+        # already: it is taken over, a second one would break the unique name
+        tax = (
+            self.env["account.tax"]
+            .with_context(active_test=False)
+            .search(
+                [
+                    ("company_id", "=", self.id),
+                    ("name", "=", tax_name),
+                    ("type_tax_use", "=", collected.type_tax_use),
+                    ("country_id", "=", collected.country_id.id),
+                ],
+                limit=1,
+            )
         )
+        if not tax:
+            tax = collected.copy(
+                {
+                    "name": tax_name,
+                    "original_tax_ids": [Command.set(regular.ids)],
+                    "fiscal_position_ids": [Command.clear()],
+                }
+            )
         data.create(
             {
                 "module": "account",

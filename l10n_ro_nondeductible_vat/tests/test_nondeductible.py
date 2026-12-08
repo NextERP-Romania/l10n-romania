@@ -389,6 +389,27 @@ class TestNondeductibleRO(TestROStockCommon):
         self.assertEqual(self.car.vat_nondeductible_percent, 50)
         self.assertEqual(self.personal.vat_nondeductible_percent, 100)
 
+    def test_self_invoice_tax_without_external_id(self):
+        """A self-invoice tax left without its external id (older setup) is
+        taken over by the setup, not created a second time."""
+        data = self.env["ir.model.data"].search(
+            [
+                ("module", "=", "account"),
+                ("name", "=like", f"{self.company.id}_l10n_ro_tvac_%_autof"),
+            ]
+        )
+        self.assertTrue(data)
+        taxes = self.env["account.tax"].browse(data.mapped("res_id"))
+        data.unlink()
+        self.company._l10n_ro_nondeductible_setup()
+        data = self.env["ir.model.data"].search(
+            [
+                ("module", "=", "account"),
+                ("name", "=like", f"{self.company.id}_l10n_ro_tvac_%_autof"),
+            ]
+        )
+        self.assertEqual(self.env["account.tax"].browse(data.mapped("res_id")), taxes)
+
     def test_revert_taxes_of_2_0_1(self):
         """19.0.2.0.1 put the non deductible VAT on 6352 with the 24_2 grid
         through the taxes; the 19.0.2.0.2 migration undoes it."""
