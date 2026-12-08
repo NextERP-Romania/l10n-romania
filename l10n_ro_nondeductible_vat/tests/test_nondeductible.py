@@ -625,8 +625,44 @@ class TestNondeductibleRO(TestROStockCommon):
         nd_move = self._nd_cash_basis_moves(bill)
         self.assertTrue(nd_move)
         payment.line_ids.remove_move_reconcile()
-        nd_moves = self._nd_cash_basis_moves(bill) | nd_move.reversal_move_ids
+        # The partial is gone: the entry is no longer linked to the bill
+        # through it, it is kept with its reversal.
+        nd_moves = nd_move | nd_move.reversal_move_ids | self._nd_cash_basis_moves(bill)
         self.assertTrue(nd_move.reversal_move_ids)
         self.assertAlmostEqual(self._balance(nd_moves, self.vat_6352), 0)
         self.assertAlmostEqual(self._tag_balance(nd_moves, self.tag_24_2), 0)
         self.assertAlmostEqual(sum(nd_moves.line_ids.mapped("nondeductible_amount")), 0)
+
+    def test_nondeductible_tax_on_payment(self):
+        """A supplier with VAT on payment and a 50% non deductible tax: the
+        VAT on payment position gives its on payment variant; the bill puts
+        the whole VAT on the transition account, each payment moves its
+        share to 4426 (deductible half) and 6352 (non deductible half)."""
+        self.company.tax_exigibility = True
+        tvaid_21 = self.company._l10n_ro_nd_ref("tvaid_21")
+        tax = self.company._l10n_ro_nd_ref("tva_ic_ned_21_50")
+        self.assertTrue(tax)
+        self.assertEqual(tax.tax_exigibility, "on_payment")
+        self.assertEqual(
+            tax.cash_basis_transition_account_id,
+            tvaid_21.cash_basis_transition_account_id,
+        )
+        position = tvaid_21.fiscal_position_ids[:1]
+        self.assertTrue(position)
+        self.assertEqual(position.map_tax(self.tva_ned_21_50), tax)
+        self.assertEqual(position.map_tax(self.tvad_21), tvaid_21)
+        # Idempotent.
+        self.company._l10n_ro_nondeductible_setup()
+        self.assertEqual(self.company._l10n_ro_nd_ref("tva_ic_ned_21_50"), tax)
+        self.assertEqual(position.map_tax(self.tva_ned_21_50), tax)
+
+        bill = self._bill(self.env["account.nondeductible.situation"], tax=tax)
+        transition = tax.cash_basis_transition_account_id
+        self.assertAlmostEqual(self._balance(bill, transition), 210)
+        self.assertAlmostEqual(self._balance(bill, self.vat_4426), 0)
+        self.assertAlmostEqual(self._balance(bill, self.vat_6352), 0)
+        self._pay(bill, 605)
+        caba = bill.tax_cash_basis_created_move_ids
+        self.assertAlmostEqual(self._balance(caba, self.vat_4426), 52.5)
+        self.assertAlmostEqual(self._balance(caba, self.vat_6352), 52.5)
+        self.assertAlmostEqual(self._balance(caba, transition), -105)
