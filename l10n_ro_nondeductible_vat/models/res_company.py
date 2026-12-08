@@ -407,7 +407,9 @@ class ResCompany(models.Model):
                 "personal_use",
                 30,
                 dict(
-                    full, name=self.env._("Personal use / not related to the business")
+                    full,
+                    name=self.env._("Personal use / not related to the business"),
+                    monthly_cap=1500,
                 ),
             ),
             (
