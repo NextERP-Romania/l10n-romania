@@ -666,3 +666,28 @@ class TestNondeductibleRO(TestROStockCommon):
         self.assertAlmostEqual(self._balance(caba, self.vat_4426), 52.5)
         self.assertAlmostEqual(self._balance(caba, self.vat_6352), 52.5)
         self.assertAlmostEqual(self._balance(caba, transition), -105)
+
+    def test_on_payment_tax_from_invalid_source(self):
+        """A migrated non deductible tax whose repartition a new tax would
+        not pass gets no VAT on payment variant, and the setup goes on."""
+        source = self.company._l10n_ro_nd_ref("tva_ned_5_50")
+        self.assertTrue(source)
+        existing = self.company._l10n_ro_nd_ref("tva_ic_ned_5_50")
+        if existing:
+            self.env["ir.model.data"].search(
+                [("model", "=", "account.tax"), ("res_id", "=", existing.id)]
+            ).unlink()
+        # Tax factors of 160%: refused on a new tax.
+        self.env.cr.execute(
+            """
+            UPDATE account_tax_repartition_line
+               SET factor_percent = 80
+             WHERE tax_id = %s AND repartition_type = 'tax'
+            """,
+            [source.id],
+        )
+        source.invalidate_recordset()
+        self.env["account.tax.repartition.line"].invalidate_model()
+        self.assertFalse(self.company._l10n_ro_nd_on_payment_tax("5", 50))
+        self.company._l10n_ro_nondeductible_setup()
+        self.assertFalse(self.company._l10n_ro_nd_ref("tva_ic_ned_5_50"))

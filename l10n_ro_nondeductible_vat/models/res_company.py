@@ -4,7 +4,7 @@
 import logging
 
 from odoo import Command, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -252,6 +252,23 @@ class ResCompany(models.Model):
         )
         return tax
 
+    @staticmethod
+    def _l10n_ro_nd_valid_repartition(tax):
+        """The repartition of ``tax`` passes the check of a new tax: the
+        positive tax factors of the invoices and of the refunds make 100%
+        each. Taxes migrated from older versions may not."""
+        for lines in (
+            tax.invoice_repartition_line_ids,
+            tax.refund_repartition_line_ids,
+        ):
+            tax_lines = lines.filtered(lambda r: r.repartition_type == "tax")
+            positive = sum(tax_lines.filtered(lambda r: r.factor > 0).mapped("factor"))
+            if len(lines.filtered(lambda r: r.repartition_type == "base")) != 1:
+                return False
+            if abs(positive - 1.0) > 0.0001:
+                return False
+        return True
+
     def _l10n_ro_nd_on_payment_tax(self, rate, share):
         """Non deductible tax of a supplier with VAT on payment
         (``tva_ic_ned_<rate>_<share>``): ``tva_ned_<rate>_<share>`` with
@@ -274,18 +291,38 @@ class ResCompany(models.Model):
                 and on_payment.cash_basis_transition_account_id
             ):
                 return self.env["account.tax"]
-            tax = source.copy(
-                {
-                    "name": f"{on_payment.name} - {source.name}",
-                    "description": source.description,
-                    "tax_exigibility": "on_payment",
-                    "cash_basis_transition_account_id": (
-                        on_payment.cash_basis_transition_account_id.id
-                    ),
-                    "fiscal_position_ids": [Command.clear()],
-                    "original_tax_ids": [Command.clear()],
-                }
-            )
+            if not self._l10n_ro_nd_valid_repartition(source):
+                _logger.warning(
+                    "l10n_ro_nondeductible_vat: %s (%s) has a repartition "
+                    "Odoo does not accept on a new tax (tax factors not "
+                    "100%%): no VAT on payment variant is created from it.",
+                    source.display_name,
+                    source.id,
+                )
+                return self.env["account.tax"]
+            try:
+                with self.env.cr.savepoint():
+                    tax = source.copy(
+                        {
+                            "name": f"{on_payment.name} - {source.name}",
+                            "description": source.description,
+                            "tax_exigibility": "on_payment",
+                            "cash_basis_transition_account_id": (
+                                on_payment.cash_basis_transition_account_id.id
+                            ),
+                            "fiscal_position_ids": [Command.clear()],
+                            "original_tax_ids": [Command.clear()],
+                        }
+                    )
+            except ValidationError as error:
+                _logger.warning(
+                    "l10n_ro_nondeductible_vat: no VAT on payment variant of "
+                    "%s (%s): %s",
+                    source.display_name,
+                    source.id,
+                    error,
+                )
+                return self.env["account.tax"]
             self.env["ir.model.data"].create(
                 {
                     "module": "account",
