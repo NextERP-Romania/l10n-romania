@@ -64,7 +64,7 @@ class TestNondeductibleRO(TestROStockCommon):
             move.line_ids.filtered(lambda ml: ml.tax_tag_ids & tags).mapped("balance")
         )
 
-    def _bill(self, situation, amount=1000):
+    def _bill(self, situation, amount=1000, tax=None):
         bill = self.env["account.move"].create(
             {
                 "move_type": "in_invoice",
@@ -76,7 +76,7 @@ class TestNondeductibleRO(TestROStockCommon):
                             "name": "Fuel",
                             "price_unit": amount,
                             "account_id": self.expense_6022.id,
-                            "tax_ids": [Command.set(self.tvad_21.ids)],
+                            "tax_ids": [Command.set((tax or self.tvad_21).ids)],
                             "nondeductible_situation_id": situation.id,
                         }
                     )
@@ -521,3 +521,112 @@ class TestNondeductibleRO(TestROStockCommon):
         for _run in range(2):
             self._run_migration("19.0.2.0.4")
             self._assert_autof(self._autof())
+
+    # VAT on payment
+
+    def _pay(self, bill, amount, date="2026-02-10"):
+        """A bank entry paying ``amount`` of ``bill``, reconciled with it."""
+        journal = self.env["account.journal"].search(
+            [("type", "=", "bank"), ("company_id", "=", self.company.id)], limit=1
+        )
+        payable = bill.line_ids.filtered(
+            lambda ml: ml.account_id.account_type == "liability_payable"
+        )
+        payment = self.env["account.move"].create(
+            {
+                "move_type": "entry",
+                "journal_id": journal.id,
+                "date": date,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "account_id": payable.account_id.id,
+                            "partner_id": bill.commercial_partner_id.id,
+                            "balance": amount,
+                        }
+                    ),
+                    Command.create(
+                        {
+                            "account_id": journal.default_account_id.id,
+                            "balance": -amount,
+                        }
+                    ),
+                ],
+            }
+        )
+        payment.action_post()
+        (
+            payable
+            | payment.line_ids.filtered(lambda ml: ml.account_id == payable.account_id)
+        ).reconcile()
+        return payment
+
+    def _nd_cash_basis_moves(self, bill):
+        return bill.tax_cash_basis_created_move_ids.filtered(
+            lambda m: m.journal_id == self.car.journal_id
+        )
+
+    def test_vat_on_payment_follows_the_payments(self):
+        """VAT on payment: the bill books no non deductible VAT; each payment
+        moves the non deductible percent of the VAT it makes deductible from
+        row 24 to row 24.2, on the date of the payment."""
+        self.company.tax_exigibility = True
+        tvaid_21 = self.company._l10n_ro_nd_ref("tvaid_21")
+        self.assertEqual(tvaid_21.tax_exigibility, "on_payment")
+        bill = self._bill(self.car, tax=tvaid_21)
+        adjustment = bill.nondeductible_move_ids
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), 0)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 0)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24), 0)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 0)
+        self.assertFalse(self._nd_cash_basis_moves(bill))
+
+        # Half of the bill paid: half of the VAT (105), half of it (52.50)
+        # non deductible.
+        self._pay(bill, 605)
+        nd_moves = self._nd_cash_basis_moves(bill)
+        self.assertEqual(len(nd_moves), 1)
+        self.assertEqual(str(nd_moves.date), "2026-02-10")
+        self.assertEqual(nd_moves.state, "posted")
+        self.assertAlmostEqual(self._balance(nd_moves, self.vat_4426), -52.5)
+        self.assertAlmostEqual(self._balance(nd_moves, self.vat_6352), 52.5)
+        self.assertAlmostEqual(self._tag_balance(nd_moves, self.tag_24), -52.5)
+        self.assertAlmostEqual(self._tag_balance(nd_moves, self.tag_24_2), 52.5)
+        # The profit tax: the expense at the date of the bill, the non
+        # deductible VAT at the date of the payment (50% of each).
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 500)
+        self.assertAlmostEqual(
+            sum(nd_moves.line_ids.mapped("nondeductible_amount")), 26.25
+        )
+        report = self.env["account.nondeductible.situation"].get_nondeductible_expenses
+        self.assertAlmostEqual(
+            report(self.company, "2026-01-01", "2026-01-31").get(self.car, 0), 500
+        )
+        self.assertAlmostEqual(
+            report(self.company, "2026-02-01", "2026-02-28").get(self.car, 0), 26.25
+        )
+
+        # The rest paid: 105 non deductible in all, 105 deducted.
+        self._pay(bill, 605, date="2026-03-10")
+        nd_moves = self._nd_cash_basis_moves(bill)
+        self.assertEqual(len(nd_moves), 2)
+        self.assertAlmostEqual(self._balance(nd_moves, self.vat_6352), 105)
+        caba = bill.tax_cash_basis_created_move_ids - nd_moves
+        all_moves = caba | nd_moves | adjustment
+        self.assertAlmostEqual(self._tag_balance(all_moves, self.tag_24), 105)
+        self.assertAlmostEqual(self._tag_balance(all_moves, self.tag_24_2), 105)
+
+    def test_vat_on_payment_unreconciled(self):
+        """Unreconciling the payment reverses its non deductible VAT with
+        its cash basis entry."""
+        self.company.tax_exigibility = True
+        bill = self._bill(self.car, tax=self.company._l10n_ro_nd_ref("tvaid_21"))
+        payment = self._pay(bill, 605)
+        nd_move = self._nd_cash_basis_moves(bill)
+        self.assertTrue(nd_move)
+        payment.line_ids.remove_move_reconcile()
+        nd_moves = self._nd_cash_basis_moves(bill) | nd_move.reversal_move_ids
+        self.assertTrue(nd_move.reversal_move_ids)
+        self.assertAlmostEqual(self._balance(nd_moves, self.vat_6352), 0)
+        self.assertAlmostEqual(self._tag_balance(nd_moves, self.tag_24_2), 0)
+        self.assertAlmostEqual(sum(nd_moves.line_ids.mapped("nondeductible_amount")), 0)
