@@ -3,12 +3,24 @@
 # Copyright (C) 2020 Terrabit
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo import models
+from odoo import fields, models
 
 
 class AccountMoveLine(models.Model):
     _name = "account.move.line"
     _inherit = ["account.move.line", "l10n.ro.mixin"]
+
+    # Purchase line of the reception behind a stock journal item. Not
+    # ``purchase_line_id``: in core that field marks the bill lines of a
+    # purchase line (``purchase.order.line.invoice_lines``), so the stock
+    # entries would be counted as bills of the order.
+    l10n_ro_purchase_line_id = fields.Many2one(
+        "purchase.order.line",
+        string="Romania - Reception Purchase Line",
+        copy=False,
+        index="btree_not_null",
+        readonly=True,
+    )
 
     def _compute_account_id(self):
         # For Romania, we need to set the account based on the stock
@@ -56,13 +68,16 @@ class AccountMoveLine(models.Model):
         # A reception creates a single journal entry for the whole picking,
         # shared by all its stock moves: keep only the 408 lines of this bill
         # line's purchase line, and collect them once even if several moves
-        # point to the same entry. Entries booked before the purchase line was
-        # set on them fall back on the product.
+        # point to the same entry. The purchase line is on
+        # ``l10n_ro_purchase_line_id``; older entries carry it on
+        # ``purchase_line_id``, and those booked before either was set fall
+        # back on the product.
         pivot_lines = notice_moves.account_move_id.line_ids.filtered(
             lambda line: line.account_id == self.account_id
             and (
-                line.purchase_line_id == self.purchase_line_id
-                if line.purchase_line_id
+                (line.l10n_ro_purchase_line_id or line.purchase_line_id)
+                == self.purchase_line_id
+                if (line.l10n_ro_purchase_line_id or line.purchase_line_id)
                 else line.product_id == self.product_id
             )
         )

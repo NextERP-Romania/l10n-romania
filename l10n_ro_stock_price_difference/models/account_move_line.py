@@ -92,7 +92,8 @@ class AccountMoveLine(models.Model):
             [
                 ("purchase_line_id", "=", line.purchase_line_id.id),
                 ("move_id.state", "!=", "cancel"),
-                # stock entries carry the purchase line too: bills only
+                # bills only: stock entries booked before 19.0.1.23.0 of
+                # l10n_ro_stock_account carry the purchase line too
                 ("move_id.move_type", "in", ("in_invoice", "in_refund")),
             ]
         )
