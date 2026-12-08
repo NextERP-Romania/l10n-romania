@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright (C) 2026 NextERP Romania
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="mrp_workcenter_view" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form - l10n_ro cost split</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//group[@name='costing']/label[@for='costs_hour']"
+                position="before"
+            >
+                <field name="l10n_ro_operating_cost_hour" widget="monetary" />
+                <field name="l10n_ro_overhead_cost_hour" widget="monetary" />
+            </xpath>
+            <field name="costs_hour" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="mrp_workcenter_tree_view" model="ir.ui.view">
+        <field name="name">mrp.workcenter.list - l10n_ro cost split</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_tree_view" />
+        <field name="arch" type="xml">
+            <field name="costs_hour" position="before">
+                <field name="l10n_ro_operating_cost_hour" optional="hide" />
+                <field name="l10n_ro_overhead_cost_hour" optional="hide" />
+            </field>
+        </field>
+    </record>
+    <record id="mrp_production_workorder_tree_editable_view" model="ir.ui.view">
+        <field name="name">mrp.workorder.list - l10n_ro overhead</field>
+        <field name="model">mrp.workorder</field>
+        <field
+            name="inherit_id"
+            ref="mrp.mrp_production_workorder_tree_editable_view"
+        />
+        <field name="arch" type="xml">
+            <field name="duration" position="after">
+                <field name="l10n_ro_overhead_cost" optional="hide" sum="Total" />
+            </field>
+        </field>
+    </record>
+</odoo>

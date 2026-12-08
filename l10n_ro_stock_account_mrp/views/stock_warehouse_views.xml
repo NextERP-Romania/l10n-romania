@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright (C) 2026 NextERP Romania
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="view_warehouse" model="ir.ui.view">
+        <field name="name">stock.warehouse - l10n_ro 348</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse" />
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field
+                    name="l10n_ro_price_difference_account_id"
+                    groups="account.group_account_manager"
+                />
+            </field>
+        </field>
+    </record>
+    <record id="mrp_production_form_view" model="ir.ui.view">
+        <field name="name">mrp.production - l10n_ro work in progress</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//page[@name='miscellaneous']//field[@name='origin']"
+                position="after"
+            >
+                <field name="l10n_ro_wip_active" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
