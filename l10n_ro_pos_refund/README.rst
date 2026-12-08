@@ -41,14 +41,14 @@ This module makes both of them happen on their own. Refunding a receipt
 in the Point of Sale creates a regular refund order, and as soon as it
 is paid:
 
-- the credit note is issued on the invoice journal of the Point of Sale
-  -- invoicing a refund is not optional any more. The cashier is asked
-  for the customer as soon as the refund is created, and the payment
-  screen says why it cannot be validated without one;
-- the cash returned is registered as its own cash statement line, linked
-  to the session and settling the credit note directly. That line is the
-  payment disposal, and it comes out of the printer at the till right
-  behind the credit note, for the customer to sign.
+-  the credit note is issued on the invoice journal of the Point of Sale
+   -- invoicing a refund is not optional any more. The cashier is asked
+   for the customer as soon as the refund is created, and the payment
+   screen says why it cannot be validated without one;
+-  the cash returned is registered as its own cash statement line,
+   linked to the session and settling the credit note directly. That
+   line is the payment disposal, and it comes out of the printer at the
+   till right behind the credit note, for the customer to sign.
 
 A refund either produces a real credit note or does not happen at all.
 Where core would attach a proforma and carry on -- an e-Factura that
@@ -86,19 +86,19 @@ Changelog
 19.0.1.4.2
 ----------
 
-- **The payment disposal names the cashier.** Where the till logs in
-  with badges, the cash line of a refund now carries the employee who
-  handed the money back, so the closing lists it under that person
-  instead of under no one.
+-  **The payment disposal names the cashier.** Where the till logs in
+   with badges, the cash line of a refund now carries the employee who
+   handed the money back, so the closing lists it under that person
+   instead of under no one.
 
 19.0.1.4.1
 ----------
 
-- **The cash handed back on a refund is flagged as a payment disposal.**
-  The statement line that pays the credit note out of the till now
-  carries *Payment Disposal*, so it is numbered from the cash journal's
-  cash-out sequence and listed with the other disposals, like one made
-  by hand in the cash register.
+-  **The cash handed back on a refund is flagged as a payment
+   disposal.** The statement line that pays the credit note out of the
+   till now carries *Payment Disposal*, so it is numbered from the cash
+   journal's cash-out sequence and listed with the other disposals, like
+   one made by hand in the cash register.
 
 Bug Tracker
 ===========
@@ -121,9 +121,9 @@ Authors
 Contributors
 ------------
 
-- `NextERP Romania <https://www.nexterp.ro>`__:
+-  `NextERP Romania <https://www.nexterp.ro>`__:
 
-  - Fekete Mihai <feketemihai@nexterp.ro>
+   -  Fekete Mihai <feketemihai@nexterp.ro>
 
 Do not contact contributors directly about support or help with
 technical issues.

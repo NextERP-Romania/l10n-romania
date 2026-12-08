@@ -223,17 +223,23 @@ class AccountInvoiceDVI(models.Model):
 
     def _get_customs_broker_account(self):
         self.ensure_one()
-        return self.env["account.account"].search(
-            [
-                ("code", "=like", "462%"),
-                ("company_ids", "in", self.company_id.ids),
-                ("active", "=", True),
-            ],
-            order="code",
-            limit=1,
+        # the account code is company-dependent: search it in the DVI company
+        return (
+            self.env["account.account"]
+            .with_company(self.company_id)
+            .search(
+                [
+                    ("code", "=like", "462%"),
+                    ("company_ids", "in", self.company_id.ids),
+                    ("active", "=", True),
+                ],
+                order="code",
+                limit=1,
+            )
         )
 
     @api.depends(
+        "company_id",
         "customs_duty_product_id",
         "customs_commission_product_id",
         "customs_payment_type",
@@ -246,8 +252,15 @@ class AccountInvoiceDVI(models.Model):
                 dvi.customs_vat_account_id = account
                 dvi.customs_commission_account_id = account
                 continue
-            duty = dvi.customs_duty_product_id.product_tmpl_id
-            commission = dvi.customs_commission_product_id.product_tmpl_id
+            # The expense account is company-dependent: read it in the DVI
+            # company, not in env.company (on a module upgrade the stored
+            # compute runs under the main company).
+            duty = dvi.customs_duty_product_id.product_tmpl_id.with_company(
+                dvi.company_id
+            )
+            commission = dvi.customs_commission_product_id.product_tmpl_id.with_company(
+                dvi.company_id
+            )
             duty_account = duty.get_product_accounts()["expense"] if duty else False
             dvi.customs_duty_account_id = duty_account
             dvi.customs_vat_account_id = duty_account

@@ -81,11 +81,11 @@ so they can be added here without moving anything.
 Usage
 =====
 
-- *Inventory > Reporting > Retail Stock by Period* and *Retail Stock*:
-  the stock of the retail shops at a date or over a period.
-- *Inventory > Reporting* or *Accounting > Reporting > Romania*,
-  **Retail Management Report (14-3-14)**: choose the shop and the
-  period, then **Print**.
+-  *Inventory > Reporting > Retail Stock by Period* and *Retail Stock*:
+   the stock of the retail shops at a date or over a period.
+-  *Inventory > Reporting* or *Accounting > Reporting > Romania*,
+   **Retail Management Report (14-3-14)**: choose the shop and the
+   period, then **Print**.
 
 Bug Tracker
 ===========
@@ -109,13 +109,13 @@ Authors
 Contributors
 ------------
 
-- `NextERP Romania <https://www.nexterp.ro>`__:
+-  `NextERP Romania <https://www.nexterp.ro>`__:
 
-  - Fekete Mihai <contact@nexterp.ro>
+   -  Fekete Mihai <contact@nexterp.ro>
 
-- `Dakai Soft SRL <https://www.dakai.ro>`__:
+-  `Dakai Soft SRL <https://www.dakai.ro>`__:
 
-  - Adrian Vacaru <adrian.vacaru@dakai.ro>
+   -  Adrian Vacaru <adrian.vacaru@dakai.ro>
 
 Do not contact contributors directly about support or help with
 technical issues.

@@ -35,19 +35,19 @@ Romania - Nondeductible VAT
 Romanian layer of the non deductible situations of the
 ``account_nondeductible_*`` modules (bills, stock):
 
-- the standard Romanian situations: car with mixed use (50% of the VAT
-  and of the expense, monthly cap 1,500), car used only for the
-  business, personal use, consumption for non deductible purposes,
-  inventory loss not attributable, protocol expenses above the
-  threshold, perishables above the legal norms, purchases without a
-  compliant supporting document (100% of the VAT), goods given free of
-  charge above the threshold (self-invoice);
-- the adjustment journal (NDED) and the self-invoice journal (AUTOF),
-  the self-invoice taxes and their fiscal position;
-- the Romanian stock accounting: the non deductible part of the
-  consumption, inventory loss and usage giving moves, and of their
-  returns;
-- the VAT collected by a self-invoice booked on 6352.
+-  the standard Romanian situations: car with mixed use (50% of the VAT
+   and of the expense, monthly cap 1,500), car used only for the
+   business, personal use, consumption for non deductible purposes,
+   inventory loss not attributable, protocol expenses above the
+   threshold, perishables above the legal norms, purchases without a
+   compliant supporting document (100% of the VAT), goods given free of
+   charge above the threshold (self-invoice);
+-  the adjustment journal (NDED) and the self-invoice journal (AUTOF),
+   the self-invoice taxes and their fiscal position;
+-  the Romanian stock accounting: the non deductible part of the
+   consumption, inventory loss and usage giving moves, and of their
+   returns;
+-  the VAT collected by a self-invoice booked on 6352.
 
 The bill keeps the regular tax (21%, 11%...). The situation gives the
 non deductible share of its VAT (*Non Deductible VAT (%)*); the
@@ -124,13 +124,13 @@ Authors
 Contributors
 ------------
 
-- `Dakai Soft SRL <https://www.dakai.ro>`__:
+-  `Dakai Soft SRL <https://www.dakai.ro>`__:
 
-  - Adrian Vacaru <adrian.vacaru@dakai.ro>
+   -  Adrian Vacaru <adrian.vacaru@dakai.ro>
 
-- `NextERP Romania <https://www.nexterp.ro>`__:
+-  `NextERP Romania <https://www.nexterp.ro>`__:
 
-  - Fekete Mihai <feketemihai@nexterp.ro>
+   -  Fekete Mihai <feketemihai@nexterp.ro>
 
 Do not contact contributors directly about support or help with
 technical issues.
