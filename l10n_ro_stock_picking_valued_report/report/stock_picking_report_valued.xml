@@ -19,11 +19,15 @@
              tree of stock.report_delivery_document, and other modules inheriting
              the same nodes would then match the RO node or nothing (e.g. the
              "Customer" label shown twice on non-RO companies). The core node is
-             hidden for a RO company and the RO node is added next to it. -->
+             hidden for a RO company and the RO node is added next to it. The
+             condition is appended (add/separator) so that a t-if set on the
+             same node by another module is kept. -->
         <xpath expr="//div[hasclass('page')]/h2" position="attributes">
             <attribute
                 name="t-if"
-            >not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')</attribute>
+                add="not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')"
+                separator=" and "
+            />
         </xpath>
         <xpath expr="//div[hasclass('page')]/h2" position="after">
             <h2
@@ -45,7 +49,9 @@
         >
             <attribute
                 name="t-if"
-            >not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')</attribute>
+                add="not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')"
+                separator=" and "
+            />
         </xpath>
         <xpath expr="//div[@name='outgoing_delivery_address']//strong" position="after">
             <strong
@@ -55,7 +61,9 @@
         <xpath expr="//div[@name='customer_address']//strong" position="attributes">
             <attribute
                 name="t-if"
-            >not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')</attribute>
+                add="not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')"
+                separator=" and "
+            />
         </xpath>
         <xpath expr="//div[@name='customer_address']//strong" position="after">
             <strong

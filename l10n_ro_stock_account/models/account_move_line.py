@@ -65,6 +65,7 @@ class AccountMoveLine(models.Model):
         notice_moves = self._get_stock_moves().filtered(
             lambda m: (m.l10n_ro_move_type or "").startswith("reception_notice")
         )
+
         # A reception creates a single journal entry for the whole picking,
         # shared by all its stock moves: keep only the 408 lines of this bill
         # line's purchase line, and collect them once even if several moves
@@ -72,24 +73,24 @@ class AccountMoveLine(models.Model):
         # ``l10n_ro_purchase_line_id``; older entries carry it on
         # ``purchase_line_id``, and those booked before either was set fall
         # back on the product.
-        pivot_lines = notice_moves.account_move_id.line_ids.filtered(
-            lambda line: line.account_id == self.account_id
-            and (
-                (line.l10n_ro_purchase_line_id or line.purchase_line_id)
-                == self.purchase_line_id
-                if (line.l10n_ro_purchase_line_id or line.purchase_line_id)
-                else line.product_id == self.product_id
-            )
-        )
-        if not pivot_lines:
+        def _is_notice_line(line):
+            if line.account_id != self.account_id:
+                return False
+            po_line = line.l10n_ro_purchase_line_id or line.purchase_line_id
+            if po_line:
+                return po_line == self.purchase_line_id
+            return line.product_id == self.product_id
+
+        notice_lines = notice_moves.account_move_id.line_ids.filtered(_is_notice_line)
+        if not notice_lines:
             return value, value_currency, currency, qty
         # 408 is credited on reception, so flip the sign to get the received value
-        value -= sum(pivot_lines.mapped("balance"))
-        value_currency -= sum(pivot_lines.mapped("amount_currency"))
-        if pivot_lines[:1].currency_id:
-            currency = pivot_lines[:1].currency_id
+        value -= sum(notice_lines.mapped("balance"))
+        value_currency -= sum(notice_lines.mapped("amount_currency"))
+        if notice_lines[:1].currency_id:
+            currency = notice_lines[:1].currency_id
         for stock_move in notice_moves.filtered(
-            lambda m: m.account_move_id in pivot_lines.move_id
+            lambda m: m.account_move_id in notice_lines.move_id
         ):
             qty += stock_move._get_valued_qty()
         return value, value_currency, currency, qty
