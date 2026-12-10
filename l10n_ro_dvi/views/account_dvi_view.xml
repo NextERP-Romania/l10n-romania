@@ -29,6 +29,12 @@
                         groups="stock.group_stock_manager,account.group_account_user"
                     />
                     <button
+                        string="Load Lines from Receptions"
+                        name="action_load_reception_lines"
+                        type="object"
+                        invisible="state != 'draft' or invoice_ids or not picking_ids"
+                    />
+                    <button
                         string="Revert"
                         name="button_reverse"
                         type="object"
@@ -158,19 +164,31 @@
                                 widget="one2many"
                                 readonly="state != 'draft'"
                             >
-                                <list create="false" edit="true" editable="bottom">
+                                <list edit="true" editable="bottom">
                                     <field name="dvi_id" column_invisible="1" />
                                     <field name="company_id" column_invisible="1" />
-                                    <field name="invoice_id" />
-                                    <field name="invoice_line_id" />
-                                    <field name="name" />
-                                    <field name="product_id" />
+                                    <field name="invoice_id" readonly="1" />
+                                    <field name="invoice_line_id" readonly="1" />
+                                    <field name="name" readonly="invoice_line_id" />
+                                    <field
+                                        name="product_id"
+                                        readonly="invoice_line_id"
+                                        required="not invoice_line_id"
+                                    />
                                     <field name="hs_code" />
                                     <field name="qty" />
-                                    <field name="product_uom_id" />
+                                    <field
+                                        name="product_uom_id"
+                                        readonly="invoice_line_id"
+                                    />
                                     <field name="price_unit" />
                                     <field name="price_subtotal" />
                                     <field name="line_qty" />
+                                    <field
+                                        name="customs_value"
+                                        readonly="invoice_line_id"
+                                        optional="show"
+                                    />
                                     <field name="base_amount" />
                                     <field name="vat_amount" />
                                 </list>

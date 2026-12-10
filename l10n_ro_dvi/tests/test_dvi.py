@@ -704,3 +704,55 @@ class TestDVI(TestROStockCommon):
         dvi.picking_ids = picking
         dvi.button_post()
         self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)
+
+    def test_dvi_without_invoice_on_partner_reception(self):
+        """Goods processed for a foreign partner are not bought: the DVI has
+        no invoice, its lines come from the reception and the customs value
+        is written by hand."""
+        warehouse = self.env["stock.warehouse"].search(
+            [("company_id", "=", self.env.company.id)], limit=1
+        )
+        picking = self.env["stock.picking"].create(
+            {
+                "partner_id": self.supplier_1.id,
+                "picking_type_id": warehouse.in_type_id.id,
+                "location_id": self.env.ref("stock.stock_location_suppliers").id,
+                "location_dest_id": warehouse.lot_stock_id.id,
+                "move_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product_fifo.id,
+                            "product_uom_qty": 5,
+                            "location_id": self.env.ref(
+                                "stock.stock_location_suppliers"
+                            ).id,
+                            "location_dest_id": warehouse.lot_stock_id.id,
+                        },
+                    )
+                ],
+            }
+        )
+        picking.action_confirm()
+        picking.move_ids._set_quantity_done(5)
+        picking.move_ids.picked = True
+        picking.button_validate()
+
+        dvi = self.env["l10n.ro.account.dvi"].create(
+            {
+                "name": "DVI processing",
+                "tax_id": self.tax_id[:1].id,
+                "journal_id": self.journal_id.id,
+                "customs_duty_value": 100,
+                "picking_ids": [(6, 0, picking.ids)],
+            }
+        )
+        dvi.action_load_reception_lines()
+        self.assertEqual(dvi.line_ids.product_id, self.product_fifo)
+        self.assertEqual(dvi.line_ids.line_qty, 5)
+        dvi.line_ids.customs_value = 2000
+        self.assertAlmostEqual(dvi.line_ids.base_amount, 2000)
+        dvi.button_post()
+        self.assertEqual(dvi.state, "posted")
+        self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)

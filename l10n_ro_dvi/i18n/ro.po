@@ -941,3 +941,33 @@ msgstr ""
 "Recepțiile pe care se înregistrează DVI-ul ca cost suplimentar. Se propun din "
 "comenzile de achiziție ale facturilor; modificați-le când marfa declarată în "
 "vamă a intrat pe altă recepție."
+
+#. module: l10n_ro_dvi
+#: model_terms:ir.ui.view,arch_db:l10n_ro_dvi.view_account_dvi_form
+msgid "Load Lines from Receptions"
+msgstr "Încarcă liniile din recepții"
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,field_description:l10n_ro_dvi.field_l10n_ro_account_dvi_line__customs_value
+msgid "Customs Value"
+msgstr "Valoare în vamă"
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,help:l10n_ro_dvi.field_l10n_ro_account_dvi_line__customs_value
+msgid ""
+"Value declared in customs for the whole line, in the customs currency. Used "
+"for lines without an invoice line."
+msgstr ""
+"Valoarea declarată în vamă pentru toată linia, în moneda vamală. Se folosește "
+"pentru liniile fără linie de factură."
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,help:l10n_ro_dvi.field_l10n_ro_account_dvi__invoice_ids
+msgid ""
+"Purchase invoices of the goods declared in customs. Leave empty when the "
+"goods are not bought (processing for a foreign partner): the lines are then "
+"loaded from the receptions and their customs value written by hand."
+msgstr ""
+"Facturile de achiziție ale mărfii declarate în vamă. Lăsați gol când marfa nu "
+"se cumpără (prelucrare în lohn pentru un partener extern): liniile se încarcă "
+"atunci din recepții, iar valoarea în vamă se completează manual."
