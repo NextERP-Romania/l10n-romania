@@ -1,3 +1,11 @@
+## 19.0.1.23.1 (2026-12-10)
+
+- **A sale delivered on notice in several pickings leaves nothing on 418.** Each
+  notice rounded its own quantity, so three pieces delivered one by one could
+  book a cent more than the single invoice line. The notice now takes the
+  invoice's tax computation and rounding for all the quantity delivered on
+  notice so far, less what the earlier notices booked.
+
 ## 19.0.1.21.2
 
 - **The negative stock compensation posts on the accounts of the move it
