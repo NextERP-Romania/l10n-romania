@@ -548,6 +548,44 @@ class ResCompany(models.Model):
             ),
         ]
 
+    def _l10n_ro_nd_translate_situations(self):
+        """Names of the standard situations in the installed languages.
+
+        The setup runs in English (install, chart of accounts, upgrade), so
+        the situations only got their English name and showed it in a
+        Romanian interface. The translation of each installed language is
+        added while the name is still the standard one (not renamed by the
+        user) and not translated yet."""
+        langs = [
+            code
+            for code, _name in self.env["res.lang"].get_installed()
+            if code != "en_US"
+        ]
+        if not langs:
+            return
+        model = "account.nondeductible.situation"
+        for company in self.filtered("chart_template"):
+            sources = {
+                key: vals["name"]
+                for key, _seq, vals in company.with_context(
+                    lang="en_US"
+                )._l10n_ro_nd_situations()
+            }
+            for lang in langs:
+                for key, _seq, vals in company.with_context(
+                    lang=lang
+                )._l10n_ro_nd_situations():
+                    situation = company._l10n_ro_nd_get(model, f"situation_{key}")
+                    source = sources[key]
+                    if (
+                        not situation
+                        or vals["name"] == source
+                        or situation.with_context(lang="en_US").name != source
+                        or situation.with_context(lang=lang).name != source
+                    ):
+                        continue
+                    situation.update_field_translations("name", {lang: vals["name"]})
+
     def _l10n_ro_nd_self_invoice_journal(self, journal):
         """Configure the self-invoice journal of the company.
 
@@ -700,6 +738,7 @@ class ResCompany(models.Model):
             company._l10n_ro_nd_link_positions(positions)
             if full_taxes:
                 company._l10n_ro_nd_link_saft_codes()
+        self._l10n_ro_nd_translate_situations()
         return True
 
     def _l10n_ro_nd_link_saft_codes(self):
