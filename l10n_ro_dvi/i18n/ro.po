@@ -656,10 +656,10 @@ msgstr "DVI"
 #: code:addons/l10n_ro_dvi/models/l10n_ro_account_dvi.py:0
 msgid ""
 "The reception of the goods on DVI %(dvi)s is not processed yet. Validate the reception first, then post the DVI.\n"
-"Purchase orders without a validated reception: %(orders)s"
+"Receptions not validated: %(pickings)s"
 msgstr ""
 "Recepția mărfii de pe DVI-ul %(dvi)s nu este procesată încă. Validați întâi recepția, apoi postați DVI-ul.\n"
-"Comenzi de achiziție fără recepție validată: %(orders)s"
+"Recepții nevalidate: %(pickings)s"
 
 #. module: l10n_ro_dvi
 #. odoo-python
@@ -925,3 +925,19 @@ msgstr "luat din DVI dacă există"
 #~ msgstr ""
 #~ "Total debit - credit pentru a deschide vizualizări grafice semnificative "
 #~ "din rapoarte"
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,field_description:l10n_ro_dvi.field_l10n_ro_account_dvi__picking_ids
+msgid "Receptions"
+msgstr "Recepții"
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,help:l10n_ro_dvi.field_l10n_ro_account_dvi__picking_ids
+msgid ""
+"Receptions the DVI is booked on as landed cost. Proposed from the purchase "
+"orders of the invoices; change them when the goods declared in customs came "
+"in on another reception."
+msgstr ""
+"Recepțiile pe care se înregistrează DVI-ul ca cost suplimentar. Se propun din "
+"comenzile de achiziție ale facturilor; modificați-le când marfa declarată în "
+"vamă a intrat pe altă recepție."

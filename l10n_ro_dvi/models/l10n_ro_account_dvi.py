@@ -163,6 +163,21 @@ class AccountInvoiceDVI(models.Model):
         required=True,
         domain=[("move_type", "in", ["in_invoice", "in_refund"])],
     )
+    picking_ids = fields.Many2many(
+        "stock.picking",
+        "l10n_ro_account_dvi_picking_rel",
+        "dvi_id",
+        "picking_id",
+        string="Receptions",
+        compute="_compute_picking_ids",
+        store=True,
+        readonly=False,
+        check_company=True,
+        domain=[("picking_type_code", "=", "incoming")],
+        help="Receptions the DVI is booked on as landed cost. Proposed from the "
+        "purchase orders of the invoices; change them when the goods declared "
+        "in customs came in on another reception.",
+    )
     customs_currency_id = fields.Many2one(
         "res.currency",
         compute="_compute_customs_currency_id",
@@ -411,6 +426,14 @@ class AccountInvoiceDVI(models.Model):
                 cell % money(total[2]),
             )
 
+    @api.depends("invoice_ids")
+    def _compute_picking_ids(self):
+        for dvi in self:
+            orders = dvi.invoice_ids.invoice_line_ids.purchase_line_id.order_id
+            dvi.picking_ids = orders.picking_ids.filtered(
+                lambda p: p.picking_type_code == "incoming" and p.state != "cancel"
+            )
+
     @api.depends(
         "line_ids.base_amount",
         "line_ids.vat_amount",
@@ -628,21 +651,18 @@ class AccountInvoiceDVI(models.Model):
         )
 
     def _check_receptions_done(self):
-        """The DVI is booked as a landed cost on the receptions: they have to
+        """The DVI is booked as a landed cost on its receptions: they have to
         be validated first, or the cost stays in draft with no transfer."""
         self.ensure_one()
-        orders = self.line_ids.invoice_line_id.purchase_line_id.order_id
-        pending = orders.filtered(
-            lambda o: not o.picking_ids.filtered(lambda p: p.state == "done")
-        )
-        if not orders or pending:
+        pending = self.picking_ids.filtered(lambda p: p.state != "done")
+        if not self.picking_ids or pending:
             raise UserError(
                 self.env._(
                     "The reception of the goods on DVI %(dvi)s is not processed "
                     "yet. Validate the reception first, then post the DVI.\n"
-                    "Purchase orders without a validated reception: %(orders)s",
+                    "Receptions not validated: %(pickings)s",
                     dvi=self.name,
-                    orders=", ".join(pending.mapped("name")) or "-",
+                    pickings=", ".join(pending.mapped("name")) or "-",
                 )
             )
 
@@ -721,14 +741,7 @@ class AccountInvoiceDVI(models.Model):
         return values
 
     def prepare_dvi_landed_cost_vals(self):
-        pickings = self.env["stock.picking"]
-
-        for line in self.line_ids:
-            pickings |= (
-                line.invoice_line_id.purchase_line_id.order_id.picking_ids.filtered(
-                    lambda p: p.state == "done"
-                )
-            )
+        pickings = self.picking_ids.filtered(lambda p: p.state == "done")
         return {
             "date": self.date,
             "l10n_ro_cost_type": "dvi",

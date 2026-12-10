@@ -657,3 +657,42 @@ class TestDVI(TestROStockCommon):
         dvi.button_post()
         self.assertEqual(dvi.state, "posted")
         self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)
+
+    def test_dvi_on_another_reception(self):
+        """The goods declared in customs may come in on a reception other
+        than the one of the invoice: the DVI is booked on the one chosen."""
+        self.product_fifo.purchase_method = "purchase"
+
+        def order():
+            po = self.env["purchase.order"].create(
+                {
+                    "partner_id": self.supplier_1.id,
+                    "order_line": [
+                        (0, 0, {"product_id": self.product_fifo.id, "product_qty": 5, "price_unit": 100})
+                    ],
+                }
+            )
+            po.button_confirm()
+            return po
+
+        invoiced, received = order(), order()
+        invoiced.action_create_invoice()
+        invoice = invoiced.invoice_ids
+        invoice.invoice_date = invoice.date or fields.Date.today()
+        invoice.action_post()
+        picking = received.picking_ids
+        picking.move_ids._set_quantity_done(5)
+        picking.move_ids.picked = True
+        picking.button_validate()
+
+        dvi = Form(self.env["l10n.ro.account.dvi"])
+        dvi.name = "DVI other reception"
+        dvi.tax_id = self.tax_id[:1]
+        dvi.journal_id = self.journal_id
+        dvi.customs_duty_value = 100
+        dvi.invoice_ids.add(invoice)
+        dvi = dvi.save()
+        self.assertEqual(dvi.picking_ids, invoiced.picking_ids)
+        dvi.picking_ids = picking
+        dvi.button_post()
+        self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)
