@@ -153,6 +153,18 @@ class TestNondeductibleRO(TestROStockCommon):
         )
         self.assertEqual(self.situations.fiscal_position_id, positions)
 
+    def test_situation_names_translated(self):
+        """The standard situations get their name in the installed languages,
+        a situation renamed by the user keeps its name."""
+        self.env["res.lang"]._activate_lang("ro_RO")
+        self.personal.name = "Own use"
+        self.company._l10n_ro_nd_translate_situations()
+        self.assertEqual(
+            self.car.with_context(lang="ro_RO").name, "Autoturism cu folosință mixtă"
+        )
+        self.assertEqual(self.car.with_context(lang="en_US").name, "Car with mixed use")
+        self.assertEqual(self.personal.with_context(lang="ro_RO").name, "Own use")
+
     def test_saft_tax_of_the_situation(self):
         """The VAT of a mixed use car bill is reported in the D406 with the
         50% non deductible tax (its SAF-T code), the deductible VAT and the
