@@ -1,0 +1,3005 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ro_account_asset_management
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: ro\n"
+"Plural-Forms: nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));\n"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1
+msgid "Constructions"
+msgstr "Construcții"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1
+msgid "Industrial constructions"
+msgstr "Construcții industriale"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_1
+msgid "Industrial buildings except buildings in:"
+msgstr "Clădiri industriale în afară de clădirile din:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_1_1
+msgid "- the food industry, building materials industry, metallurgical industry and steel industry;"
+msgstr "- industria alimentară, industria materialelor de construcții, industria metalurgică și industria siderurgică;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_1_2
+msgid "- the chemical industry."
+msgstr "- industria chimică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_2
+msgid "Light constructions with metal structures (production halls, assembly halls, etc.) except:"
+msgstr "Construcții ușoare cu structuri metalice (hale de producție, hale de montaj, etc.) în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_2_1
+msgid "- barracks, sheds, etc."
+msgstr "- barăci, șoproane, etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_3
+msgid "Hydroelectric power plants, transformer stations and substations, switching stations, except:"
+msgstr "Centrale hidroelectrice, stații și posturi de transformare, stații de conexiuni, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_3_1
+msgid "- special metal constructions;"
+msgstr "- construcții speciale metalice;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_3_2
+msgid "- special concrete constructions"
+msgstr "- construcții speciale din beton"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_4
+msgid "Thermal and nuclear power plants, except:"
+msgstr "Centrale termoelectrice și nuclearo-electrice, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_4_1
+msgid "- the reactor building"
+msgstr "- clădirea reactorului"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_5
+msgid "Runways and platforms"
+msgstr "Piste și platforme"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_5_1
+msgid "- concrete;"
+msgstr "- din beton;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_5_2
+msgid "- ballast, macadam."
+msgstr "- din balast, macadam."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_6
+msgid "Oil, gas and salt wells and offshore drilling and extraction platforms."
+msgstr "Sonde de țiței, gaze, sare și platforme marine de foraj și extracție."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_6_1
+msgid "- oil, gas and salt wells"
+msgstr "- sonde de țiței, gaze și sare"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_6_2
+msgid "- offshore drilling and extraction platforms"
+msgstr "- platforme marine de foraj și extracție"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_7
+msgid "Mining extraction towers."
+msgstr "Turnuri de extracție minieră."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_8
+msgid "Mine shafts, galleries, inclined planes and shaft ramps."
+msgstr "Puțuri de mină, galerii, planuri înclinate și rampe de puț."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_9
+msgid "Support structures, trestles and corridors for belt conveyors."
+msgstr "Structuri de susținere, estacade și culoare pentru transportoare cu bandă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_10
+msgid "Loading-unloading ramps."
+msgstr "Rampe de încărcare-descărcare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_11
+msgid "Underground mining constructions: for personnel; stations and depots; pumping stations; compressor stations; ventilation channels; bunkers; raises-winzes; etc."
+msgstr "Construcții miniere subterane: pentru personal; gări și remize; stații de pompare; stații de compresoare; canale pentru aeraj; buncăre; suitori-coborâtori; etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_12
+msgid "Chimneys and cooling towers"
+msgstr "Coșuri de fum și turnuri de răcire"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_13
+msgid "Tailings settling ponds"
+msgstr "Iazuri pentru decantarea sterilului"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_14
+msgid "Smoke, dedusting and drying chambers,"
+msgstr "Camere de fum, de desprăfuire, de uscare,"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_15
+msgid "Overburden removal works for mining operations"
+msgstr "Lucrări de construcții de decopertă pentru exploatări miniere"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_16
+msgid "Experimental testing grounds in open air or enclosed premises."
+msgstr "Poligoane de încercări experimentale în aer liber sau în încăperi închise."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_1_17
+msgid "Other industrial constructions not found in subgroup 1.1."
+msgstr "Alte construcții industriale neregăsite în cadrul subgrupei 1.1."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2
+msgid "Agricultural constructions"
+msgstr "Construcții agricole"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_1
+msgid "Agro-zootechnical buildings"
+msgstr "Clădiri agrozootehnice"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_2
+msgid "Light agricultural constructions (barracks, storehouses, sheds, cabins)"
+msgstr "Construcții agricole ușoare (barăci, magazii, șoproane, cabane)"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_3
+msgid "Mineral or natural fertilizer storage (composting constructions)."
+msgstr "Depozite de îngrășăminte minerale sau naturale (construcții de compostare)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_4
+msgid "Fodder silos"
+msgstr "Silozuri pentru furaje"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_5
+msgid "Silos for storage and preservation of cereals."
+msgstr "Silozuri pentru depozitarea și conservarea cerealelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_6
+msgid "Cribs for corn storage."
+msgstr "Pătule pentru depozitarea porumbului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_7
+msgid "Constructions for raising animals and poultry, paddocks."
+msgstr "Construcții pentru creșterea animalelor și păsărilor, padocuri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_8
+msgid "Fish ponds, ponds, basins; locks and lifts; dams; troughs etc. for fish farming."
+msgstr "Heleștee, iazuri, bazine; ecluze și ascensoare; baraje; jgheaburi etc. pentru piscicultura."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_9
+msgid "Terraces on arable land, orchards and vineyards."
+msgstr "Terase pe arabil, plantații pomicole și viticole."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_10
+msgid "Greenhouses, solariums, hotbeds and mushroom houses:"
+msgstr "Sere, solarii, răsadnițe și ciupercării:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_10_1
+msgid "- masonry, concrete, metal or wood and glass."
+msgstr "- din zidărie, beton, metal sau lemn și sticlă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_10_2
+msgid "- light wood construction with plastic film."
+msgstr "- construcție ușoară din lemn și folie din masă plastică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_2_11
+msgid "Other agricultural constructions not found in subgroup 1.2."
+msgstr "Alte construcții agricole neregăsite în cadrul subgrupei 1.2."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3
+msgid "Constructions for transport, post and telecommunications"
+msgstr "Construcții pentru transporturi poștă și telecomunicații"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_1
+msgid "Transport buildings: bus stations, railway stations, metro stations, airports, ports, hangars, depots, garages, workshops, except:"
+msgstr "Clădiri pentru transporturi: autogări, gări, stații pentru metrou, aeroporturi, porturi, hangare, depouri, garaje, ateliere, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_1_1
+msgid "- light buildings with metal structure"
+msgstr "- clădiri ușoare cu structură metalică"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_2
+msgid "Railway transport infrastructure with:"
+msgstr "Infrastructură pentru transport feroviar cu:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_2_1
+msgid "- standard and broad gauge."
+msgstr "- ecartament normal și larg."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_2_2
+msgid "- standard gauge for metro."
+msgstr "- ecartament normal pentru metrou."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_2_3
+msgid "- narrow gauge, including forestry."
+msgstr "- ecartament îngust, inclusiv forestier."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_2_4
+msgid "- mining narrow gauge."
+msgstr "- ecartament îngust minier."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_3
+msgid "Tram infrastructure and stations."
+msgstr "Infrastructură și stații de tramvaie."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_4
+msgid "Overhead contact lines for electric traction:"
+msgstr "Rețele electrice de contact pentru tracțiune electrică:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_4_1
+msgid "- for railway lines."
+msgstr "- pentru linii de cale ferată."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_4_2
+msgid "- for tram and trolleybus lines."
+msgstr "- pentru linii de tramvaie și troleibuze."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_4_3
+msgid "- for mining railway lines."
+msgstr "- pentru linii de cale ferată minieră."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_5
+msgid "Railway transport constructions: platforms; level crossings; loading gauges; loading-unloading quays; for locomotive supply and inspection; axle drop pits; turntable and weighbridge foundations; slag channels, etc.:"
+msgstr "Construcții pentru transport feroviar: peroane; treceri de nivel; port-gabarit; cheiuri de încărcare-descărcare; pentru alimentare și revizie locomotive; canale de coborât osii; fundații de plăci turnante și pod basculă; canale de zgură, etc.:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_6
+msgid "Track equipment (switches and crossings)."
+msgstr "Aparate de cale."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_7
+msgid "Road infrastructure (public, industrial, agricultural), alleys, streets and motorways, with all necessary accessories (sidewalks, markers, parking lots, guardrails, markings, traffic signs):"
+msgstr "Infrastructură drumuri (publice, industriale, agricole), alei, străzi și autostrăzi, cu toate accesoriile necesare (trotuare, borne, parcaje, parapete, marcaje, semne de circulație):"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_7_1
+msgid "- with ballast, stabilized earth or macadam surface."
+msgstr "- cu îmbrăcăminte din balast, pământ stabilizat sau macadam."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_7_2
+msgid "- with asphalt concrete or paving on flexible foundation surface."
+msgstr "- cu îmbrăcăminte din beton asfaltic sau pavaj pe fundație suplă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_7_3
+msgid "- with cement concrete surface."
+msgstr "- cu îmbrăcăminte din beton de ciment."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_7_4
+msgid "- Forest road infrastructure"
+msgstr "- Infrastructură drumuri forestiere"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_8
+msgid "Airport runways and parking aprons for aircraft and vehicles. Airport constructions."
+msgstr "Piste pentru aeroporturi și platforme de staționare pentru avioane și autovehicole. Construcții aeroportuare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_9
+msgid "Quays, jetties and docks for ships."
+msgstr "Cheiuri, estacade și docuri pentru nave."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_10
+msgid "Slipways for ship assembly and launching:"
+msgstr "Cale pentru montarea și lansarea navelor:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_10_1
+msgid "- Timber ways."
+msgstr "- File din lemn."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_10_2
+msgid "- Concrete, reinforced concrete ways."
+msgstr "- File din beton, beton armat."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_11
+msgid "Navigation canals."
+msgstr "Canale pentru navigație."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_12
+msgid "Ancillary constructions for road, air and naval transport"
+msgstr "Construcții accesorii pentru transport rutier, aerian, naval"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_13
+msgid "Cableway lines for mining and industrial operations:"
+msgstr "Linii de funiculare pentru exploatări miniere și industriale:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_13_1
+msgid "- on wooden poles."
+msgstr "- pe stâlpi din lemn."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_13_2
+msgid "- on metal or reinforced concrete poles."
+msgstr "- pe stâlpi din metal sau beton armat."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_14
+msgid "Passenger cableway lines; stations and protective constructions:"
+msgstr "Linii funiculare pentru personal; stații și construcții de protecție:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_14_1
+msgid "- with cable cars, gondolas or ski lifts."
+msgstr "- cu telecabine, telegondole sau teleschiuri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_14_2
+msgid "- multi-lifts for skiing."
+msgstr "- multilifturi pentru schi."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_15
+msgid "Light forestry cableway lines."
+msgstr "Linii funiculare forestiere de tip ușor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_16
+msgid "Above-ground inclined planes."
+msgstr "Planuri înclinate supraterane."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_17
+msgid "Bridges, culverts, footbridges and viaducts for rail and road transport; viaducts:"
+msgstr "Poduri, podețe, pasarele și viaducte pentru transporturi feroviare și rutiere; viaducte:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_17_1
+msgid "- wood."
+msgstr "- din lemn."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_17_2
+msgid "- masonry, reinforced concrete or metal."
+msgstr "- din zidărie, beton armat sau metal."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_18
+msgid "Tunnels."
+msgstr "Tunele."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_19
+msgid "Buildings for post and telecommunications: telephone exchanges, radio transmitting stations, radio and television studios, etc."
+msgstr "Clădiri pentru poștă, telecomunicații: centrale telefonice, stații de emisie radio, studiouri pentru radio, televiziune, etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_20
+msgid "Overhead telecommunication lines and cables (poles, circuits, cables, crossarms, brackets, etc)."
+msgstr "Linii și cabluri aeriene de telecomunicații (stâlpi, circuite, cabluri, traverse, console, etc)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_21
+msgid "Underground urban and interurban communication networks and ducts, except:"
+msgstr "Rețele și canalizații subterane de comunicații urbane și interurbane, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_21_1
+msgid "- Telecommunication transmission support on fibre optic cable systems (submarine, sub-river)."
+msgstr "- Suport de transmisiuni de telecomunicații pe sisteme de cabluri cu fibră optică (submarine, subfluviale)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_22
+msgid "Metal platforms, towers and pylons for radiotelephony, mobile telephony, radio and TV antennas."
+msgstr "Platforme, turnuri și piloni metalici pentru antene de radiotelefonie, telefonie mobilă, radio și TV."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_23
+msgid "Telephone booths."
+msgstr "Cabine telefonice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_24
+msgid "Light constructions for transport and telecommunications (barracks, storehouses, sheds, cabins)."
+msgstr "Construcții ușoare pentru transporturi și telecomunicații (barăci, magazii, șoproane, cabane)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_3_25
+msgid "Other constructions for transport, post and telecommunications not found in subgroup 1.3."
+msgstr "Alte construcții pentru transporturi, poștă și telecomunicații neregăsite în cadrul subgrupei 1.3."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4
+msgid "Hydrotechnical constructions"
+msgstr "Construcții hidrotehnice"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_1
+msgid "Dams and dam ancillary constructions (locks, spillways, ports and waiting fronts, energy dissipators, bottom outlets, diversion channels)."
+msgstr "Baraje și construcții accesorii baraje (ecluze, deversoare, porturi și fronturi de așteptare, disipatoare de energie, goliri de fund, canale de derivație)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_2
+msgid "Dikes (protection; compartmentalization; current-directing), bank consolidations, sills; groynes; riprap and cribs; revetments:"
+msgstr "Diguri (de apărare; de compartimentare; de dirijare a curenților), consolidări de maluri, praguri; pinteni; anrocamente și căsoaie; cleonaje:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_2_1
+msgid "- of fascines; wood with boulders or stone;"
+msgstr "- din fascine; lemn cu bolovan sau piatră;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_2_2
+msgid "- of rough stone; concrete blocks; stone masonry; reinforced concrete."
+msgstr "- din piatră brută; blocuri de beton; zidărie de piatră; beton armat."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_3
+msgid "Headrace canals."
+msgstr "Canale de aducțiune."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_4
+msgid "Slope revetments."
+msgstr "Pereuri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_5
+msgid "Hydrotechnical, hydrometric, hydrometeorological, oceanographic constructions, meteorological platforms; except."
+msgstr "Construcții hidrotehnice, hidrometrice, hidrometeorologice, oceanografice, platforme meteorologice; în afară."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_5_1
+msgid "- light constructions."
+msgstr "- construcții ușoare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_6
+msgid "Artificial reservoir lakes"
+msgstr "Lacuri artificiale de acumulare"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_4_7
+msgid "Other hydrotechnical constructions not found in subgroup 1.4."
+msgstr "Alte construcții hidrotehnice neregăsite în cadrul subgrupei 1.4."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5
+msgid "Constructions for business, trade, storage."
+msgstr "Construcții pentru afaceri, comerț, depozitare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_1
+msgid "Business centres."
+msgstr "Centre de afaceri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_2
+msgid "Commercial buildings for storage-sale and distribution. Shops."
+msgstr "Clădiri comerciale pentru depozitare-comercializare și distribuție. Magazine."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_3
+msgid "Constructions for storage of consumer goods, industrial goods, building materials and agricultural products."
+msgstr "Construcții pentru depozitarea mărfurilor de larg consum, a mărfurilor industriale, a materialelor de construcții și a produselor agricole."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_4
+msgid "Constructions for storage and sale of petroleum products (filling stations, etc)."
+msgstr "Construcții pentru depozitarea și comercializarea produselor petrolifere (benzinării, etc)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_5
+msgid "Constructions for storage of explosives, fuels and lubricants."
+msgstr "Construcții pentru depozitarea explozibililor, carburanților și lubrifianților."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_6
+msgid "Silos for mineral aggregates, ores, coal, powdery materials (cement, lime, gypsum), etc."
+msgstr "Silozuri pentru agregate minerale, minereuri, cărbuni, materiale pulverulente (ciment, var, ipsos), etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_7
+msgid "Storage tanks and basins, except:"
+msgstr "Rezervoare și bazine pentru depozitare, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_7_1
+msgid "- storage tanks with cathodic protection"
+msgstr "- rezervoare pentru depozitare cu protecție catodică"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_8
+msgid "Cold stores for food. Ice houses."
+msgstr "Depozite frigorifice pentru alimente. Ghețării."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_9
+msgid "Platforms for storage and commercial activities."
+msgstr "Platforme pentru depozitare și activități comerciale."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_10
+msgid "Tanks, reservoirs, cans and barrels for beverage storage."
+msgstr "Tancuri, rezervoare, bidoane și butoaie pentru depozitarea băuturilor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_11
+msgid "Loading ramps."
+msgstr "Rampe de încărcare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_12
+msgid "Light constructions for business, trade, storage (barracks, storehouses, sheds, etc.)."
+msgstr "Construcții ușoare pentru afaceri, comerț, depozitare (barăci, magazii, șoproane, etc.)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_13
+msgid "Vault rooms for storage of valuables and data."
+msgstr "Camere de tezaur pentru depozitarea valorilor și datelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_5_14
+msgid "Other constructions for business, trade, storage not found in subgroup 1.5."
+msgstr "Alte construcții pentru afaceri, comerț, depozitare neregăsite în cadrul subgrupei 1.5."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6
+msgid "Residential and socio-cultural constructions."
+msgstr "Construcții de locuințe și social-culturale."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_1
+msgid "Residential buildings, hotels and hostels, except:"
+msgstr "Clădiri de locuit, hoteluri și cămine, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_1_1
+msgid "- buildings for social housing, motels and hostels located in industrial centres. Public toilets."
+msgstr "- clădiri pentru locuințe sociale, moteluri și cămine amplasate în centre industriale. WC publice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_2
+msgid "Constructions for education; science; culture and art; health care; social assistance; physical culture and recreation, except:"
+msgstr "Construcții pentru învățământ; știință; cultură și artă; ocrotirea sănătății; asistență socială; cultură fizică și agrement, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_2_1
+msgid "- health houses, public baths and treatment facilities."
+msgstr "- case de sănătate, băi publice și baze de tratament."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_3
+msgid "Fences of:"
+msgstr "Împrejmuiri din:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_3_1
+msgid "- wood;"
+msgstr "- lemn;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_3_2
+msgid "- masonry, reinforced concrete, metal."
+msgstr "- zidărie, beton armat, metal."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_4
+msgid "Administrative buildings."
+msgstr "Clădiri administrative."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_5
+msgid "Constructions for heating plants and heating substations"
+msgstr "Construcții pentru centrale termice și puncte termice"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_6
+msgid "Support structures for display and advertising panels."
+msgstr "Construcții suport pentru panouri de afișare și publicitate."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_7
+msgid "Constructions for clock towers, watchtowers and other similar facilities."
+msgstr "Construcții pentru turnuri de ceas, turnuri de pază și alte amenajări asemănătoare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_6_8
+msgid "Other residential and socio-cultural constructions not found in subgroup 1.6."
+msgstr "Alte construcții de locuințe și social-culturale neregăsite în cadrul subgrupei 1.6."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7
+msgid "Constructions for electricity transmission."
+msgstr "Construcții pentru transportul energiei electrice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_1
+msgid "Supply networks, lighting networks and electricity transmission lines:"
+msgstr "Rețele de alimentare, de iluminat și linii de transport a energiei electrice:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_1_1
+msgid "- overhead on wooden poles."
+msgstr "- aeriene pe stâlpi din lemn."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_1_2
+msgid "- overhead on metal or reinforced concrete poles."
+msgstr "- aeriene pe stâlpi metalici sau din beton armat."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_1_3
+msgid "- underground."
+msgstr "- subterane."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_2
+msgid "Electrical power installations:"
+msgstr "Instalații electrice de forță:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_2_1
+msgid "- overhead or exposed."
+msgstr "- aeriene sau aparente."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_2_2
+msgid "- buried."
+msgstr "- îngropate."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_2_3
+msgid "- in protective conduit, duct or tunnel."
+msgstr "- în tub, canal sau tunel de protecție."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_7_3
+msgid "Other constructions for electricity transmission not found in subgroup 1.7."
+msgstr "Alte construcții pentru transportul energiei electrice neregăsite în cadrul subgrupei 1.7."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8
+msgid "Constructions for water supply, sewerage and land improvement."
+msgstr "Construcții pentru alimentare cu apă, canalizare și îmbunătățiri funciare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_1
+msgid "Dug or drilled wells."
+msgstr "Puțuri săpate sau forate."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_2
+msgid "Drains for water supply."
+msgstr "Drenuri pentru alimentări cu apă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_3
+msgid "Water catchments and intakes."
+msgstr "Captări și prize de apă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_4
+msgid "Channels for water supply and water discharge."
+msgstr "Canale pentru alimentare cu apă și evacuarea apelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_5
+msgid "Galleries for water supply and water discharge."
+msgstr "Galerii pentru alimentare cu apă și evacuarea apelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_6
+msgid "Water supply pipelines, including crossings; distribution networks. Underground galleries for utility installations."
+msgstr "Conducte pentru alimentare cu apă, inclusiv traversările; rețele de distribuție. Galerii subterane pentru instalații tehnico-edilitare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_7
+msgid "Sewerage pipelines, except:"
+msgstr "Conducte pentru canalizare, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_7_1
+msgid "- process pipelines for acidic water."
+msgstr "- conducte tehnologice pentru ape acide."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_8
+msgid "Water treatment, neutralization and purification plants."
+msgstr "Stații de tratare, de neutralizare și de epurare a apelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_9
+msgid "Water towers."
+msgstr "Castele de apă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_10
+msgid "Storage ponds; sludge drying beds; irrigation and infiltration fields, except:"
+msgstr "Iazuri de depozitare; paturi de uscare a nămolului; câmpuri de irigare și infiltrare, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_10_1
+msgid "- irrigation canals."
+msgstr "- canale de irigații."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_11
+msgid "Reinforced concrete tanks for water storage."
+msgstr "Rezervoare din beton armat pentru înmagazinarea apei."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_12
+msgid "Water pumping and separation stations, except:"
+msgstr "Stații de pompare și separare a apei, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_12_1
+msgid "- floating pumping stations"
+msgstr "- stații de pompare plutitoare"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_13
+msgid "Constructions and process installations for water supply and sewerage."
+msgstr "Construcții și instalații tehnologice pentru alimentare cu apă și canalizare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_14
+msgid "Light constructions (barracks, storehouses, sheds, etc)."
+msgstr "Construcții ușoare (barăci, magazii, șoproane, etc)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_8_15
+msgid "Other constructions for water supply, sewerage and land improvement not found in subgroup 1.8."
+msgstr "Alte construcții pentru alimentare cu apă, canalizare și îmbunătățiri funciare neregăsite în cadrul subgrupei 1.8."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_9
+msgid "Constructions for transport and distribution of oil, gas, industrial liquids, compressed air and for district heating."
+msgstr "Construcții pentru transportul și distribuția petrolului, gazelor, lichidelor industriale, aerului comprimat și pentru termoficare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_9_1
+msgid "Trunk pipelines for transport of petroleum products, gas and industrial liquids, including crossings and process installations, except:"
+msgstr "Conducte magistrale pentru transportul produselor petrolifere, gazelor și a lichidelor industriale, inclusiv traversările și instalațiile tehnologice, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_9_1_1
+msgid "- trunk pipelines for transport of petroleum products fitted with cathodic protection."
+msgstr "- conducte magistrale pentru transportul produselor petroliere prevăzute cu protecție catodică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_9_2
+msgid "District heating pipelines."
+msgstr "Conducte de termoficare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_9_2_1
+msgid "- overhead or in accessible protective ducts."
+msgstr "- aeriene sau în canale de protecție vizitatele."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_9_2_2
+msgid "- in non-accessible ducts."
+msgstr "- în canale nevizitabile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_9_3
+msgid "Pipelines, service connections and process installations for distribution of gas, petroleum products and industrial liquids, brine, outside and inside constructions."
+msgstr "Conducte, branșamente și instalații tehnologice pentru distribuția gazelor, produselor petroliere și a lichidelor industriale, apă sărată, din exteriorul și interiorul construcțiilor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_9_4
+msgid "Other constructions for transport and distribution of oil, gas, industrial liquids, compressed air and for district heating, not found in subgroup 1.9."
+msgstr "Alte construcții pentru transportul și distribuția petrolului, gazelor, lichidelor industriale, aerului comprimat și pentru termoficare, neregăsite în cadrul subgrupei 1.9."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_1_10
+msgid "Other constructions not found in group 1."
+msgstr "Alte construcții neregăsite în cadrul grupei 1."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2
+msgid "Technical installations, means of transport, animals and plantations"
+msgstr "Instalații tehnice, mijloace de transport, animale și plantații"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1
+msgid "Technological equipment (machines, equipment and working installations)"
+msgstr "Echipamente tehnologice (mașini, utilaje și instalații de lucru)"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1
+msgid "Extraction and preparation of coal and metallic and non-metallic ores"
+msgstr "Extracția și prepararea cărbunilor și minereurilor metalifere și nemetalifere"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1_1
+msgid "Machines, equipment and installations for mine shaft construction and mine drilling. Coal cutters, mining combines and coal ploughs. Multifunctional crawler machines."
+msgstr "Mașini, utilaje și instalații pentru construcția puțurilor miniere și forare minieră. Mașini de havat, combine miniere și pluguri de cărbune. Mașini multifuncționale pe șenile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1_2
+msgid "Machines, equipment and installations for stope support and for cutting-processing."
+msgstr "Mașini, utilaje și instalații pentru susținerea abatajelor și pentru tăiere-prelucrare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1_3
+msgid "Loading machines and backfilling equipment."
+msgstr "Mașini de încărcat și utilaje pentru rambleiere."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1_4
+msgid "Bucket-wheel excavators and dumping installations. Crushing and grinding machines, equipment and installations."
+msgstr "Excavatoare cu rotor și instalații de haldat. Mașini, utilaje și instalații de sfărâmare și măcinare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1_5
+msgid "Machines, equipment and installations for sizing; for separation and concentration (gravimetric, magnetic, electrostatic). Flotation machines, equipment and installations."
+msgstr "Mașini, utilaje și instalații pentru clasare; pentru separare și concentrare (gravimetrică, magnetică, electrostatică). Mașini, utilaje și instalații pentru flotație."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1_6
+msgid "Machines, equipment and installations for extraction and preparation of precious metals. Salt tableting and briquetting machines. Coal briquetting machines and equipment"
+msgstr "Mașini, utilaje și instalații pentru extragerea și prepararea metalelor prețioase. Mașini de tabletat și brichetat sare. Mașini și utilaje pentru brichetarea cărbunilor"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1_7
+msgid "Drill bit sharpening machines and mine car cleaning machines."
+msgstr "Mașini de ascuțit sfredele și mașini de curățat vagonete."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_1_8
+msgid "Other technological equipment not found in class 2.1.1."
+msgstr "Alte echipamente tehnologice neregăsite în cadrul clasei 2.1.1."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_2
+msgid "Geological and geophysical prospecting, drilling and extraction of crude oil and gas"
+msgstr "Prospecțiuni geologice și geofizice, foraj și extracția țițeiului și gazelor"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_2_1
+msgid "Drilling rigs (sondeze)"
+msgstr "Sondeze"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_2_2
+msgid "Equipment and installations for drilling oil and gas wells"
+msgstr "Utilaje și instalații pentru forajul sondelor de țiței și gaze"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_2_3
+msgid "Tripods, metal derricks, crown blocks, cranes, winches and rotary tables. Cementing and fracturing units. Machines, equipment and installations for oil and gas extraction."
+msgstr "Trepiede, turle metalice, geamblacuri, macarale, trolii și mese rotative. Agregate de cimentare și fisurare. Mașini, utilaje și instalații pentru extracția țițeiului și gazelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_2_4
+msgid "Machines, equipment and installations for coring, deviation and perforation"
+msgstr "Mașini, utilaje și instalații pentru carotaj, deviații și perforări"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_2_5
+msgid "Other technological equipment not found in class 2.1.2."
+msgstr "Alte echipamente tehnologice neregăsite în cadrul clasei 2.1.2."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_3
+msgid "Machines, equipment and installations for ferrous metallurgy, including rolling and wire drawing of metals."
+msgstr "Mașini, utilaje și instalații pentru metalurgia feroasă, inclusiv laminarea și trefilarea metalelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_3_1
+msgid "Machines, equipment and installations for production of metallurgical coke; for production of pig iron and ferroalloys. Machines, equipment and installations for production of welding electrodes. Machines, equipment and installations for surface coating and protection of rolled products, pipes and drawn products."
+msgstr "Mașini, utilaje și instalații pentru producția de cocs metalurgic; pentru producția fontei de primă fuziune și a feroaliajelor. Mașini, utilaje și instalații pentru producția electrozilor de sudură. Mașini, utilaje și instalații pentru acoperirea și protecția suprafeței laminatelor, țevilor și trefilatelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_3_2
+msgid "Machines, equipment and installations for steel production."
+msgstr "Mașini, utilaje și instalații pentru producția de oțel."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_3_3
+msgid "Machines, equipment and installations for production of rolled products. Machines, equipment and installations for production of drawn bars, wires and pipes. Machines, equipment and installations for production of welded pipes."
+msgstr "Mașini, utilaje și instalații pentru producția de laminate. Mașini, utilaje și instalații pentru producția barelor, sârmelor și țevilor trase. Mașini, utilaje și instalații pentru producția de țevi sudate."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_3_4
+msgid "Other machines, equipment and installations not found in class 2.1.3."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.3."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_4
+msgid "Machines, equipment and installations for non-ferrous metallurgy"
+msgstr "Mașini, utilaje și instalații pentru metalurgia neferoasă"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_4_1
+msgid "Machines and installations for reduction, smelting, distillation and casting. Pre-refining furnaces; machines and installations for converters and refining."
+msgstr "Mașini și instalații pentru reducere, topire, distilare și turnare. Cuptoare pentru prerafinare; mașini și instalații pentru convertizoare și rafinare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_4_2
+msgid "Machines and installations for processing products, by-products and waste from non-ferrous metallurgy."
+msgstr "Mașini și instalații pentru prelucrarea produselor, subproduselor și deșeurilor din metalurgia neferoasă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_4_3
+msgid "Other machines, equipment and installations not found in class 2.1.4."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.4."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5
+msgid "Machines, equipment and installations for machine building and metalworking"
+msgstr "Mașini, utilaje și instalații pentru construcții de mașini și prelucrarea metalului"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_1
+msgid "Horizontal boring and milling machines. Planing machines with moving table. Forging hammers. Forging presses; special and specialized presses; forging machines; machines for rolling, bending and cutting sheet metal, profiles and pipes; special auxiliary forging machines. Heating machines and installations for forging. Machines, equipment and installations for knocking-out and cleaning castings. Machines, equipment and installations for heat treatment. Specific machines, equipment and installations for production of cables and conductors. Specific machines, equipment and installations for production of electrical insulating materials and powders. Specialized machines, equipment and installations for making wire products (nails, needles, tacks, etc). Specialized machines, equipment and installations for making thin sheet metal products (toys, packaging, etc,). Specialized machines, equipment and installations for manufacturing motor vehicles, tractors, locomotives, wagons. Specialized machines for making rivets, bolts, lag screws, nuts and cotter pins. Specialized machines, equipment and installations for shipbuilding, except:"
+msgstr "Mașini de alezat și frezat orizontale. Mașini de rabotat cu masă mobilă. Ciocane de forjă. Prese de forjă; prese speciale și specializate; mașini de forjat; mașini de rulat, îndoit și debitat tablă, profile și țevi; mașini auxiliare speciale pentru forjă. Mașini și instalații de încălzire pentru forjă. Mașini, utilaje și instalații pentru dezbaterea și curățirea pieselor turnate. Mașini, utilaje și instalații pentru tratamente termice. Mașini, utilaje și instalații specifice pentru producția de cabluri și conductoare. Mașini, utilaje și instalații specifice pentru producția de materiale electroizolante și de pulberi. Mașini, utilaje și instalații specializate de confecționat produse din sârmă (cuie, ace, ținte, etc). Mașini, utilaje și instalații specializate de confecționat produse din tablă subțire (jucării, ambalaje, etc,). Mașini, utilaje și instalații specializate de confecționat autovehicule, tractoare, locomotive, vagoane. Mașini specializate pentru confecționat nituri, șuruburi, tirfoane, piulițe și caiele. Mașini, utilaje și instalații specializate pentru construcția de nave, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_1_1
+msgid "Automatic moulding-casting lines."
+msgstr "Linii automate de formare-turnare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_2
+msgid "Lathes: - engine; - facing and vertical turret; - turret, automatic and semi-automatic; - specialized. Boring machines. Milling machines. Shaping machines (shapers) and slotting machines, gear cutting machines, threading machines, etc. fixed grinders. Drilling machines, metal cutting machines. Unit-construction machines; automatic and semi-automatic lines; metal cutting machining centres. Moulding, core-making and precision moulding machines including lost-wax patterns; casting machines; mould and core dryers; machines, equipment and installations for melting metals and alloys. Machines, equipment and installations for painting and metal coating. Common machines, equipment and installations for the electrotechnical industry. Specific machines, equipment and installations for production of transformers. Specific machines, equipment and installations for production of rotating electrical machines. Specific machines, equipment and installations for production of high and low voltage switchgear, electrical, telephone and measuring apparatus. Specific machines, equipment and installations for manufacturing electrochemical products and light sources. Specific machines, equipment and installations for metalworking by special processes (ultrasound, etc). Specialized machines, equipment and installations for aeronautical construction. Specialized machines for making valves and fittings."
+msgstr "Strunguri: - paralele; - frontale și carusel; - revolver, automate și semiautomate; - specializate. Mașini de alezat. Mașini de frezat. Mașini de rabotat cu cuțit mobil (șepinguri) și de mortezat, de prelucrat roți dințate, de filetat, etc. polizoare fixe. Mașini de găurit, mașini de debitat metale. Mașini agregat; linii automate și semiautomate; centre de prelucrare a metalului prin așchiere. Mașini de formare, miezuire și formare de precizie și cu modele ușor fuzibile; mașini de turnat; uscătoare pentru forme și miezuri; mașini, utilaje și instalații pentru elaborarea metalelor și aliajelor. Mașini, utilaje și instalații pentru vopsire și acoperiri metalice. Mașini, utilaje și instalații comune pentru industria electrotehnică. Mașini, utilaje și instalații specifice pentru producția de transformatoare. Mașini, utilaje și instalații specifice pentru producția de mașini electrice rotative. Mașini, utilaje și instalații specifice pentru producția de aparataj de înaltă și joasă tensiune, de aparate electrice, telefonice și de măsurare. Mașini, utilaje și instalații specifice pentru fabricația de produse electrochimice și surse de iluminat. Mașini, utilaje și instalații specifice pentru prelucrarea metalului prin procedee speciale (ultrasunete, etc). Mașini, utilaje și instalații specializate pentru construcții aeronautice. Mașini specializate pentru confecționat armături și fitinguri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_3
+msgid "Specialized machines for making springs."
+msgstr "Mașini specializate pentru confecționat arcuri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_4
+msgid "Specialized machines, equipment and installations for watchmaking."
+msgstr "Mașini, utilaje și instalații specializate pentru confecționarea ceasurilor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_5
+msgid "Machines, equipment and installations for metal welding."
+msgstr "Mașini, utilaje și instalații pentru sudarea metalului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_6
+msgid "Specific machines, equipment and installations for production of components of electronic products and systems (semiconductors, printed circuits, audio and video equipment, electronic measuring apparatus and instruments, computers and peripherals, etc)."
+msgstr "Mașini, utilaje și instalații specifice pentru producția componentelor produselor și sistemelor electronice (semiconductoare, circuite imprimate, aparate audio și video, aparate și instrumente electronice de măsurare, calculatoare și periferice, etc)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_7
+msgid "Portable machines for grinding, sanding, cutting, drilling, etc."
+msgstr "Mașini portabile de polizat, șlefuit, tăiat, găurit, etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_5_8
+msgid "Other machines, equipment and installations not found in class 2.1.5."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.5."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6
+msgid "Machines, equipment and installations for the chemical and petrochemical industry"
+msgstr "Mașini, utilaje și instalații pentru industria chimică și petrochimică"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_1
+msgid "General-purpose machines, equipment and installations in chemical technology."
+msgstr "Mașini, utilaje și instalații de uz general în tehnologia chimică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_1_1
+msgid "Decanters; Separators, Florentine flasks, hydrocyclones, filters and centrifuges; Machines, equipment and installations for liquid distillation and rectification processes; Machines, equipment and installations for heating, cooling and condensation processes; Machines, equipment and installations for evaporation, drying and crystallization:"
+msgstr "Decantoare; Separatoare, vase florentine, hidrocicloane filtre și centrifuge; Mașini, utilaje și instalații pentru procese de distilare și rectificare a lichidelor; Mașini, utilaje și instalații pentru procese de încălzire, răcire și condensare; Mașini, utilaje și instalații pentru evaporare, uscare și cristalizare:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_1_1_a
+msgid "Decanters; Separators, Florentine flasks, hydrocyclones, filters and centrifuges; Machines, equipment and installations for liquid distillation and rectification processes; Machines, equipment and installations for heating, cooling and condensation processes; Machines, equipment and installations for evaporation, drying and crystallization: a) neutral or slightly corrosive environment"
+msgstr "Decantoare; Separatoare, vase florentine, hidrocicloane filtre și centrifuge; Mașini, utilaje și instalații pentru procese de distilare și rectificare a lichidelor; Mașini, utilaje și instalații pentru procese de încălzire, răcire și condensare; Mașini, utilaje și instalații pentru evaporare, uscare și cristalizare: a) mediu neutru sau ușor coroziv"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_1_1_b
+msgid "Decanters; Separators, Florentine flasks, hydrocyclones, filters and centrifuges; Machines, equipment and installations for liquid distillation and rectification processes; Machines, equipment and installations for heating, cooling and condensation processes; Machines, equipment and installations for evaporation, drying and crystallization: b) highly corrosive environment"
+msgstr "Decantoare; Separatoare, vase florentine, hidrocicloane filtre și centrifuge; Mașini, utilaje și instalații pentru procese de distilare și rectificare a lichidelor; Mașini, utilaje și instalații pentru procese de încălzire, răcire și condensare; Mașini, utilaje și instalații pentru evaporare, uscare și cristalizare: b) mediu puternic coroziv"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_1_2
+msgid "Machines, equipment and installations for gas system separation processes; Machines, equipment and installations for absorption and extraction processes; Machines, equipment and installations for chemical and electrochemical reactions:"
+msgstr "Mașini, utilaje și instalații pentru procese de separare a sistemelor gazoase; Mașini, utilaje și instalații pentru procese de absorbție și extracție; Mașini, utilaje și instalații pentru reacții chimice și electrochimice:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_1_2_a
+msgid "Machines, equipment and installations for gas system separation processes; Machines, equipment and installations for absorption and extraction processes; Machines, equipment and installations for chemical and electrochemical reactions: a) neutral or slightly corrosive environment"
+msgstr "Mașini, utilaje și instalații pentru procese de separare a sistemelor gazoase; Mașini, utilaje și instalații pentru procese de absorbție și extracție; Mașini, utilaje și instalații pentru reacții chimice și electrochimice: a) mediu neutru sau ușor coroziv"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_1_2_b
+msgid "Machines, equipment and installations for gas system separation processes; Machines, equipment and installations for absorption and extraction processes; Machines, equipment and installations for chemical and electrochemical reactions: b) highly corrosive environment"
+msgstr "Mașini, utilaje și instalații pentru procese de separare a sistemelor gazoase; Mașini, utilaje și instalații pentru procese de absorbție și extracție; Mașini, utilaje și instalații pentru reacții chimice și electrochimice: b) mediu puternic coroziv"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_2
+msgid "Machines, equipment and installations specific to the inorganic chemical industry."
+msgstr "Mașini, utilaje și instalații specifice industriei chimice anorganice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_2_1
+msgid "Specific machines, equipment and installations for production of sulphuric acid and phosphate fertilizers, ammonia, nitric acid and nitrogen fertilizers. Machines, equipment and installations specific to soda production; Machines, equipment and installations specific to production of carbide, oxygen, powders and explosives. Other specific machines, equipment and installations for the inorganic chemical industry."
+msgstr "Mașini, utilaje și instalații specifice pentru producerea acidului sulfuric și a îngrășămintelor fosfatice, a amoniacului, acidului azotic și a îngrășămintelor azotoase. Mașini, utilaje și instalații specifice producerii sodei; Mașini, utilaje și instalații specifice producerii carbidului oxigenului, pulberilor și explozibililor. Alte mașini, utilaje și instalații specifice pentru industria chimică anorganică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_2_2
+msgid "Machines, equipment and installations specific to production of chlorine and its compounds."
+msgstr "Mașini, utilaje și instalații specifice producerii clorului și a compușilor săi."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_3
+msgid "Machines, equipment and installations specific to the organic chemical industry (excluding crude oil processing)."
+msgstr "Mașini, utilaje și instalații specifice industriei chimice organice (exclusiv prelucrarea țițeiului)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_3_1
+msgid "Machines, equipment and installations specific to production of artificial fibres and yarns. Latex coagulation vessels, moulding presses, automatic baling machines and rubber test specimen casting machines. Specialized machines, equipment and installations for making rubber products (tyres, gaskets, hoses, etc.)"
+msgstr "Mașini, utilaje și instalații specifice producerii fibrelor și firelor artificiale. Vase pentru coagularea latexului, prese de turnare, mașini automate de ambalare în baloturi și mașini de turnat epruvete de cauciuc. Mașini, utilaje și instalații specializate pentru confecționat produse din cauciuc (anvelope, garnituri, tuburi, etc.)"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_3_2
+msgid "Carbon black granulators. Butane dehydrogenation reactors; polymerizers. Specialized machines, equipment and installations for making plastic products. Specialized machines, equipment and installations for production of medicines."
+msgstr "Granulatoare pentru negru de fum. Reactoare pentru dehidrogenarea butanului; polimerizatoare. Mașini, utilaje și instalații specializate pentru confecționat produse din mase plastice. Mașini, utilaje și instalații specializate pentru producerea medicamentelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_3_3
+msgid "Installations for preparing solutions, in closed circuit, in glass vessels and quartz vessels for filtration."
+msgstr "Instalații pentru preparat soluții, în circuit închis, în vase de sticlă și vase de cuart pentru filtrare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_3_4
+msgid "Other machines, equipment and installations for the organic chemical industry."
+msgstr "Alte mașini, utilaje și instalații pentru industria chimică organică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_4
+msgid "Machines, equipment and installations specific to crude oil processing, except:"
+msgstr "Mașini, utilaje și instalații specifice prelucrării țițeiului, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_4_1
+msgid "- fractional distillation columns and inert gas generators; - propane and butane vessels;"
+msgstr "- coloane de distilare fracționată și generatoare de gaz inert; - vase pentru propan și butan;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_4_2
+msgid "- units for hydraulic coke cutting, catalyst regenerators and humidifiers: columns for SO(2) recovery from raffinate and sulphur dioxide solvent columns and tar incinerators;"
+msgstr "- agregate pentru tăierea hidraulică a cocsului, regeneratoare de catalizator și umectoare: coloane pentru recuperarea SO(2) din rafinat și coloane de solventare cu bioxid de sulf și cuptoare pentru arderea gudroanelor;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_5
+msgid "Machines, equipment and installations specific to production of soap, detergents and candles."
+msgstr "Mașini, utilaje și instalații specifice producției de săpun, detergenți și lumânări."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_6_6
+msgid "Other machines, equipment and installations not found in class 2.1.6."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.6."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7
+msgid "Machines, equipment and installations for production of building and refractory materials."
+msgstr "Mașini, utilaje și instalații pentru producerea materialelor de construcții și refractare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_1
+msgid "Machines, equipment and installations for shaping products, except:"
+msgstr "Mașini, utilaje și instalații pentru fasonarea produselor, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_1_1
+msgid "- press shaping machines; - roll shaping machines; - vibropresses and sleepers for concrete blocks."
+msgstr "- mașini de fasonat prin presare; - mașini de fasonat prin laminare; - vibroprese și traverse pentru blocuri din beton."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_2
+msgid "Machines, equipment and installations for drying products. Machines, equipment and installations for curing products"
+msgstr "Mașini, utilaje și instalații pentru uscarea produselor. Mașini, utilaje și instalații pentru maturizarea produselor"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_3
+msgid "Machines, equipment and installations for firing products, except:"
+msgstr "Mașini, utilaje și instalații pentru arderea produselor, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_3_1
+msgid "- electric furnaces for production of electro-corundum and silicon carbide as well as for enamel firing."
+msgstr "- cuptoare electrice pentru elaborarea electro- corindonului și a carburii de siliciu precum și pentru ars email."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_4
+msgid "Machines, equipment and installations for servicing dryers and kilns. Specific machines and installations for production of cement, lime and gypsum. Specific machines and installations for manufacturing asbestos-cement products. Specific machines, equipment and installations for production of waterproofing materials (roofing felt, etc). Specific machines and installations for production of thermal insulation materials (mineral wool, glass fibre wool and felt). Specific machines and installations for production of technical sealing gaskets. Specific machines and installations for production of cork washers, insulating boards and stoppers. Specific machines and installations for extraction and processing of marble and natural and artificial building stone. Specific machines, equipment and installations for product packaging. Specific machines and installations for precast concrete, sand-lime bricks and cement tiles, except:"
+msgstr "Mașini, utilaje și instalații pentru deservirea uscătoriilor și cuptoarelor. Mașini și instalații specifice pentru producerea cimentului, varului și a ipsosului. Mașini și instalații specifice fabricării produselor din azbociment. Mașini, utilaje și instalații specifice producerii materialelor hidroizolatoare (carton asfaltat, etc). Mașini și instalații specifice producerii materialelor termoizolatoare (a vatei minerale, a vatei și pâslei din fibre de sticlă). Mașini și instalații specifice producerii garniturilor tehnice de etanșare. Mașini și instalații specifice producerii rondelelor, plăcilor izolatoare și dopurilor din plută. Mașini și instalații specifice pentru extragerea și prelucrarea marmurei și a pietrei naturale și artificiale de construcții. Mașini, utilaje și instalații specifice pentru ambalarea produselor. Mașini și instalații specifice pentru prefabricate din beton, cărămizi silico-calcare și țigle din ciment, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_4_1
+msgid "- metal and concrete moulds, heaters; - vertical cassettes."
+msgstr "- tipare metalice și de beton, încălzitoare; - casete verticale."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_4_2
+msgid "- moulds for concrete pipes."
+msgstr "- tipare pentru tuburi din beton."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_7_5
+msgid "Other machines, equipment and installations not found in class 2.1.7."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.7."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8
+msgid "Machines, equipment and installations for forestry, logging and wood processing"
+msgstr "Mașini, utilaje și instalații pentru silvicultură, exploatarea și prelucrarea lemnului"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_1
+msgid "Debarking, splitting, chipping and shredding machines. Lathes and copying machines, Saws, except:"
+msgstr "Mașini de cojit, despicat, tocat și mărunțit. Strunguri și mașini de copiat, Ferăstraie, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_1_1
+msgid "- portable chain saws"
+msgstr "- ferăstraie cu lanț portabile"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_2
+msgid "Planing, milling, drilling and mortising machines, except:"
+msgstr "Mașini de rindeluit, de frezat, de găurit și dăltuit, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_2_1
+msgid "- portable planing, milling, drilling and mortising machines."
+msgstr "- mașini portabile de rindeluit, de frezat, de găurit și dăltuit."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_3
+msgid "Sanding, polishing machines, combined machines, unit-construction machines, except:"
+msgstr "Mașini de șlefuit, de lustruit, mașini combinate, mașini agregat, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_3_1
+msgid "- portable sanding and polishing machines."
+msgstr "- mașini portabile de șlefuit și de lustruit."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_4
+msgid "Machine tools for wood cutting and bending machines; splicing and assembly units; specific presses for the wood industry; machines, equipment and installations for preparing and applying adhesives and lacquers, except:"
+msgstr "Mașini-unelte pentru prelucrarea lemnului prin tăiere și mașini de curbat; agregate de înnădire și asamblare; prese specifice pentru industria lemnului; mașini, utilaje și instalații pentru preparat și aplicat adezivi și lacuri, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_4_1
+msgid "- portable cutting and joining machines using staples, nails, clips."
+msgstr "- mașini portabile de tăiat și de îmbinat prin agrafe, cuie, clame."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_5
+msgid "Machines, equipment and installations for drying, steaming and heat treatment, except:"
+msgstr "Mașini, utilaje și instalații pentru uscare, aburire și tratare termică, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_5_1
+msgid "- machines and installations for steaming and boiling wood."
+msgstr "- mașini și instalații de aburire și fierbere a lemnului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_6
+msgid "Machines, equipment and installations specific to wood processing production lines."
+msgstr "Mașini, utilaje și instalații specifice liniilor de fabricație pentru prelucrarea lemnului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_7
+msgid "Machines, equipment and installations for forestry."
+msgstr "Mașini, utilaje și instalații pentru silvicultură."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_8_8
+msgid "Other machines, equipment and installations not found in class 2.1.8."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.8."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_9
+msgid "Machines, equipment and installations for the pulp and paper industry"
+msgstr "Mașini, utilaje și instalații pentru industria celulozei și hârtiei"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_9_1
+msgid "Machines, equipment and installations for pulp manufacturing, except:"
+msgstr "Mașini, utilaje și instalații pentru fabricarea celulozei, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_9_1_1
+msgid "- wooden washing vats."
+msgstr "- putini din lemn pentru spălare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_9_2
+msgid "Machines and installations for manufacturing paper, cardboard and pasteboard. Machines and equipment for impregnating and finishing paper and cardboard. Equipment for harvesting and baling reed, except:"
+msgstr "Mașini și instalații pentru fabricarea hârtiei, cartonului și mucavalei. Mașini și utilaje pentru impregnarea și înnobilarea hârtiei și cartoanelor. Utilaje pentru exploatarea și balotarea stufului, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_9_2_1
+msgid "- special tractors for reed harvesting; - reed harvesters."
+msgstr "- tractoare speciale pentru recoltat stuf; - recoltatoare de stuf."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_9_3
+msgid "Machines and equipment for paper goods and paper processing."
+msgstr "Mașini și utilaje pentru confecții din hârtie și prelucrarea hârtiei."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_9_4
+msgid "Other machines, equipment and installations not found in class 2.1.9."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.9."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_10
+msgid "Machines, equipment and installations for production of glass, porcelain and faience"
+msgstr "Mașini, utilaje și instalații pentru producerea sticlei, porțelanului și faianței"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_10_1
+msgid "Furnaces for producing glass melt and treating glass products; glass forming and processing machines, except:"
+msgstr "Cuptoare pentru producerea masei de sticlă și tratarea produselor din sticlă; mașini de format și de prelucrat sticlă, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_10_1_1
+msgid "- pot melting furnaces; glass bending and tempering furnaces; - machines for making laboratory glassware, graduating machines, wired glass breaking machines, glass tube straightening machines, thermometer sealing machines, cullet washing machines, washer parts for glass drawing machines; - ceramic material forming machines; - machines and installations for finishing and decorating glass and fine ceramic products."
+msgstr "- cuptoare de topire cu oale; de curbat și de securizat geamuri; - mașini de confecționat aparatură de sticlă pentru laborator, mașini de gradat, mașini de spart geamuri armate, de îndreptat tuburi din sticlă, de închis termometre, de spălat cioburi, piese de rondele pentru mașinile de tras geam; - mașini de format materiale ceramice; - mașini și instalații de finisat și decorat produse din sticlă și ceramică fină."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_10_2
+msgid "Cylinder packing machines, filter cloth washing and wringing machines, slip dosing installations, etc,"
+msgstr "Mașini de ambalat butelii, de spălat și stors pânză de filtru instalații de dozarea barbotinei, etc,"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_10_3
+msgid "Other machines, equipment and installations not found in class 2.1.10."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.10."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_11
+msgid "Machines, equipment and installations for the textile industry"
+msgstr "Mașini, utilaje și instalații pentru industria textilă"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_11_1
+msgid "Machines for primary processing of natural fibres. Machines, equipment and installations for primary processing of wool fibres and hair. Machines for preliminary processing of fibre waste and rags. Machines and installations in cotton spinning mills."
+msgstr "Mașini pentru prelucrarea primară a fibrelor naturale. Mașini, utilaje și instalații pentru prelucrarea primară a fibrelor de lână și a părului. Mașini pentru prelucrarea preliminară a deșeurilor din fibre și a zdrențelor. Mașini și instalații din filaturile de bumbac."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_11_2
+msgid "Machines, equipment and installations in natural silk spinning mills. Machines, equipment and installations in bast fibre spinning mills and wool spinning mills. Machines and equipment for yarn preparation. Machines, equipment and installations for producing nonwoven textiles and electro-plush. Machines for preparation for treatments and finishing. Machines, apparatus and installations for dyeing and printing textiles."
+msgstr "Mașini, utilaje și instalații din filaturile de mătase naturală. Mașini, utilaje și instalații din filaturile de fibre liberiene și din filaturile de lână. Mașini și utilaje pentru prepararea firelor. Mașini, utilaje și instalații pentru produs materiale textile nețesute și electropluș. Mașini pentru pregătire în vederea tratamentelor și finisării. Mașini, aparate și instalații de vopsit și de imprimat materiale textile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_11_3
+msgid "Bleaching machines and installations. Machines and installations for wet treatments without dyes. Textile wringing and drying machines. Machines and installations for sizing and special finishing of textiles; for inspecting, trimming and packing. Weaving looms."
+msgstr "Mașini și instalații de albit. Mașini și instalații pentru tratamente umede fară folosire de coloranți. Mașini de stors și de uscat materiale textile. Mașini și instalații pentru apretura și finisarea specială a materialelor textile; de controlat, ajustat și împachetat. Mașini de țesut."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_11_4
+msgid "Knitting machines; braiding, crocheting and knotting machines."
+msgstr "Mașini de tricotat; de împletit, croșetat și înnodat."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_11_5
+msgid "Other machines, equipment and installations not found in class 2.1.11."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.11."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_12
+msgid "Machines, equipment and installations for the garment industry"
+msgstr "Mașini, utilaje și instalații pentru industria confecțiilor"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_13
+msgid "Machines, equipment and installations for the leather, fur and footwear industry"
+msgstr "Mașini, utilaje și instalații pentru industria pielăriei, blănăriei și încălțămintei"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_13_1
+msgid "Machines, equipment and installations for producing artificial soles. Machines, equipment and installations for making footwear from leather and leather substitutes. Machines, equipment and installations for making rubber footwear; for making: gloves, furs, leather goods and technical leather articles."
+msgstr "Mașini, utilaje și instalații pentru produs talpă artificială. Mașini, utilaje și instalații pentru confecții de încălțăminte din piele și din înlocuitori din piele. Mașini, utilaje și instalații pentru confecționarea încălțămintei din cauciuc; pentru confecții de: mănuși, blănărie, marochinărie și articole tehnice din piele."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_13_2
+msgid "Machines, equipment and installations for tanneries, except:"
+msgstr "Mașini, utilaje și instalații pentru tăbăcării, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_13_2_1
+msgid "- soaking, liming, pre-tanning, tanning and bleaching tanks."
+msgstr "- bazine de înmuiat, cenușărit, pretăbăcit, tăbăcit și decolorat."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_13_2_2
+msgid "- paddles for soaking, liming, deliming, bating, pickling, tanning and tawing and drums for soaking, liming, deliming, bating, pickling, tanning, dyeing, retanning, fatliquoring, milling, etc; helical liming and tanning units."
+msgstr "- haspele de înmuiat, cenușărit, decalcifiat, semăluire, pielat, tăbăcit și argăsit și butoaie de înmuiat, cenușărit, decalcifiat, semăluire, pielat, tăbăcit, vopsit, retanat, uns, vălcuit, etc; agregate elicoidale de cenușărit și tăbăcit."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_13_3
+msgid "Other machines, equipment and installations not found in class 2.1.13."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.13."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14
+msgid "Machines, equipment and installations for the food industry"
+msgstr "Mașini, utilaje și instalații pentru industria alimentară"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_1
+msgid "Machines, equipment and installations for slaughterhouses and production of meat products."
+msgstr "Mașini, utilaje și instalații pentru abatoare și producerea preparatelor din carne."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_2
+msgid "Machines, equipment and installations for milk and dairy products."
+msgstr "Mașini, utilaje și instalații pentru lapte și produse lactate."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_3
+msgid "Machines, equipment and installations for production of vegetable oils and margarine; bakery and production of pasta and biscuits. Machines, equipment and installations for production of spirits, starch, glucose, dextrin and compressed yeast. Machines and installations for production of plum brandy, natural brandies, other distilled and carbonated beverages, essences and vinegar."
+msgstr "Mașini, utilaje și instalații pentru producerea uleiurilor vegetale și a margarinei; panificație și producerea pastelor făinoase și a biscuiților. Mașini, utilaje și instalații pentru producerea spirtului, amidonului, glucozei, dextrinei și drojdiei comprimate. Mașini și instalații pentru producerea țuicii, rachiurilor naturale, altor băuturi distilate și gazoase, esențelor și oțetului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_4
+msgid "Machines, equipment and installations for food packaging. Machines, equipment and installations for production of canned vegetables and fine foods. Common machines, equipment and installations for the food industry."
+msgstr "Mașini, utilaje și instalații pentru ambalarea produselor alimentare. Mașini, utilaje și instalații pentru producerea conservelor de legume și finețe. Mașini, utilaje și instalații comune pentru industria alimentară."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_5
+msgid "Machines, equipment and installations for milling."
+msgstr "Mașini, utilaje și instalații pentru morărit."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_6
+msgid "Machines, equipment and installations for sugar production."
+msgstr "Mașini, utilaje și instalații pentru producerea zahărului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_7
+msgid "Machines, equipment and installations for production of confectionery. Machines, equipment and installations for wine production. Machines, equipment and installations for beer production. Machines, equipment and installations for processing tobacco and tobacco products."
+msgstr "Mașini, utilaje și instalații pentru producerea produselor zaharoase. Mașini, utilaje și instalații pentru producerea vinului. Mașini, utilaje și instalații pentru producerea berii. Mașini, utilaje și instalații pentru prelucrarea tutunului și a produselor din tutun."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_8
+msgid "Household inventory in the food industry."
+msgstr "Inventar gospodăresc din industria alimentară."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_14_9
+msgid "Other machines, equipment and installations not found in class 2.1.14."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.14."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_15
+msgid "Machines, equipment and installations for the printing industry"
+msgstr "Mașini, utilaje și instalații pentru industria poligrafică"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16
+msgid "Power machines and energy equipment"
+msgstr "Mașini de forță și utilaje energetice"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_1
+msgid "Generating machines, except:"
+msgstr "Mașini generatoare, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_1_1
+msgid "- coal dust preparation installations, feed water treatment installations, slag and ash collection and removal installations;"
+msgstr "- instalații de preparare a prafului de cărbune, instalații de tratare a apei de alimentare, instalații de captare și evacuare a zgurei și cenușii;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_1_2
+msgid "- electricity generators"
+msgstr "- generatoare de energie electrică"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_1_2_1
+msgid "- direct current, alternating current generators; frequency generators"
+msgstr "- generatoare de curent continuu, de curent alternativ; generatoare de frecvență"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_1_2_2
+msgid "- stationary generating sets"
+msgstr "- grupuri electrogene staționare"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_1_2_3
+msgid "- mobile generating sets, mobile welding sets"
+msgstr "- grupuri electrogene mobile, grupuri de sudură mobile"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_2
+msgid "Prime movers"
+msgstr "Mașini motrice"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_2_1
+msgid "- direct current and alternating current electric motors;"
+msgstr "- motoare electrice de curent continuu și de curent alternativ;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_2_2
+msgid "- steam turbines, gas turbines;"
+msgstr "- turbine cu abur, turbine cu gaze;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_2_3
+msgid "- hydraulic turbines;"
+msgstr "- turbine hidraulice;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_2_4
+msgid "- stationary internal combustion piston engines;"
+msgstr "- motoare cu ardere internă, cu piston, stabile;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_2_5
+msgid "- wind turbines"
+msgstr "- motoare eoliene"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_3
+msgid "Transformers, rectifiers, converters, accumulators and compensators."
+msgstr "Transformatoare, redresoare, convertizoare, acumulatoare și compensatoare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_3_1
+msgid "- transformers and autotransformers, except:"
+msgstr "- transformatoare și autotransformatoare, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_3_1_1
+msgid "- welding transformers and autotransformers."
+msgstr "- transformatoare și autotransformatoare de sudură."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_3_1_2
+msgid "- portable electric welding machines."
+msgstr "- aparate de sudură electrică portabile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_3_2
+msgid "- rectifier installations; - converter installations, except:"
+msgstr "- instalații de redresare; - instalații de convertizoare, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_3_2_1
+msgid "- mobile starting units"
+msgstr "- roboți de pornire mobili"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_3_3
+msgid "- accumulator batteries; reactive power compensation installations;"
+msgstr "- baterii de acumulatoare; instalații de compensare a puterii reactive;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_3_4
+msgid "- accumulator batteries for telecommunications,"
+msgstr "- baterii de acumulatoare pentru telecomunicații,"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_4
+msgid "Compressors and vacuum pumps"
+msgstr "Compresoare și pompe de vid"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_4_1
+msgid "- stationary piston compressors."
+msgstr "- compresoare cu piston, stabile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_4_2
+msgid "- mobile piston compressors."
+msgstr "- compresoare cu piston, mobile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_4_3
+msgid "- stationary rotary, screw, rotary piston, liquid ring rotary and centrifugal compressors."
+msgstr "- compresoare rotative, elicoidale, cu pistoane rotative, rotative cu inel de lichid și centrifuge, stabile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_4_4
+msgid "- mobile rotary, screw, rotary piston, liquid ring rotary and centrifugal compressors."
+msgstr "- compresoare rotative, elicoidale, cu pistoane rotative, rotative cu inel de lichid și centrifuge, mobile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_4_5
+msgid "- vacuum pumps."
+msgstr "- pompe de vid."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_5
+msgid "Switchgear for electrical stations and transformer substations. Equipment for thermal, electric and nuclear power plants."
+msgstr "Aparataje pentru stații electrice și posturi de transformare. Echipamente pentru centrale termice, electrice și nucleare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_16_6
+msgid "Other machines, equipment and installations not found in class 12.1.16."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 12.1.16."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17
+msgid "Common machines, equipment and installations operating independently"
+msgstr "Mașini, utilaje și instalații comune care funcționează independent"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1
+msgid "Pumps and apparatus for conveying liquids"
+msgstr "Pompe și aparate pentru vehicularea lichidelor"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_1
+msgid "- centrifugal pumps, except:"
+msgstr "- pompe centrifuge, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_1_1
+msgid "- for slightly corrosive liquids;"
+msgstr "- pentru lichide slab corozive;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_1_2
+msgid "- for liquids with corrosive or abrasive action"
+msgstr "- pentru lichide cu acțiune corozivă sau abrazivă"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_1_3
+msgid "- for crude oil."
+msgstr "- pentru țiței."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_2
+msgid "- axial pumps; - injection pumps; - gear pumps; - apparatus and devices for conveying liquids."
+msgstr "- pompe axiale; - pompe de injecție; - pompe cu roți dințate; - aparate și dispozitive pentru vehicularea lichidelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_3
+msgid "- piston pumps:"
+msgstr "- pompe cu piston:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_3_1
+msgid "- for non-corrosive liquids;"
+msgstr "- pentru lichide necorozive;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_3_2
+msgid "- for liquids with abrasive and corrosive action;"
+msgstr "- pentru lichide cu acțiune abrazivă și corozivă;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_3_3
+msgid "- for crude oil extraction."
+msgstr "- pentru extracția țițeiului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_4
+msgid "- plunger pumps, diaphragm pumps and screw pumps, except:"
+msgstr "- pompe cu pistonașe, pompe cu membrană și pompe elicoidale, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_1_4_1
+msgid "- downhole progressive cavity pumps for crude oil extraction."
+msgstr "- pompe de adâncime cu cavități progresive pentru extracția țițeiului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_2
+msgid "Common machines and equipment for mechanical processing of soils, ores and other raw materials; Crushers, delumpers and disintegrators; Screens and sieves; Other machines and equipment (dewatering wheels, separating grates, classifiers); Balancing machines; Mills, except:"
+msgstr "Mașini și utilaje comune pentru prelucrarea mecanică a pământurilor, minereurilor și a altor materii prime; Concasoare, delaioare și dezintegratoare; Ciururi și site; Alte mașini și utilaje (roți desecatoare, grătare de separare, clasoare); Mașini de echilibrat; Mori, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_2_1
+msgid "- mills in the cement industry."
+msgstr "- morile din industria cimentului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_3
+msgid "Fans, unit air heaters and wall-mounted or floor-standing micro heating plants, except:"
+msgstr "Ventilatoare, aeroterme și microcentrale termice murale sau de pardoseli, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_3_1
+msgid "- air conditioning units."
+msgstr "- aparate de climatizare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_4
+msgid "Storage means (tanks, cisterns, bunkers, industrial cylinders, etc.) included in the process flow:"
+msgstr "Mijloace de depozitare (rezervoare, tancuri, buncăre, butelii industriale, etc.) încadrate în fluxul tehnologic:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_4_a
+msgid "Storage means (tanks, cisterns, bunkers, industrial cylinders, etc.) included in the process flow: a) neutral or slightly corrosive environment"
+msgstr "Mijloace de depozitare (rezervoare, tancuri, buncăre, butelii industriale, etc.) încadrate în fluxul tehnologic: a) mediu neutru sau ușor coroziv"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_4_b
+msgid "Storage means (tanks, cisterns, bunkers, industrial cylinders, etc.) included in the process flow: b) highly corrosive environment"
+msgstr "Mijloace de depozitare (rezervoare, tancuri, buncăre, butelii industriale, etc.) încadrate în fluxul tehnologic: b) mediu puternic coroziv"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_5
+msgid "Mixers and homogenizers"
+msgstr "Amestecătoare și omogenizatoare"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_5_a
+msgid "Mixers and homogenizers a) neutral or slightly corrosive environment"
+msgstr "Amestecătoare și omogenizatoare a) mediu neutru sau ușor coroziv"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_5_b
+msgid "Mixers and homogenizers b) highly corrosive environment"
+msgstr "Amestecătoare și omogenizatoare b) mediu puternic coroziv"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_6
+msgid "Machines and installations for the refrigeration industry."
+msgstr "Mașini și instalații pentru industria frigului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_17_7
+msgid "Other machines, equipment and installations not found in class 2.1.17."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.17."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_18
+msgid "Equipment specific to graphite electrode production."
+msgstr "Utilaje specifice producției de electrozi din grafit."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_19
+msgid "Specialized tools, devices, instruments and tool kits used in industry."
+msgstr "Unelte, dispozitive, instrumente și truse de scule specializate folosite în industrie."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20
+msgid "Construction machines and equipment"
+msgstr "Mașini și utilaje pentru construcții"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_1
+msgid "Machines and equipment for excavation and site preparation. Scrapers, graders, bulldozers, backhoe loaders, trenchers, pit diggers and rippers. Excavators under 150 kW, except:"
+msgstr "Mașini și utilaje pentru săparea și pregătirea terenului. Screpere, gredere, buldozere, buldoexcavatoare, săpătoare de șanțuri, săpătoare de gropi și scarificatoare. Excavatoare sub 150 kW, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_1_1
+msgid "- excavators over 150 kW."
+msgstr "- excavatoare de peste 150 kW."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_2
+msgid "Machines and equipment for foundation works, rock works and tunnelling; Full-face boring installations; Mechanical rams and pile extractors; Equipment for underwater works and pile drilling and casting machines, except:"
+msgstr "Mașini și utilaje pentru lucrări de fundații, lucrări în stâncă și pentru tuneluri; Instalații de forat la secțiune plină; Berbeci mecanici și extractoare de piloți; Utilaje pentru executarea lucrărilor sub apă și mașini de forat și turnat piloți, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_2_1
+msgid "- pile drivers."
+msgstr "- sonete."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_2_2
+msgid "- pneumatic hammers."
+msgstr "- ciocane pneumatice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_2_3
+msgid "- tunnelling shields."
+msgstr "- scuturi."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_3
+msgid "Machines, equipment and installations for preparation, transport and placing of concrete and mortar, except:"
+msgstr "Mașini, utilaje și instalații pentru prepararea, transportul și punerea în operă a betonului și mortarului, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_3_1
+msgid "- concrete mixers and mixing machines, truck mixers, concrete pumps and truck-mounted concrete pumps;"
+msgstr "- betoniere și malaxoare, autobetoniere, pompe și autopompe de beton;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_3_2
+msgid "- concrete batching plants;"
+msgstr "- centrale de beton;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_3_3
+msgid "- internal and external vibrators for concrete compaction,"
+msgstr "- vibratoare de interior și de exterior pentru compactarea betonului,"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_4
+msgid "Machines, equipment and installations for masonry, plastering, finishing, insulation and building services works, except:"
+msgstr "Mașini, utilaje și instalații pentru lucrări de zidărie, tencuieli, finisaje, izolații și instalații, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_4_1
+msgid "- portable power tools (electric, pneumatic, hydraulic);"
+msgstr "- unelte mecanice portabile (electrice, pneumatice, hidraulice);"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_5
+msgid "Machines, equipment and installations for hydrotechnical works, except:"
+msgstr "Mașini, utilaje și instalații pentru lucrări hidrotehnice, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_5_1
+msgid "- dredgers;"
+msgstr "- dragi;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_5_2
+msgid "- floating grabs;"
+msgstr "- greifere plutitoare;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_5_3
+msgid "- elevators,"
+msgstr "- elevatoare,"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_6
+msgid "Machines, equipment and installations for road construction and repair, except:"
+msgstr "Mașini, utilaje și instalații pentru construcții și reparații de drumuri, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_6_1
+msgid "- towed and self-propelled vibratory and combined compactors, asphalt cutters, vibrating plates and mechanical rammers."
+msgstr "- compactoare tractate și autopropulsate vibratoare și mixte, mașini de tăiat asfalt, plăci vibratoare și maiuri mecanice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_7
+msgid "Machines, equipment and installations for railway construction and repair, except:"
+msgstr "Mașini, utilaje și instalații pentru construcții și reparații de căi ferate, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_7_1
+msgid "- vibratory tamping hammers;"
+msgstr "- ciocane de burat prin vibrare;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_7_2
+msgid "- tamping machines;"
+msgstr "- mașini de burat;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_7_3
+msgid "- rail straightening and bending equipment;"
+msgstr "- utilaje pentru îndreptat și îndoit șine;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_7_4
+msgid "- rail laying and welding machines;"
+msgstr "- mașini pentru montarea și sudarea șinei;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_7_5
+msgid "- track laying machines, track measuring and inspection equipment and joint grinding machines."
+msgstr "- mașini pentru pozarea căii, utilaje de măsurat și verificat cale și mașini de rectificat rosturi."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_8
+msgid "Machines for making concrete reinforcement."
+msgstr "Mașini pentru executarea armăturilor pentru beton."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_9
+msgid "Machines and equipment for trunk pipeline and power transmission line works."
+msgstr "Mașini și utilaje pentru lucrări de conducte magistrale și linii de transport electrice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_10
+msgid "Tools, devices and instruments used in construction."
+msgstr "Unelte, dispozitive și instrumente folosite în construcții."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_20_11
+msgid "Other machines, equipment and installations not found in class 2.1.20."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.20."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21
+msgid "Machines, equipment and installations for agriculture"
+msgstr "Mașini, utilaje și instalații pentru agricultură"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_1
+msgid "Soil tillage machines and equipment."
+msgstr "Mașini și utilaje pentru lucrarea solului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_1_1
+msgid "- agricultural tractors; - fertilizer application machines, apparatus and devices for crop treatment (spraying, dusting)."
+msgstr "- tractoare agricole; - mașini pentru administrarea îngrășămintelor, aparate și dispozitive pentru tratarea culturilor (stropit, prăfuit)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_1_2
+msgid "- irrigation equipment and installations; - machines for harvesting, threshing, cleaning, sorting and treating seeds, gathering and baling hay and straw; - machines and equipment for working and cultivating land, except:"
+msgstr "- utilaje și instalații pentru irigații; - mașini pentru recoltat, treierat, curățat, sortat și tratat semințe, adunat și balotat fân și paie; - mașini și echipamente pentru lucrarea și cultivarea pământului, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_1_2_1
+msgid "- harrows, smoothers and levellers;"
+msgstr "- grape, netezitoare și nivelatoare;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_2
+msgid "Machines, installations and equipment for animal husbandry. Machines, installations and equipment for feed preparation. Machines, installations and equipment for watering, feed distribution and manure removal. Machines, installations and equipment for harvesting animal products. Machines, installations and equipment for beekeeping. Machines, installations and equipment for incubation and poultry farming. Machines, installations and equipment for veterinary disinfection."
+msgstr "Mașini, instalații și utilaje pentru zootehnie. Mașini, instalații și utilaje pentru prepararea hranei animalelor. Mașini, instalații și utilaje pentru adăpatul, distribuirea hranei animalelor și evacuarea gunoiului. Mașini, instalații și utilaje pentru recoltarea produselor animale. Mașini, instalații și utilaje pentru apicultura. Mașini, instalații și utilaje pentru incubații și pentru avicultura. Mașini, instalații și utilaje pentru dezinfecție veterinară."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_3
+msgid "Machines, installations and equipment for vegetable growing, viticulture and fruit growing."
+msgstr "Mașini, instalații și utilaje pentru legumicultura, viticultură și pomicultură."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_4
+msgid "Machines, installations and equipment for biogas production."
+msgstr "Mașini, instalații și utilaje pentru producerea biogazului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_5
+msgid "Tools, devices and instruments used in agriculture."
+msgstr "Unelte, dispozitive și instrumente folosite în agricultură."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_21_6
+msgid "Other machines, equipment and installations not found in class 2.1.21."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.21."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22
+msgid "Machines, equipment and installations for transport and telecommunications"
+msgstr "Mașini, utilaje și instalații pentru transporturi și telecomunicații"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_1
+msgid "Machines, equipment and installations for rail transport."
+msgstr "Mașini, utilaje și instalații pentru transport feroviar."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_1_1
+msgid "- machines, equipment and installations for maintenance of tracks, locomotives and wagons;"
+msgstr "- mașini, utilaje și instalații pentru mentenanța liniilor, locomotivelor și vagoanelor;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_1_2
+msgid "- special installations for traffic safety and increasing operating capacity in stations, marshalling yards and running railway lines (switch position control installations, centralized traffic control installations, automatic line signalling); - railway telecommunication installations."
+msgstr "- instalații speciale pentru siguranța circulației și mărirea capacității de exploatare în stații, triaje și linii curente CF (instalații pentru controlul poziției macazurilor instalații de comandă centralizată a circulației, de semnalizare automată a liniilor); - instalații de telecomunicații pentru căi ferate."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_1_3
+msgid "- machines, equipment and installations used in the commercial system; - equipment for wood impregnation and fireproofing."
+msgstr "- mașini, utilaje și instalații folosite în sistemul comercial; - utilaje pentru impregnarea și ignifugarea lemnului."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_2
+msgid "Machines, equipment and installations for maintenance of road transport vehicles."
+msgstr "Mașini, utilaje și instalații pentru mentenanța mijloacelor de transport rutier."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_3
+msgid "Machines, equipment and installations for ship maintenance, waterway and lake upkeep."
+msgstr "Mașini, utilaje și instalații pentru mentenanța navelor, întreținerea căilor navigabile și a lacurilor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_3_1
+msgid "- metal diving boats;"
+msgstr "- bărci pentru scafandri, din metal;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_3_2
+msgid "- air pumps for divers;"
+msgstr "- pompe de aer pentru scafandri;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_3_3
+msgid "- sea and river pontoons; - floating docks; dry docks;"
+msgstr "- pontoane maritime și fluviale; - docuri plutitoare; docuri uscate;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_3_4
+msgid "- machines, equipment and installations for waterway and lake upkeep; - installations for ship maintenance and repair."
+msgstr "- mașini, utilaje și instalații pentru întreținerea căilor navigabile și a lacurilor; - instalații pentru întreținerea și repararea navelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_3_5
+msgid "- floating power plants; fire-fighting vessels; floating dormitories on ships or river barges."
+msgstr "- uzine electrice plutitoare; nave pentru stins incendii; dormitoare plutitoare pe nave sau pe bacuri fluviale."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_4
+msgid "Machines, equipment and installations for operation, maintenance, protection and servicing of aircraft and air traffic."
+msgstr "Mașini, utilaje și instalații pentru exploatarea, mentenanța, protecția și servirea aeronavelor și a traficului aerian."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_5
+msgid "Machines, equipment and installations for post, press and telecommunications (telephony, telegraphy), except:"
+msgstr "Mașini, utilaj e și instalații pentru poștă, presă și telecomunicații (telefonie, telegrafie), în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_5_1
+msgid "- automatic (telephone and telegraph) analogue public exchanges;"
+msgstr "- centrale automate (telefonice și telegrafice), analogice de oficiu;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_5_2
+msgid "- automatic (telephone and telegraph) analogue exchanges for institutions."
+msgstr "- centrale automate (telefonice și telegrafice) analogice pentru instituții."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_5_3
+msgid "- digital telecommunication equipment and related installations (power supply, air conditioning)."
+msgstr "- echipamente digitale de telecomunicații și instalații aferente (electroalimentare, climatizare)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_6
+msgid "Machines, apparatus and installations for radio, television and satellite telecommunications, mobile telephony, except:"
+msgstr "Mașini, aparate și instalații pentru radio, televiziune și telecomunicații prin sateliți, telefonie mobilă, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_6_1
+msgid "- transmitting stations, transmitters, translators and exciters, radio relays; - antennas;"
+msgstr "- stații de emisie, emițătoare, translatoare și excitatoare, radiorelee; - antene;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_6_2
+msgid "- radio stations, mobile radiotelephones, mobile radio relay frames; - professional wideband traffic receivers; - satellite telecommunication equipment;"
+msgstr "- stații radio, radiotelefoane mobile, rame de radiorelee mobile; - receptoare profesionale de trafic de bandă largă; - echipamente pentru telecomunicații prin sateliți;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_6_3
+msgid "- feeder transformers for video and audio control monitors; - video and audio control monitors;"
+msgstr "- transformatoare de fider pentru monitoare de control video și audio; - monitoare de control video și audio;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_6_4
+msgid "- mobile telephony receivers."
+msgstr "- receptoare telefonie mobilă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_7
+msgid "Equipment, machines and apparatus for radio and television studios, except:"
+msgstr "Echipamente, utilaje și aparate pentru studiouri de radio și televiziune, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_7_1
+msgid "- auxiliary equipment for signal control and monitoring."
+msgstr "- echipamente auxiliare pentru controlul și monitorizarea semnalelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_8
+msgid "Tools, devices and instruments for transport and telecommunications."
+msgstr "Unelte, dispozitive și instrumente pentru transporturi și telecomunicații."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_22_9
+msgid "Other machines, equipment and installations not found in class 2.1.22."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.22."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_23
+msgid "Machines, equipment and installations for the circulation of goods"
+msgstr "Mașini, utilaje și instalații pentru circulația mărfurilor"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_23_1
+msgid "Food preparation machines."
+msgstr "Mașini pentru pregătirea alimentelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_23_2
+msgid "Dishwashers and cutlery washers. Cabinets for drying and warming dishes and cutlery. Machines, equipment and installations for preserving and selling food preparations and beverages. Self-service lines for public catering."
+msgstr "Mașini de spălat vesela și tacâmuri. Dulapuri pentru uscat și încălzit vesela și tacâmuri. Mașini, utilaje și instalații pentru conservarea și desfacerea preparatelor alimentare și a băuturilor. Linii de autoservire pentru alimentația publică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_23_3
+msgid "Machines and equipment for cooking food, except:"
+msgstr "Mașini și utilaje pentru prepararea mâncărurilor, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_23_3_1
+msgid "- stockpots."
+msgstr "- marmite."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_23_4
+msgid "Commercial vending machines and semi-automatic machines. Mechanical, electrical, electronic gambling machines, billiard tables, etc."
+msgstr "Automate și semiautomate comerciale. Jocuri de noroc mecanice, electrice, electronice, mese de biliard, etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_23_5
+msgid "Tools, devices, instruments for the circulation of goods, containers and transcontainers."
+msgstr "Unelte, dispozitive, instrumente pentru circulația mărfurilor, conteinere și transconteinere."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_23_6
+msgid "Other machines, equipment and installations not found in class 2.1.23."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.23."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24
+msgid "Machines, equipment and installations for municipal services and laundries."
+msgstr "Mașini, utilaje și instalații pentru gospodăria comunală și spălătorii."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_1
+msgid "Machines for laundries and dry cleaners."
+msgstr "Mașini pentru spălătorii și curățătorii chimice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_2
+msgid "Machines, equipment and installations for sanitation and green space maintenance."
+msgstr "Mașini, utilaje și instalații de salubritate și îngrijirea spațiilor verzi."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_3
+msgid "Fire-fighting machines, equipment and installations, except:"
+msgstr "Mașini, echipamente și instalații pentru stins incendii, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_3_1
+msgid "- warning and signalling control panels."
+msgstr "- centrale de avertizare și semnalizare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_4
+msgid "Equipment and installations for water supply, drinking water treatment and wastewater treatment, except:"
+msgstr "Utilaje și instalații pentru alimentarea cu apă, pentru tratarea apelor de alimentare și epurarea apelor uzate, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_4_1
+msgid "- chlorination apparatus."
+msgstr "- aparate de clorinare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_4_2
+msgid "- scraper bridges."
+msgstr "- poduri racloare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_5
+msgid "Machines, equipment and installations for household waste treatment."
+msgstr "Mașini, utilaje și instalații pentru tratarea deșeurilor menajere."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_6
+msgid "Containers for household waste storage, except:"
+msgstr "Recipiente pentru depozitarea deșeurilor menajere, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_6_1
+msgid "- ecological landfills."
+msgstr "- rampe ecologice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_24_7
+msgid "Other machines, equipment and installations not found in class 2.1.24."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.24."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_25
+msgid "Machines, equipment and installations for health care."
+msgstr "Mașini, utilaje și instalații pentru ocrotirea sănătății."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_25_1
+msgid "Apparatus and instruments for ophthalmology, for otorhinolaryngology. Apparatus and instruments for dentistry. Apparatus and installations for physiotherapy. Laboratory apparatus and installations for medical analyses. Equipment, installations and apparatus for health care (sterilization, disinfection, disinsection)"
+msgstr "Aparate și instrumente pentru oftalmologie, pentru oto-rino- laringologie. Aparate și instrumente pentru stomatologie. Aparate și instalații pentru fizioterapie. Aparate și instalații de laborator pentru analize medicale. Utilaje, instalații și aparate pentru ocrotire sănătății (sterilizare, dezinfecții, dezinsecții)"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_25_2
+msgid "Apparatus and instruments for diagnosis, surgery, anaesthesia and resuscitation, except:"
+msgstr "Aparate și instrumente pentru diagnostic, pentru chirurgie, pentru narcoză și reanimare, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_25_2_1
+msgid "- high-technology apparatus; - blood pressure measuring apparatus."
+msgstr "- aparate de înaltă tehnologie; - aparate pentru măsurarea presiunii arteriale."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_25_3
+msgid "Apparatus, instruments, equipment and installations for radiology."
+msgstr "Aparate, instrumente, utilaje și instalații pentru radiologie."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_25_4
+msgid "Other machines, equipment and installations not found in class 2.1.25."
+msgstr "Alte mașini, utilaje și instalații neregăsite în cadrul clasei 2.1.25."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26
+msgid "Other machines, equipment and installations."
+msgstr "Alte mașini, utilaje și instalații."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_1
+msgid "Machines, apparatus and installations for film production and cinema projection, except:"
+msgstr "Mașini, aparate și instalații pentru producerea de filme și proiecție cinematografică, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_1_1
+msgid "- electronic flash lamps, projectors and distribution boxes."
+msgstr "- lămpi fulger electronice, proiectoare și cutii de distribuție."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_2
+msgid "Photographic machines, equipment and installations; equipment for theatre stages, clubs and cinemas, except:"
+msgstr "Mașini, utilaje și instalații fotografice; utilaje pentru scene de teatru, cluburi și cinematografe, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_2_1
+msgid "- curtains, stages;"
+msgstr "- cortine, scene;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_2_2
+msgid "- demountable metal stages."
+msgstr "- scene metalice demontabile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_3
+msgid "Musical instruments and automatic musical instruments, except:"
+msgstr "Instrumente muzicale și automate muzicale, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_3_1
+msgid "- classical organ with electric action."
+msgstr "- orgă clasică cu comandă electrică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_4
+msgid "Machines, equipment and installations for producing phonograph records."
+msgstr "Mașini, utilaje și instalații pentru producerea de discuri fonografice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_5
+msgid "Machines and equipment for hydrometry. Machines and equipment for barber shops, hairdressing and beauty salons, except:"
+msgstr "Mașini și utilaje pentru hidrometrie. Mașini și echipamente pentru saloane de frizerie, coafură și cosmetică, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_26_5_1
+msgid "- barber, beauty and hairdressing tools and instruments."
+msgstr "- unelte și instrumente de frizerie, cosmetică și coafură."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_27
+msgid "Production accessories."
+msgstr "Accesorii de producție."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_1_28
+msgid "Other technological equipment (machines, equipment and working installations) not found in subgroup 2.1."
+msgstr "Alte echipamente tehnologice (mașini, utilaje și instalații de lucru) neregăsite în cadrul subgrupei 2.1."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2
+msgid "Measuring, control and regulating apparatus and installations"
+msgstr "Aparate și instalații de măsurare, control și reglare"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_1
+msgid "Apparatus and installations for measuring geometric, mechanical and acoustic quantities."
+msgstr "Aparate și instalații pentru măsurarea mărimilor geometrice, mecanice și acustice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_1_1
+msgid "Apparatus, instruments and installations for measuring geometric quantities. Apparatus and installations for measuring mechanical and acoustic quantities, except:"
+msgstr "Aparate, instrumente și instalații pentru măsurarea mărimilor geometrice. Aparate și instalații pentru măsurarea mărimilor mecanice și acustice, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_1_1_1
+msgid "- weighbridges for vehicles and wagons."
+msgstr "- bascule romane pod pentru autovehicule și vagoane."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_1_1_2
+msgid "- weighing and marking apparatus."
+msgstr "- aparate de cântărit și marcat."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_1_1_3
+msgid "- dosers, flow meters, meters for liquids and gases."
+msgstr "- dozatoare, debitmetre, contoare pentru lichide și gaze."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_1_2
+msgid "Other apparatus and installations for measuring geometric, mechanical and acoustic quantities not found in class 2.2.1."
+msgstr "Alte aparate și instalații pentru măsurarea mărimilor geometrice, mecanice și acustice neregăsite în cadrul clasei 2.2.1."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_2
+msgid "Apparatus and installations for measuring time, frequency and kinematic quantities."
+msgstr "Aparate și instalații pentru măsurarea timpului, frecvenței și mărimilor cinematice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_2_1
+msgid "Mechanical and electromechanical standard apparatus and installations for measuring time; chronographs and time recorders; signal clocks; installations for checking chronometers; frequency standards."
+msgstr "Aparate și instalații etalon mecanice și electromecanice pentru măsurarea timpului; cronografe și calculografe; ceasornice de semnalizare; instalații pentru verificarea cronometrelor; etaloane de frecvență."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_2_2
+msgid "Measuring bridges, frequency comparators and analysers; installations for checking frequency meters and apparatus for measuring frequency deviation, except:"
+msgstr "Punți de măsurat, comparatoare și analizoare de frecvență; instalații pentru verificarea frecvențmetrelor și aparate de măsurat deviația de frecvență, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_2_2_1
+msgid "- portable apparatus."
+msgstr "- aparate portabile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_2_3
+msgid "Other apparatus and installations for measuring time, frequency and kinematic quantities not found in class 2.2.2."
+msgstr "Alte aparate și instalații pentru măsurarea timpului, frecvenței și mărimilor cinematice neregăsite în cadrul clasei 2.2.2."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_3
+msgid "Apparatus and installations for measuring electrical, electromagnetic and radiometric quantities."
+msgstr "Aparate și instalații pentru măsurarea mărimilor electrice, electromagnetice și radiometrice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_3_1
+msgid "Weston cells; portable apparatus."
+msgstr "Elemente Waston; aparate portabile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_3_2
+msgid "Other apparatus and installations for measuring electrical, electromagnetic and radiometric quantities not found in class 2.2.3."
+msgstr "Alte aparate și instalații pentru măsurarea mărimilor electrice, electromagnetice și radiometrice neregăsite în cadrul clasei 2.2.3."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_4
+msgid "Apparatus and installations for measuring thermal and photometric quantities."
+msgstr "Aparate și instalații pentru măsurarea mărimilor termice și fotometrice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_4_1
+msgid "Glass and quartz thermometers; bimetallic and manometric; resistance thermometers and thermocouples. Standard lamps for temperature and colour, and luxmeters."
+msgstr "Termometre de sticlă și de cuarț; bimetalice și manometrice; termometre cu rezistență și termocupluri. Lămpi etalon de temperatură, de culoare și luxmetre."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_4_2
+msgid "Meters for hot water and thermal energy."
+msgstr "Contoare pentru apă caldă și energie termică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_4_3
+msgid "Other apparatus and installations for measuring thermal and photometric quantities not found in class 2.2.4."
+msgstr "Alte aparate și instalații pentru măsurarea mărimilor termice și fotometrice neregăsite în cadrul clasei 2.2.4."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_5
+msgid "Apparatus and installations for measuring analytical quantities (material, structure and composition); apparatus and installations for testing materials, elements and products."
+msgstr "Aparate și instalații pentru măsurarea mărimilor analitice (de materiale, de structură și de compoziție); aparate și instalații pentru încercarea materialelor, elementelor și a produselor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_5_1
+msgid "Hydraulic presses, seismic test platforms, equipment for high-power and high-voltage electrical testing."
+msgstr "Prese hidraulice, platforme seismice pentru încercări, echipamente pentru încercări electrice de mare putere și înaltă tensiune."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_5_2
+msgid "Other apparatus and installations for measuring analytical quantities (material, structure and composition); apparatus and installations for testing materials, elements and products not found in class 2.2.5."
+msgstr "Alte aparate și instalații pentru măsurarea mărimilor analitice (de materiale, de structură și de compoziție); aparate și instalații pentru încercarea materialelor, elementelor și a produselor neregăsite în cadrul clasei 2.2.5."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_6
+msgid "Laboratory equipment and accessories"
+msgstr "Utilaje și accesorii de laborator"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_6_1
+msgid "Laboratory equipment and accessories made of glass."
+msgstr "Utilaje și accesorii de laborator executate din sticlă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_6_2
+msgid "Other laboratory equipment and accessories not found in class 2.2.6."
+msgstr "Alte utilaje și accesorii de laborator neregăsite în cadrul clasei 2.2.6."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_7
+msgid "Apparatus and installations for scientific research."
+msgstr "Aparate și instalații pentru cercetare științifică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_8
+msgid "Installations for automatic control and regulation of technological processes, for signalling and telemetry."
+msgstr "Instalații pentru comanda și reglarea automată a proceselor tehnologice, pentru semnalizare și telemăsurare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_9
+msgid "Electronic computers and peripheral equipment. Cash registers, control and invoicing machines and apparatus."
+msgstr "Calculatoare electronice și echipamente periferice. Mașini și aparate de casă, control și facturat."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_2_10
+msgid "Other measuring, control and regulating apparatus and installations not found in subgroup 2.2."
+msgstr "Alte aparate și instalații de măsurare, control și reglare neregăsite în cadrul subgrupei 2.2."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3
+msgid "Means of transport"
+msgstr "Mijloace de transport"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_1
+msgid "Rail means of transport."
+msgstr "Mijloace de transport feroviare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_1_1
+msgid "Standard gauge locomotives, shunting locomotives and railcars. Standard gauge freight and passenger wagons. Narrow or broad gauge locomotives, shunting locomotives and railcars. Narrow gauge freight and passenger wagons."
+msgstr "Locomotive, locotractoare și automotoare de ecartament normal. Vagoane de marfa și de călători, de ecartament normal. Locomotive, locotractoare și automotoare de ecartament îngust sau larg. Vagoane de marfa și de călători, de ecartament îngust."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_1_2
+msgid "Locomotives and shunting locomotives for mining transport. Narrow gauge mine cars for underground mining transport."
+msgstr "Locomotive și locotractoare pentru transport minier. Vagonete de ecartament îngust, pentru transport minier subteran."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_1_3
+msgid "Rail quadricycles and tricycles and standard or narrow gauge trolleys."
+msgstr "Patruciclete și triciclete pe linie și vagonete de ecartament normal sau îngust."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_1_4
+msgid "Other rail means of transport not found in class 2.3.1."
+msgstr "Alte mijloace de transport feroviar neregăsite în cadrul clasei 2.3.1."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2
+msgid "Road means of transport"
+msgstr "Mijloace de transport auto"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_1
+msgid "Means of transport for persons."
+msgstr "Mijloace de transport pentru persoane."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_1_1
+msgid "- passenger cars, except:"
+msgstr "- autoturisme, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_1_1_1
+msgid "- taxis;"
+msgstr "- taxiuri;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_1_2
+msgid "- minibuses;"
+msgstr "- microbuze;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_1_3
+msgid "- buses, except:"
+msgstr "- autobuze, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_1_3_1
+msgid "- buses for urban transport;"
+msgstr "- autobuze pentru transportul urban;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_1_4
+msgid "- motorcycles and bicycles."
+msgstr "- motociclete și biciclete."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2
+msgid "Road means of transport for goods."
+msgstr "Mijloace de transport auto, pentru mărfuri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_1
+msgid "- fixed-platform trucks and light trucks, vans, box vans and panel vans with capacity up to 4.5t exclusive."
+msgstr "- autocamioane și autocamionete cu platformă fixă, autofurgonete, autofurgoane și autodube de capacitate până la 4,5t exclusiv."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_2
+msgid "- fixed-platform trucks, panel vans and box vans with capacity of 4.5 t and over;"
+msgstr "- autocamioane, autodube și autofurgoane cu platformă fixă, cu capacitatea de și peste 4,5 t;"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_3
+msgid "- tipper trucks and dumpers; - tank trucks; - insulated trucks and refrigerated trucks."
+msgstr "- autocamioane cu platformă basculantă și dumpere; - autocisterne; - autoizoterme și autofrigorifere."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_4
+msgid "- road tractors and semi-trailer tractors."
+msgstr "- autotractoare și autotractoare cu șa."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_5
+msgid "- wheeled and crawler tractors."
+msgstr "- tractoare pe roți și pe șenile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_6
+msgid "- fixed or tipping platform trailers and single-axle trailers. - trailers: tank, insulated and refrigerated. - semi-trailers: platform, van, tank, insulated and refrigerated; transcontainer carriers. - trailers and semi-trailers for specific purposes."
+msgstr "- remorci cu platformă fixă sau basculantă și remorci monoaxe. - remorci: cisterne, izoterme și frigorifice. - semiremorci auto: platformă, furgon, cisterne, izoterme și frigorifice; port transcontainere. - remorci și semiremorci auto cu destinație specifică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_7
+msgid "- low-bed trailers for heavy loads (trailers)."
+msgstr "- remorci cu platformă coborâtă pentru sarcini grele (trailere)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_8
+msgid "- motorcycles and tricycles for goods transport."
+msgstr "- motociclete și triciclete pentru transportul de mărfuri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_9
+msgid "- special-purpose motor vehicles:"
+msgstr "- autovehicule cu destinație specială:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_9_1
+msgid "- truck-mounted towers, truck-mounted telescopic platforms, mobile workshops and tow trucks,"
+msgstr "- autoturnuri, autotelescoape, autoateliere și autodepanatoare,"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_9_2
+msgid "- vehicles for transporting powdery materials; - vehicles with log winch."
+msgstr "- autovehicule pentru transportul materialelor pulverulente; - autovehicule cu troliu pentru bușteni."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_2_9_3
+msgid "- other special-purpose motor vehicles"
+msgstr "- alte autovehicule cu destinație specială"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_2_3
+msgid "Other road means of transport not found in class 2.3.2."
+msgstr "Alte mijloace de transport auto neregăsite în cadrul clasei 2.3.2."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3
+msgid "Naval means of transport"
+msgstr "Mijloace de transport naval"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_1
+msgid "Sea-going passenger ships, long-haul and coastal. Sea-going mixed passenger and cargo ships. Sea-going ships for bulk cargo (ore carriers) and petroleum products (tankers). Sea-going line towing tugs for transport. Sea-going technical and special ships. Sea-going harbour tugs. Sea-going storage ships; tankers: bunkering, drinking water and mixed. Sea-going yachts. River passenger ships. Self-propelled river ships for transport of various goods. River ferries, lighters and barges for dry goods; non-propelled metal-hulled river scows for reed. River ferries, lighters and fish-well boats for fish production and transport. Fishing-weir pontoons, with two metal floats and wooden platform. River crossing vessels (river ferries, with or without propulsion, for vehicles and passengers; cable-guided river floating bridges). River technical and special vessels; auxiliary and service vessels. River vessels, yachts and recreational launches."
+msgstr "Nave maritime de călători, de cursă lungă și costiere. Nave maritime mixte de călători și mărfuri. Nave maritime pentru mărfuri de masă în vrac (mineraliere) și pentru produse petroliere (petroliere). Remorchere maritime de linie pentru transport. Nave maritime tehnice și speciale. Remorchere maritime portuare. Nave maritime depozit; tancuri: de buncheraj, de apă potabile și mixte. Iahturi maritime. Nave fluviale pentru transport de călători. Nave fluviale cu propulsie, pentru transport de mărfuri diferite. Bacuri, mahoane și barcaze fluviale pentru mărfuri uscate; ceamuri fluviale cu corp metalic, fără propulsie, pentru stuf. Bacuri, mahoane și viviere fluviale pentru producție și transportat pește. Pontoane de leasă, cu două flotoare metalice și platformă din lemn. Nave fluviale de trecere (bacuri de trecere fluviale, cu sau fără propulsie, pentru vehicule și călători; poduri plutitoare fluviale, pe cablu). Nave fluviale tehnice și speciale; auxiliare și de servitute. Nave fluviale, iahturi și șalupe de agrement."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_2
+msgid "Sea-going lighters, except:"
+msgstr "Mahoane maritime, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_2_1
+msgid "- wooden."
+msgstr "- din lemn."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_3
+msgid "Sea-going fishing vessels, except:"
+msgstr "Nave maritime de pescuit, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_3_1
+msgid "- wooden-hulled fishing boats."
+msgstr "- pescadoare cu corp din lemn."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_3_2
+msgid "- metal-hulled fishing boats. - wooden-hulled cutters for fish production and transport."
+msgstr "- pescadoare cu corp metalic. - cutere cu corp din lemn, pentru producție și transportat pește."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_4
+msgid "Floating dock."
+msgstr "Doc plutitor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_5
+msgid "Sea-going passenger launches. Sea-going launches. Non-propelled river vessels for transport of various goods (lighters, scows, flats, barges, tankers). River propeller tugs and pushers."
+msgstr "Șalupe maritime pentru călători. Șalupe maritime. Nave fluviale fără propulsie pentru transport de mărfuri diferite (șlepuri, ceamuri, platine, barje, tancuri). Remorchere și împingătoare fluviale cu elice."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_6
+msgid "Sea-going pilot boats."
+msgstr "Pilotine maritime."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_7
+msgid "Sea-going auxiliary craft, sea boats and sea-going sports and recreational craft:"
+msgstr "Ambarcații maritime auxiliare, bărci maritime și ambarcații maritime sportive și de agrement:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_7_1
+msgid "- wooden-hulled."
+msgstr "- cu corp din lemn."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_7_2
+msgid "- metal-hulled."
+msgstr "- cu corp din metal."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_8
+msgid "River recreational craft (recreational boats, recreational canoes, gigs, sandolins and pedal boats). River and fishing craft (fishing-net lighters, fish-well boats, feeding boats, prams and seine boats)."
+msgstr "Ambarcații fluviale de agrement (bărci de agrement, canoe de agrement, giguri, sandoline și hidrobiciclete). Ambarcații fluviale și de pescuit (mahoane de taliene, bărci viviere, bărci de furajat, pramuri și năvodnice)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_9
+msgid "River auxiliary general-service and sports craft, except:"
+msgstr "Ambarcații fluviale auxiliare de deservire generală și sportive, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_9_1
+msgid "- with metallic hull."
+msgstr "- cu corp metalic."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_10
+msgid "Fishing boats."
+msgstr "Bărci pescărești."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_3_11
+msgid "Other naval means of transport not found in class 2.3.3."
+msgstr "Alte mijloace de transport naval neregăsite în cadrul clasei 2.3.3."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_4
+msgid "Air means of transport."
+msgstr "Mijloce de transport aerian."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_4_1
+msgid "Aircraft for passenger, cargo and mixed transport."
+msgstr "Avioane pentru transport de călători, mărfuri și mixte."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_4_2
+msgid "Special-purpose aircraft: spreading chemical fertilizers, insecticides-fungicides in agricultural and forestry works, medical."
+msgstr "Avioane pentru destinație specială: împrăștierea îngrășămintelor chimice, insectofungicidelor la lucrări agrosilvice, sanitare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_4_3
+msgid "Helicopters for passenger, cargo or special-purpose transport (fertilizer spreading, assembly, etc)."
+msgstr "Elicoptere pentru transport de călători, mărfuri sau destinație specială (împrăștierea îngrășămintelor, montaj, etc)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_4_4
+msgid "Other air means of transport not found in class 2.3.4."
+msgstr "Alte mijloace de transport aerian neregăsite în cadrul clasei 2.3.4."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_5
+msgid "Specific means for urban passenger transport."
+msgstr "Mijloace specifice pentru transportul urban de călători."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_5_1
+msgid "Urban electric rail transport means."
+msgstr "Mijloace de transport electric urban pe șine."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_5_2
+msgid "Urban electric transport means on tyres (trolleybuses)."
+msgstr "Mijloace de transport electric urban, pe pneuri (troleibuze)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_5_3
+msgid "Other specific means for urban passenger transport not found in class 2.3.5."
+msgstr "Alte mijloace specifice pentru transportul urban de călători neregăsite în cadrul clasei 2.3.5."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6
+msgid "Conveying and lifting equipment and installations"
+msgstr "Utilaje și instalații de transportat și ridicat"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_1
+msgid "Lifting mechanisms (jacks, winches etc). Various and special cranes, except:"
+msgstr "Mecanisme de ridicat (vinciuri, trolii etc). Macarale diverse și speciale, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_1_1
+msgid "- floating cranes."
+msgstr "- macarale plutitoare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_1_2
+msgid "- railway cranes and transcontainer cranes."
+msgstr "- macarale feroviare și macarale transcontainer."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_2
+msgid "Slewing cranes; gantry cranes with platform and overhead travelling cranes, except:"
+msgstr "Macarale rotitoare; macarale rulante cu platformă și poduri rulante, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_2_1
+msgid "- stationary, fixed, column slewing cranes, electrically driven tower cranes."
+msgstr "- macarale rotitoare staționare, fixe, cu coloană, macarale turn cu acționare electrică."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_2_2
+msgid "- mobile cranes on tyres and crawlers, truck-mounted cranes."
+msgstr "- macarale mobile pe pneuri și șenile, automacarale."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_3
+msgid "Lifts:"
+msgstr "Ascensoare:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_3_1
+msgid "- for materials and persons for construction works; goods lifts."
+msgstr "- de materiale și persoane pentru lucrări de construcții; de mărfuri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_3_2
+msgid "- passenger lifts for buildings."
+msgstr "- de persoane pentru clădiri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_3_3
+msgid "- for materials and persons for mining works"
+msgstr "- de materiale și persoane pentru lucrări miniere"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_4
+msgid "Conveyors and pneumatic conveying installations, except:"
+msgstr "Transportoare și instalații de transport pneumatic, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_4_1
+msgid "- belt and apron conveyors; chain (cable), claw, roller, overhead and traction chain, carrying conveyors; bucket conveyors and conveyor systems used in industry for processing, assembly and erection operations."
+msgstr "- transportoare cu bandă și plăci; cu lanț (cablu), cu ghiare, cu role, suspendate și cu lanțuri de tracțiune, portante; transportare cu cupe și sisteme de transportoare utilizate în industrie pentru operații de prelucrare, asamblare și montaj."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_4_2
+msgid "- mobile belt conveyors."
+msgstr "- transportoare cu bandă mobile."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_4_3
+msgid "- screw and scraper conveyors."
+msgstr "- transportoare elicoidale și cu raclete."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_4_4
+msgid "- chutes and slides; hydraulic conveying installations."
+msgstr "- jgheaburi și topogane; instalații de transport hidraulic."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_5
+msgid "Elevators, escalators and feeders."
+msgstr "Elevatoare, escalatoare și alimentatoare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_6
+msgid "Loaders, pushers and tippers, except:"
+msgstr "Încărcătoare, împingătoare și basculatoare, în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_6_1
+msgid "- single-bucket front loaders."
+msgstr "- încărcătoare frontale cu o cupă."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_7
+msgid "Turntables for turning locomotives."
+msgstr "Plăci turnante pentru întoarcerea locomotivelor."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_8
+msgid "Other conveying and lifting equipment, installations and machinery, not found in class 2.3.6., except:"
+msgstr "Alte utilaje, instalații și echipamente de transportat și de ridicat, neregăsite în cadrul clasei 2.3.6., în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_6_8_1
+msgid "- electric and engine forklifts."
+msgstr "- electro și motostivuitoare."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_3_7
+msgid "Animal-drawn means of transport."
+msgstr "Mijloace de transport cu tracțiune animală."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4
+msgid "Animals and plantations"
+msgstr "Animale și plantații"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_1
+msgid "Animals."
+msgstr "Animale."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_1_1
+msgid "Breeding and draught horses. Donkeys and mules."
+msgstr "Cai de reproducere și de muncă. Măgari și catâri."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_1_2
+msgid "Draught oxen and buffaloes; dairy cows and breeding bulls."
+msgstr "Boi și bivoli de muncă; vaci de lapte și tauri pentru reproducere."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_1_3
+msgid "Sheep, goats and pigs for breeding."
+msgstr "Oi, capre și porci pentru reproducere."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_1_4
+msgid "Breeding poultry."
+msgstr "Păsări de reproducere."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_1_5
+msgid "Guard and hunting dogs"
+msgstr "Câini de pază și vânătoare"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_1_6
+msgid "Other animals not included in class 2.4.1."
+msgstr "Alte animale necuprinse în cadrul clasei 2.4.1."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2
+msgid "Plantations."
+msgstr "Plantații."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_1
+msgid "Plantations of apple, pear, plum, quince, mulberry, almond, chestnut trees"
+msgstr "Plantații de meri, peri, pruni, gutui, duzi, migdali, castani"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_2
+msgid "Plantations of cherry, sour cherry, peach, hazelnut and apricot trees"
+msgstr "Plantații de cireși, vișini, piersici, aluni și caiși"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_3
+msgid "Walnut plantations"
+msgstr "Plantații de nuci"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_4
+msgid "Plantations of gooseberries, currants and jam roses"
+msgstr "Plantații de agriși, coacăzi și trandafiri de dulceață"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_5
+msgid "Plantations of raspberries and other shrubs and subshrubs (blackberries, strawberries etc)."
+msgstr "Plantații de zmeură și alți arbuști și subarbuști (muri, căpșuni etc)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_6
+msgid "Grapevine plantations:"
+msgstr "Plantații de viță de vie:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_6_1
+msgid "- grafted (noble) vines and vine rootstock."
+msgstr "- vii altoite (nobile) și portaltoi vie."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_6_2
+msgid "- indigenous vines, hybrid vines, direct producers."
+msgstr "- vii indigene, vii hibride, producători direcți."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_7
+msgid "Hop plantations."
+msgstr "Plantații de hamei."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_8
+msgid "Plantations for land protection and consolidation:"
+msgstr "Plantații de protecție și de consolidare a terenurilor:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_8_1
+msgid "- deciduous and coniferous."
+msgstr "- foioase și rășinoase."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_8_2
+msgid "- poplars, acacias and willows."
+msgstr "- plopi, salcâmi și sălcii."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_9
+msgid "Osier beds."
+msgstr "Răchitării."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_4_2_10
+msgid "Other plantations not found in class 2.4.2."
+msgstr "Alte plantații neregăsite în cadrul clasei 2.4.2."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_2_5
+msgid "Other technical installations, means of transport, animals and plantations not found in group 2"
+msgstr "Alte instalații tehnice, mijloace de transport, animale și plantații neregăsite în cadrul grupei 2"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3
+msgid "Furniture, office equipment, systems for the protection of human and material values and other tangible assets"
+msgstr "Mobilier, aparatură birotică, sisteme de protecție a valorilor umane și materiale și alte active corporale"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_1
+msgid "Furniture."
+msgstr "Mobilier."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_1_1
+msgid "Furniture (including commercial and hotel furniture), except:"
+msgstr "Mobilier (inclusiv mobilierul comercial și hotelier), în afară de:"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_1_1_1
+msgid "- commercial display furniture of wood and plastic with light metal structure."
+msgstr "- mobilier comercial de prezentare din lemn și plastic cu structură metalică ușoară."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_1_2
+msgid "Signs, panels and illuminated advertisements."
+msgstr "Firme, panouri și reclame luminoase."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_1_3
+msgid "Paintings, engravings, interior decorations, other than those registered in the national cultural heritage."
+msgstr "Tablouri, gravuri, decorațiuni interioare, în afara celor înregistrate în patrimoniul cultural național."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_1_4
+msgid "Household inventory: precious metal cutlery, carpets, mirrors, chandeliers, etc."
+msgstr "Inventar gospodăresc: tacâmuri din metale prețioase, covoare, oglinzi, candelabre, etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_1_5
+msgid "Household appliances; radio receivers, televisions, video equipment, washing machines, dishwashers, refrigerators, vacuum cleaners, etc."
+msgstr "Aparate electrocasnice; aparate radio-receptoare, televizoare, aparatură video, mașini de spălat rufe, mașini de spălat vase, frigidere, aspiratoare de praf, etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_1_6
+msgid "Other furniture not found in group 3.1."
+msgstr "Alt mobilier neregăsit în cadrul grupei 3.1."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_2
+msgid "Office equipment"
+msgstr "Aparatură birotică"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_2_1
+msgid "Typewriters, franking machines, dictating and playback machines, drawing apparatus, heliographs, copying and duplicating machines, projectors, microfilm readers etc."
+msgstr "Mașini de scris, de francat, aparate de dictat și reprodus, aparate de desenat, heliografe, aparate de copiat și multiplicat, aparate de proiecție, aparate de citit microfilme etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_2_2
+msgid "Office telecommunication apparatus: telephone sets, telefax machines, telex machines, radio control installations, paging devices etc."
+msgstr "Aparate de telecomunicații pentru birou: aparate telefonice, aparate telefax, aparate telex, instalații de comandă prin radio, aparate de căutat persoane etc."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_2_3
+msgid "Money counting and identification machines."
+msgstr "Mașini de numărat și identificat bani."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_2_4
+msgid "Other office equipment not found in subgroup 3.2."
+msgstr "Altă aparatură birotică neregăsită în cadrul subgrupei 3.2."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_3
+msgid "Systems for the protection of human and material values"
+msgstr "Sisteme de protecție a valorilor umane și materiale"
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_3_1
+msgid "Mechanical protection equipment - grilles, grates, armoured doors, security doors, security windows and panels (burglar-resistant, vandal-resistant, bullet-resistant)."
+msgstr "Echipamente de protecție mecanică - grilaje, grătare, uși blindate, uși de securitate, ferestre și panouri de securitate (antiefracție, antivandal, antiglonț)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_3_2
+msgid "Storage units for valuables and data carriers (cash boxes, safes, fireproof cabinets etc)."
+msgstr "Unități de depozitare valori și purtători de date (case de bani, seifuri, dulapuri ignifuge etc)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_3_3
+msgid "Bank automated machines, ATMs."
+msgstr "Automate bancare, bancomate."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_3_4
+msgid "Fire protection systems (detection and actuation elements, signalling and actuation control panels etc)."
+msgstr "Sisteme de protecție la incendiu (elemente de detecție și de acționare, centrale de semnalizare și acționare etc)."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_3_5
+msgid "Systems for identification and access control, surveillance and intrusion alarm."
+msgstr "Sisteme pentru identificare și controlul accesului, supraveghere și alarmă la efracție."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_3_6
+msgid "Other systems for the protection of human and material values not found in subgroup 3.3."
+msgstr "Alte sisteme de protecție a valorilor umane și materiale neregăsite în cadrul subgrupei 3.3."
+
+#. module: l10n_ro_account_asset_management
+#: model:l10n.ro.asset.category,name:l10n_ro_account_asset_management.asset_category_3_4
+msgid "Other tangible assets not found in those specified in group 3."
+msgstr "Alte active corporale neregăsite în cele specificate la grupa 3."

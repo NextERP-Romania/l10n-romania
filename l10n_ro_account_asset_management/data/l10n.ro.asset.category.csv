@@ -1,0 +1,599 @@
+id,code,name,depreciation_min,depreciation_max
+asset_category_1,1,Constructions,,
+asset_category_1_1,1.1,Industrial constructions,,
+asset_category_1_1_1,1.1.1,Industrial buildings except buildings in:,40,60
+asset_category_1_1_1_1,1.1.1.1,"- the food industry, building materials industry, metallurgical industry and steel industry;",28,42
+asset_category_1_1_1_2,1.1.1.2,- the chemical industry.,24,36
+asset_category_1_1_2,1.1.2,"Light constructions with metal structures (production halls, assembly halls, etc.) except:",16,24
+asset_category_1_1_2_1,1.1.2.1,"- barracks, sheds, etc.",8,12
+asset_category_1_1_3,1.1.3,"Hydroelectric power plants, transformer stations and substations, switching stations, except:",40,60
+asset_category_1_1_3_1,1.1.3.1,- special metal constructions;,32,48
+asset_category_1_1_3_2,1.1.3.2,- special concrete constructions,24,36
+asset_category_1_1_4,1.1.4,"Thermal and nuclear power plants, except:",30,48
+asset_category_1_1_4_1,1.1.4.1,- the reactor building,24,36
+asset_category_1_1_5,1.1.5,Runways and platforms,,
+asset_category_1_1_5_1,1.1.5.1,- concrete;,24,36
+asset_category_1_1_5_2,1.1.5.2,"- ballast, macadam.",16,24
+asset_category_1_1_6,1.1.6,"Oil, gas and salt wells and offshore drilling and extraction platforms.",,
+asset_category_1_1_6_1,1.1.6.1,"- oil, gas and salt wells",8,12
+asset_category_1_1_6_2,1.1.6.2,- offshore drilling and extraction platforms,24,36
+asset_category_1_1_7,1.1.7,Mining extraction towers.,24,36
+asset_category_1_1_8,1.1.8,"Mine shafts, galleries, inclined planes and shaft ramps.",20,30
+asset_category_1_1_9,1.1.9,"Support structures, trestles and corridors for belt conveyors.",24,36
+asset_category_1_1_10,1.1.10,Loading-unloading ramps.,25,35
+asset_category_1_1_11,1.1.11,Underground mining constructions: for personnel; stations and depots; pumping stations; compressor stations; ventilation channels; bunkers; raises-winzes; etc.,20,30
+asset_category_1_1_12,1.1.12,Chimneys and cooling towers,24,36
+asset_category_1_1_13,1.1.13,Tailings settling ponds,12,48
+asset_category_1_1_14,1.1.14,"Smoke, dedusting and drying chambers,",28,42
+asset_category_1_1_15,1.1.15,Overburden removal works for mining operations,8,12
+asset_category_1_1_16,1.1.16,Experimental testing grounds in open air or enclosed premises.,12,18
+asset_category_1_1_17,1.1.17,Other industrial constructions not found in subgroup 1.1.,24,36
+asset_category_1_2,1.2,Agricultural constructions,,
+asset_category_1_2_1,1.2.1,Agro-zootechnical buildings,24,36
+asset_category_1_2_2,1.2.2,"Light agricultural constructions (barracks, storehouses, sheds, cabins)",8,12
+asset_category_1_2_3,1.2.3,Mineral or natural fertilizer storage (composting constructions).,16,24
+asset_category_1_2_4,1.2.4,Fodder silos,24,36
+asset_category_1_2_5,1.2.5,Silos for storage and preservation of cereals.,28,42
+asset_category_1_2_6,1.2.6,Cribs for corn storage.,20,30
+asset_category_1_2_7,1.2.7,"Constructions for raising animals and poultry, paddocks.",20,30
+asset_category_1_2_8,1.2.8,"Fish ponds, ponds, basins; locks and lifts; dams; troughs etc. for fish farming.",24,36
+asset_category_1_2_9,1.2.9,"Terraces on arable land, orchards and vineyards.",32,48
+asset_category_1_2_10,1.2.10,"Greenhouses, solariums, hotbeds and mushroom houses:",,
+asset_category_1_2_10_1,1.2.10.1,"- masonry, concrete, metal or wood and glass.",16,24
+asset_category_1_2_10_2,1.2.10.2,- light wood construction with plastic film.,2,4
+asset_category_1_2_11,1.2.11,Other agricultural constructions not found in subgroup 1.2.,16,24
+asset_category_1_3,1.3,"Constructions for transport, post and telecommunications",,
+asset_category_1_3_1,1.3.1,"Transport buildings: bus stations, railway stations, metro stations, airports, ports, hangars, depots, garages, workshops, except:",32,48
+asset_category_1_3_1_1,1.3.1.1,- light buildings with metal structure,16,24
+asset_category_1_3_2,1.3.2,Railway transport infrastructure with:,,
+asset_category_1_3_2_1,1.3.2.1,- standard and broad gauge.,40,60
+asset_category_1_3_2_2,1.3.2.2,- standard gauge for metro.,32,48
+asset_category_1_3_2_3,1.3.2.3,"- narrow gauge, including forestry.",28,42
+asset_category_1_3_2_4,1.3.2.4,- mining narrow gauge.,12,18
+asset_category_1_3_3,1.3.3,Tram infrastructure and stations.,24,36
+asset_category_1_3_4,1.3.4,Overhead contact lines for electric traction:,,
+asset_category_1_3_4_1,1.3.4.1,- for railway lines.,24,36
+asset_category_1_3_4_2,1.3.4.2,- for tram and trolleybus lines.,20,30
+asset_category_1_3_4_3,1.3.4.3,- for mining railway lines.,12,18
+asset_category_1_3_5,1.3.5,"Railway transport constructions: platforms; level crossings; loading gauges; loading-unloading quays; for locomotive supply and inspection; axle drop pits; turntable and weighbridge foundations; slag channels, etc.:",24,36
+asset_category_1_3_6,1.3.6,Track equipment (switches and crossings).,4,6
+asset_category_1_3_7,1.3.7,"Road infrastructure (public, industrial, agricultural), alleys, streets and motorways, with all necessary accessories (sidewalks, markers, parking lots, guardrails, markings, traffic signs):",,
+asset_category_1_3_7_1,1.3.7.1,"- with ballast, stabilized earth or macadam surface.",16,24
+asset_category_1_3_7_2,1.3.7.2,- with asphalt concrete or paving on flexible foundation surface.,20,30
+asset_category_1_3_7_3,1.3.7.3,- with cement concrete surface.,28,42
+asset_category_1_3_7_4,1.3.7.4,- Forest road infrastructure,24,36
+asset_category_1_3_8,1.3.8,Airport runways and parking aprons for aircraft and vehicles. Airport constructions.,32,48
+asset_category_1_3_9,1.3.9,"Quays, jetties and docks for ships.",40,60
+asset_category_1_3_10,1.3.10,Slipways for ship assembly and launching:,,
+asset_category_1_3_10_1,1.3.10.1,- Timber ways.,12,18
+asset_category_1_3_10_2,1.3.10.2,"- Concrete, reinforced concrete ways.",32,48
+asset_category_1_3_11,1.3.11,Navigation canals.,40,60
+asset_category_1_3_12,1.3.12,"Ancillary constructions for road, air and naval transport",24,36
+asset_category_1_3_13,1.3.13,Cableway lines for mining and industrial operations:,,
+asset_category_1_3_13_1,1.3.13.1,- on wooden poles.,12,18
+asset_category_1_3_13_2,1.3.13.2,- on metal or reinforced concrete poles.,24,36
+asset_category_1_3_14,1.3.14,Passenger cableway lines; stations and protective constructions:,,
+asset_category_1_3_14_1,1.3.14.1,"- with cable cars, gondolas or ski lifts.",20,30
+asset_category_1_3_14_2,1.3.14.2,- multi-lifts for skiing.,9,15
+asset_category_1_3_15,1.3.15,Light forestry cableway lines.,4,6
+asset_category_1_3_16,1.3.16,Above-ground inclined planes.,24,36
+asset_category_1_3_17,1.3.17,"Bridges, culverts, footbridges and viaducts for rail and road transport; viaducts:",,
+asset_category_1_3_17_1,1.3.17.1,- wood.,8,12
+asset_category_1_3_17_2,1.3.17.2,"- masonry, reinforced concrete or metal.",32,48
+asset_category_1_3_18,1.3.18,Tunnels.,40,60
+asset_category_1_3_19,1.3.19,"Buildings for post and telecommunications: telephone exchanges, radio transmitting stations, radio and television studios, etc.",36,54
+asset_category_1_3_20,1.3.20,"Overhead telecommunication lines and cables (poles, circuits, cables, crossarms, brackets, etc).",9,15
+asset_category_1_3_21,1.3.21,"Underground urban and interurban communication networks and ducts, except:",16,24
+asset_category_1_3_21_1,1.3.21.1,"- Telecommunication transmission support on fibre optic cable systems (submarine, sub-river).",8,12
+asset_category_1_3_22,1.3.22,"Metal platforms, towers and pylons for radiotelephony, mobile telephony, radio and TV antennas.",9,15
+asset_category_1_3_23,1.3.23,Telephone booths.,4,6
+asset_category_1_3_24,1.3.24,"Light constructions for transport and telecommunications (barracks, storehouses, sheds, cabins).",8,12
+asset_category_1_3_25,1.3.25,"Other constructions for transport, post and telecommunications not found in subgroup 1.3.",20,30
+asset_category_1_4,1.4,Hydrotechnical constructions,,
+asset_category_1_4_1,1.4.1,"Dams and dam ancillary constructions (locks, spillways, ports and waiting fronts, energy dissipators, bottom outlets, diversion channels).",40,60
+asset_category_1_4_2,1.4.2,"Dikes (protection; compartmentalization; current-directing), bank consolidations, sills; groynes; riprap and cribs; revetments:",,
+asset_category_1_4_2_1,1.4.2.1,- of fascines; wood with boulders or stone;,16,24
+asset_category_1_4_2_2,1.4.2.2,- of rough stone; concrete blocks; stone masonry; reinforced concrete.,24,36
+asset_category_1_4_3,1.4.3,Headrace canals.,40,60
+asset_category_1_4_4,1.4.4,Slope revetments.,24,36
+asset_category_1_4_5,1.4.5,"Hydrotechnical, hydrometric, hydrometeorological, oceanographic constructions, meteorological platforms; except.",32,48
+asset_category_1_4_5_1,1.4.5.1,- light constructions.,8,12
+asset_category_1_4_6,1.4.6,Artificial reservoir lakes,40,60
+asset_category_1_4_7,1.4.7,Other hydrotechnical constructions not found in subgroup 1.4.,24,36
+asset_category_1_5,1.5,"Constructions for business, trade, storage.",,
+asset_category_1_5_1,1.5.1,Business centres.,40,60
+asset_category_1_5_2,1.5.2,Commercial buildings for storage-sale and distribution. Shops.,32,48
+asset_category_1_5_3,1.5.3,"Constructions for storage of consumer goods, industrial goods, building materials and agricultural products.",24,36
+asset_category_1_5_4,1.5.4,"Constructions for storage and sale of petroleum products (filling stations, etc).",20,30
+asset_category_1_5_5,1.5.5,"Constructions for storage of explosives, fuels and lubricants.",20,30
+asset_category_1_5_6,1.5.6,"Silos for mineral aggregates, ores, coal, powdery materials (cement, lime, gypsum), etc.",20,30
+asset_category_1_5_7,1.5.7,"Storage tanks and basins, except:",20,30
+asset_category_1_5_7_1,1.5.7.1,- storage tanks with cathodic protection,32,48
+asset_category_1_5_8,1.5.8,Cold stores for food. Ice houses.,20,30
+asset_category_1_5_9,1.5.9,Platforms for storage and commercial activities.,20,30
+asset_category_1_5_10,1.5.10,"Tanks, reservoirs, cans and barrels for beverage storage.",24,36
+asset_category_1_5_11,1.5.11,Loading ramps.,20,30
+asset_category_1_5_12,1.5.12,"Light constructions for business, trade, storage (barracks, storehouses, sheds, etc.).",8,12
+asset_category_1_5_13,1.5.13,Vault rooms for storage of valuables and data.,20,30
+asset_category_1_5_14,1.5.14,"Other constructions for business, trade, storage not found in subgroup 1.5.",16,24
+asset_category_1_6,1.6,Residential and socio-cultural constructions.,,
+asset_category_1_6_1,1.6.1,"Residential buildings, hotels and hostels, except:",40,60
+asset_category_1_6_1_1,1.6.1.1,"- buildings for social housing, motels and hostels located in industrial centres. Public toilets.",32,48
+asset_category_1_6_2,1.6.2,"Constructions for education; science; culture and art; health care; social assistance; physical culture and recreation, except:",40,60
+asset_category_1_6_2_1,1.6.2.1,"- health houses, public baths and treatment facilities.",28,42
+asset_category_1_6_3,1.6.3,Fences of:,,
+asset_category_1_6_3_1,1.6.3.1,- wood;,8,12
+asset_category_1_6_3_2,1.6.3.2,"- masonry, reinforced concrete, metal.",20,30
+asset_category_1_6_4,1.6.4,Administrative buildings.,40,60
+asset_category_1_6_5,1.6.5,Constructions for heating plants and heating substations,24,36
+asset_category_1_6_6,1.6.6,Support structures for display and advertising panels.,6,10
+asset_category_1_6_7,1.6.7,"Constructions for clock towers, watchtowers and other similar facilities.",9,15
+asset_category_1_6_8,1.6.8,Other residential and socio-cultural constructions not found in subgroup 1.6.,20,30
+asset_category_1_7,1.7,Constructions for electricity transmission.,,
+asset_category_1_7_1,1.7.1,"Supply networks, lighting networks and electricity transmission lines:",,
+asset_category_1_7_1_1,1.7.1.1,- overhead on wooden poles.,9,15
+asset_category_1_7_1_2,1.7.1.2,- overhead on metal or reinforced concrete poles.,32,48
+asset_category_1_7_1_3,1.7.1.3,- underground.,12,18
+asset_category_1_7_2,1.7.2,Electrical power installations:,,
+asset_category_1_7_2_1,1.7.2.1,- overhead or exposed.,9,15
+asset_category_1_7_2_2,1.7.2.2,- buried.,9,15
+asset_category_1_7_2_3,1.7.2.3,"- in protective conduit, duct or tunnel.",24,36
+asset_category_1_7_3,1.7.3,Other constructions for electricity transmission not found in subgroup 1.7.,16,24
+asset_category_1_8,1.8,"Constructions for water supply, sewerage and land improvement.",,
+asset_category_1_8_1,1.8.1,Dug or drilled wells.,24,36
+asset_category_1_8_2,1.8.2,Drains for water supply.,24,36
+asset_category_1_8_3,1.8.3,Water catchments and intakes.,32,48
+asset_category_1_8_4,1.8.4,Channels for water supply and water discharge.,32,48
+asset_category_1_8_5,1.8.5,Galleries for water supply and water discharge.,32,48
+asset_category_1_8_6,1.8.6,"Water supply pipelines, including crossings; distribution networks. Underground galleries for utility installations.",24,36
+asset_category_1_8_7,1.8.7,"Sewerage pipelines, except:",32,48
+asset_category_1_8_7_1,1.8.7.1,- process pipelines for acidic water.,12,18
+asset_category_1_8_8,1.8.8,"Water treatment, neutralization and purification plants.",24,36
+asset_category_1_8_9,1.8.9,Water towers.,32,48
+asset_category_1_8_10,1.8.10,"Storage ponds; sludge drying beds; irrigation and infiltration fields, except:",16,24
+asset_category_1_8_10_1,1.8.10.1,- irrigation canals.,24,36
+asset_category_1_8_11,1.8.11,Reinforced concrete tanks for water storage.,40,60
+asset_category_1_8_12,1.8.12,"Water pumping and separation stations, except:",32,48
+asset_category_1_8_12_1,1.8.12.1,- floating pumping stations,16,24
+asset_category_1_8_13,1.8.13,Constructions and process installations for water supply and sewerage.,32,48
+asset_category_1_8_14,1.8.14,"Light constructions (barracks, storehouses, sheds, etc).",8,12
+asset_category_1_8_15,1.8.15,"Other constructions for water supply, sewerage and land improvement not found in subgroup 1.8.",24,36
+asset_category_1_9,1.9,"Constructions for transport and distribution of oil, gas, industrial liquids, compressed air and for district heating.",,
+asset_category_1_9_1,1.9.1,"Trunk pipelines for transport of petroleum products, gas and industrial liquids, including crossings and process installations, except:",20,30
+asset_category_1_9_1_1,1.9.1.1,- trunk pipelines for transport of petroleum products fitted with cathodic protection.,40,60
+asset_category_1_9_2,1.9.2,District heating pipelines.,,
+asset_category_1_9_2_1,1.9.2.1,- overhead or in accessible protective ducts.,20,30
+asset_category_1_9_2_2,1.9.2.2,- in non-accessible ducts.,16,24
+asset_category_1_9_3,1.9.3,"Pipelines, service connections and process installations for distribution of gas, petroleum products and industrial liquids, brine, outside and inside constructions.",12,18
+asset_category_1_9_4,1.9.4,"Other constructions for transport and distribution of oil, gas, industrial liquids, compressed air and for district heating, not found in subgroup 1.9.",16,24
+asset_category_1_10,1.10,Other constructions not found in group 1.,24,36
+asset_category_2,2,"Technical installations, means of transport, animals and plantations",,
+asset_category_2_1,2.1,"Technological equipment (machines, equipment and working installations)",,
+asset_category_2_1_1,2.1.1,Extraction and preparation of coal and metallic and non-metallic ores,,
+asset_category_2_1_1_1,2.1.1.1,"Machines, equipment and installations for mine shaft construction and mine drilling. Coal cutters, mining combines and coal ploughs. Multifunctional crawler machines.",5,9
+asset_category_2_1_1_2,2.1.1.2,"Machines, equipment and installations for stope support and for cutting-processing.",3,5
+asset_category_2_1_1_3,2.1.1.3,Loading machines and backfilling equipment.,4,8
+asset_category_2_1_1_4,2.1.1.4,"Bucket-wheel excavators and dumping installations. Crushing and grinding machines, equipment and installations.",8,12
+asset_category_2_1_1_5,2.1.1.5,"Machines, equipment and installations for sizing; for separation and concentration (gravimetric, magnetic, electrostatic). Flotation machines, equipment and installations.",6,10
+asset_category_2_1_1_6,2.1.1.6,"Machines, equipment and installations for extraction and preparation of precious metals. Salt tableting and briquetting machines. Coal briquetting machines and equipment",8,12
+asset_category_2_1_1_7,2.1.1.7,Drill bit sharpening machines and mine car cleaning machines.,4,8
+asset_category_2_1_1_8,2.1.1.8,Other technological equipment not found in class 2.1.1.,4,6
+asset_category_2_1_2,2.1.2,"Geological and geophysical prospecting, drilling and extraction of crude oil and gas",,
+asset_category_2_1_2_1,2.1.2.1,Drilling rigs (sondeze),7,11
+asset_category_2_1_2_2,2.1.2.2,Equipment and installations for drilling oil and gas wells,5,9
+asset_category_2_1_2_3,2.1.2.3,"Tripods, metal derricks, crown blocks, cranes, winches and rotary tables. Cementing and fracturing units. Machines, equipment and installations for oil and gas extraction.",8,12
+asset_category_2_1_2_4,2.1.2.4,"Machines, equipment and installations for coring, deviation and perforation",4,8
+asset_category_2_1_2_5,2.1.2.5,Other technological equipment not found in class 2.1.2.,6,10
+asset_category_2_1_3,2.1.3,"Machines, equipment and installations for ferrous metallurgy, including rolling and wire drawing of metals.",,
+asset_category_2_1_3_1,2.1.3.1,"Machines, equipment and installations for production of metallurgical coke; for production of pig iron and ferroalloys. Machines, equipment and installations for production of welding electrodes. Machines, equipment and installations for surface coating and protection of rolled products, pipes and drawn products.",11,17
+asset_category_2_1_3_2,2.1.3.2,"Machines, equipment and installations for steel production.",12,18
+asset_category_2_1_3_3,2.1.3.3,"Machines, equipment and installations for production of rolled products. Machines, equipment and installations for production of drawn bars, wires and pipes. Machines, equipment and installations for production of welded pipes.",9,15
+asset_category_2_1_3_4,2.1.3.4,"Other machines, equipment and installations not found in class 2.1.3.",9,15
+asset_category_2_1_4,2.1.4,"Machines, equipment and installations for non-ferrous metallurgy",,
+asset_category_2_1_4_1,2.1.4.1,"Machines and installations for reduction, smelting, distillation and casting. Pre-refining furnaces; machines and installations for converters and refining.",11,17
+asset_category_2_1_4_2,2.1.4.2,"Machines and installations for processing products, by-products and waste from non-ferrous metallurgy.",9,15
+asset_category_2_1_4_3,2.1.4.3,"Other machines, equipment and installations not found in class 2.1.4.",9,15
+asset_category_2_1_5,2.1.5,"Machines, equipment and installations for machine building and metalworking",,
+asset_category_2_1_5_1,2.1.5.1,"Horizontal boring and milling machines. Planing machines with moving table. Forging hammers. Forging presses; special and specialized presses; forging machines; machines for rolling, bending and cutting sheet metal, profiles and pipes; special auxiliary forging machines. Heating machines and installations for forging. Machines, equipment and installations for knocking-out and cleaning castings. Machines, equipment and installations for heat treatment. Specific machines, equipment and installations for production of cables and conductors. Specific machines, equipment and installations for production of electrical insulating materials and powders. Specialized machines, equipment and installations for making wire products (nails, needles, tacks, etc). Specialized machines, equipment and installations for making thin sheet metal products (toys, packaging, etc,). Specialized machines, equipment and installations for manufacturing motor vehicles, tractors, locomotives, wagons. Specialized machines for making rivets, bolts, lag screws, nuts and cotter pins. Specialized machines, equipment and installations for shipbuilding, except:",9,15
+asset_category_2_1_5_1_1,2.1.5.1.1,Automatic moulding-casting lines.,12,18
+asset_category_2_1_5_2,2.1.5.2,"Lathes: - engine; - facing and vertical turret; - turret, automatic and semi-automatic; - specialized. Boring machines. Milling machines. Shaping machines (shapers) and slotting machines, gear cutting machines, threading machines, etc. fixed grinders. Drilling machines, metal cutting machines. Unit-construction machines; automatic and semi-automatic lines; metal cutting machining centres. Moulding, core-making and precision moulding machines including lost-wax patterns; casting machines; mould and core dryers; machines, equipment and installations for melting metals and alloys. Machines, equipment and installations for painting and metal coating. Common machines, equipment and installations for the electrotechnical industry. Specific machines, equipment and installations for production of transformers. Specific machines, equipment and installations for production of rotating electrical machines. Specific machines, equipment and installations for production of high and low voltage switchgear, electrical, telephone and measuring apparatus. Specific machines, equipment and installations for manufacturing electrochemical products and light sources. Specific machines, equipment and installations for metalworking by special processes (ultrasound, etc). Specialized machines, equipment and installations for aeronautical construction. Specialized machines for making valves and fittings.",8,12
+asset_category_2_1_5_3,2.1.5.3,Specialized machines for making springs.,9,15
+asset_category_2_1_5_4,2.1.5.4,"Specialized machines, equipment and installations for watchmaking.",6,10
+asset_category_2_1_5_5,2.1.5.5,"Machines, equipment and installations for metal welding.",6,10
+asset_category_2_1_5_6,2.1.5.6,"Specific machines, equipment and installations for production of components of electronic products and systems (semiconductors, printed circuits, audio and video equipment, electronic measuring apparatus and instruments, computers and peripherals, etc).",5,9
+asset_category_2_1_5_7,2.1.5.7,"Portable machines for grinding, sanding, cutting, drilling, etc.",2,4
+asset_category_2_1_5_8,2.1.5.8,"Other machines, equipment and installations not found in class 2.1.5.",8,12
+asset_category_2_1_6,2.1.6,"Machines, equipment and installations for the chemical and petrochemical industry",,
+asset_category_2_1_6_1,2.1.6.1,"General-purpose machines, equipment and installations in chemical technology.",,
+asset_category_2_1_6_1_1,2.1.6.1.1,"Decanters; Separators, Florentine flasks, hydrocyclones, filters and centrifuges; Machines, equipment and installations for liquid distillation and rectification processes; Machines, equipment and installations for heating, cooling and condensation processes; Machines, equipment and installations for evaporation, drying and crystallization:",,
+asset_category_2_1_6_1_1_a,2.1.6.1.1.a,"Decanters; Separators, Florentine flasks, hydrocyclones, filters and centrifuges; Machines, equipment and installations for liquid distillation and rectification processes; Machines, equipment and installations for heating, cooling and condensation processes; Machines, equipment and installations for evaporation, drying and crystallization: a) neutral or slightly corrosive environment",9,15
+asset_category_2_1_6_1_1_b,2.1.6.1.1.b,"Decanters; Separators, Florentine flasks, hydrocyclones, filters and centrifuges; Machines, equipment and installations for liquid distillation and rectification processes; Machines, equipment and installations for heating, cooling and condensation processes; Machines, equipment and installations for evaporation, drying and crystallization: b) highly corrosive environment",6,10
+asset_category_2_1_6_1_2,2.1.6.1.2,"Machines, equipment and installations for gas system separation processes; Machines, equipment and installations for absorption and extraction processes; Machines, equipment and installations for chemical and electrochemical reactions:",,
+asset_category_2_1_6_1_2_a,2.1.6.1.2.a,"Machines, equipment and installations for gas system separation processes; Machines, equipment and installations for absorption and extraction processes; Machines, equipment and installations for chemical and electrochemical reactions: a) neutral or slightly corrosive environment",8,12
+asset_category_2_1_6_1_2_b,2.1.6.1.2.b,"Machines, equipment and installations for gas system separation processes; Machines, equipment and installations for absorption and extraction processes; Machines, equipment and installations for chemical and electrochemical reactions: b) highly corrosive environment",5,9
+asset_category_2_1_6_2,2.1.6.2,"Machines, equipment and installations specific to the inorganic chemical industry.",,
+asset_category_2_1_6_2_1,2.1.6.2.1,"Specific machines, equipment and installations for production of sulphuric acid and phosphate fertilizers, ammonia, nitric acid and nitrogen fertilizers. Machines, equipment and installations specific to soda production; Machines, equipment and installations specific to production of carbide, oxygen, powders and explosives. Other specific machines, equipment and installations for the inorganic chemical industry.",8,12
+asset_category_2_1_6_2_2,2.1.6.2.2,"Machines, equipment and installations specific to production of chlorine and its compounds.",4,8
+asset_category_2_1_6_3,2.1.6.3,"Machines, equipment and installations specific to the organic chemical industry (excluding crude oil processing).",,
+asset_category_2_1_6_3_1,2.1.6.3.1,"Machines, equipment and installations specific to production of artificial fibres and yarns. Latex coagulation vessels, moulding presses, automatic baling machines and rubber test specimen casting machines. Specialized machines, equipment and installations for making rubber products (tyres, gaskets, hoses, etc.)",9,15
+asset_category_2_1_6_3_2,2.1.6.3.2,"Carbon black granulators. Butane dehydrogenation reactors; polymerizers. Specialized machines, equipment and installations for making plastic products. Specialized machines, equipment and installations for production of medicines.",8,12
+asset_category_2_1_6_3_3,2.1.6.3.3,"Installations for preparing solutions, in closed circuit, in glass vessels and quartz vessels for filtration.",2,4
+asset_category_2_1_6_3_4,2.1.6.3.4,"Other machines, equipment and installations for the organic chemical industry.",9,15
+asset_category_2_1_6_4,2.1.6.4,"Machines, equipment and installations specific to crude oil processing, except:",9,15
+asset_category_2_1_6_4_1,2.1.6.4.1,- fractional distillation columns and inert gas generators; - propane and butane vessels;,12,18
+asset_category_2_1_6_4_2,2.1.6.4.2,"- units for hydraulic coke cutting, catalyst regenerators and humidifiers: columns for SO(2) recovery from raffinate and sulphur dioxide solvent columns and tar incinerators;",7,11
+asset_category_2_1_6_5,2.1.6.5,"Machines, equipment and installations specific to production of soap, detergents and candles.",8,12
+asset_category_2_1_6_6,2.1.6.6,"Other machines, equipment and installations not found in class 2.1.6.",8,12
+asset_category_2_1_7,2.1.7,"Machines, equipment and installations for production of building and refractory materials.",,
+asset_category_2_1_7_1,2.1.7.1,"Machines, equipment and installations for shaping products, except:",9,15
+asset_category_2_1_7_1_1,2.1.7.1.1,- press shaping machines; - roll shaping machines; - vibropresses and sleepers for concrete blocks.,8,12
+asset_category_2_1_7_2,2.1.7.2,"Machines, equipment and installations for drying products. Machines, equipment and installations for curing products",12,18
+asset_category_2_1_7_3,2.1.7.3,"Machines, equipment and installations for firing products, except:",16,24
+asset_category_2_1_7_3_1,2.1.7.3.1,- electric furnaces for production of electro-corundum and silicon carbide as well as for enamel firing.,11,17
+asset_category_2_1_7_4,2.1.7.4,"Machines, equipment and installations for servicing dryers and kilns. Specific machines and installations for production of cement, lime and gypsum. Specific machines and installations for manufacturing asbestos-cement products. Specific machines, equipment and installations for production of waterproofing materials (roofing felt, etc). Specific machines and installations for production of thermal insulation materials (mineral wool, glass fibre wool and felt). Specific machines and installations for production of technical sealing gaskets. Specific machines and installations for production of cork washers, insulating boards and stoppers. Specific machines and installations for extraction and processing of marble and natural and artificial building stone. Specific machines, equipment and installations for product packaging. Specific machines and installations for precast concrete, sand-lime bricks and cement tiles, except:",12,18
+asset_category_2_1_7_4_1,2.1.7.4.1,"- metal and concrete moulds, heaters; - vertical cassettes.",4,6
+asset_category_2_1_7_4_2,2.1.7.4.2,- moulds for concrete pipes.,8,12
+asset_category_2_1_7_5,2.1.7.5,"Other machines, equipment and installations not found in class 2.1.7.",12,18
+asset_category_2_1_8,2.1.8,"Machines, equipment and installations for forestry, logging and wood processing",,
+asset_category_2_1_8_1,2.1.8.1,"Debarking, splitting, chipping and shredding machines. Lathes and copying machines, Saws, except:",8,12
+asset_category_2_1_8_1_1,2.1.8.1.1,- portable chain saws,2,3
+asset_category_2_1_8_2,2.1.8.2,"Planing, milling, drilling and mortising machines, except:",8,12
+asset_category_2_1_8_2_1,2.1.8.2.1,"- portable planing, milling, drilling and mortising machines.",2,4
+asset_category_2_1_8_3,2.1.8.3,"Sanding, polishing machines, combined machines, unit-construction machines, except:",8,12
+asset_category_2_1_8_3_1,2.1.8.3.1,- portable sanding and polishing machines.,2,4
+asset_category_2_1_8_4,2.1.8.4,"Machine tools for wood cutting and bending machines; splicing and assembly units; specific presses for the wood industry; machines, equipment and installations for preparing and applying adhesives and lacquers, except:",8,12
+asset_category_2_1_8_4_1,2.1.8.4.1,"- portable cutting and joining machines using staples, nails, clips.",2,4
+asset_category_2_1_8_5,2.1.8.5,"Machines, equipment and installations for drying, steaming and heat treatment, except:",9,15
+asset_category_2_1_8_5_1,2.1.8.5.1,- machines and installations for steaming and boiling wood.,4,6
+asset_category_2_1_8_6,2.1.8.6,"Machines, equipment and installations specific to wood processing production lines.",9,15
+asset_category_2_1_8_7,2.1.8.7,"Machines, equipment and installations for forestry.",5,9
+asset_category_2_1_8_8,2.1.8.8,"Other machines, equipment and installations not found in class 2.1.8.",8,12
+asset_category_2_1_9,2.1.9,"Machines, equipment and installations for the pulp and paper industry",,
+asset_category_2_1_9_1,2.1.9.1,"Machines, equipment and installations for pulp manufacturing, except:",10,16
+asset_category_2_1_9_1_1,2.1.9.1.1,- wooden washing vats.,5,9
+asset_category_2_1_9_2,2.1.9.2,"Machines and installations for manufacturing paper, cardboard and pasteboard. Machines and equipment for impregnating and finishing paper and cardboard. Equipment for harvesting and baling reed, except:",8,12
+asset_category_2_1_9_2_1,2.1.9.2.1,- special tractors for reed harvesting; - reed harvesters.,5,9
+asset_category_2_1_9_3,2.1.9.3,Machines and equipment for paper goods and paper processing.,10,16
+asset_category_2_1_9_4,2.1.9.4,"Other machines, equipment and installations not found in class 2.1.9.",8,12
+asset_category_2_1_10,2.1.10,"Machines, equipment and installations for production of glass, porcelain and faience",,
+asset_category_2_1_10_1,2.1.10.1,"Furnaces for producing glass melt and treating glass products; glass forming and processing machines, except:",11,17
+asset_category_2_1_10_1_1,2.1.10.1.1,"- pot melting furnaces; glass bending and tempering furnaces; - machines for making laboratory glassware, graduating machines, wired glass breaking machines, glass tube straightening machines, thermometer sealing machines, cullet washing machines, washer parts for glass drawing machines; - ceramic material forming machines; - machines and installations for finishing and decorating glass and fine ceramic products.",9,15
+asset_category_2_1_10_2,2.1.10.2,"Cylinder packing machines, filter cloth washing and wringing machines, slip dosing installations, etc,",11,17
+asset_category_2_1_10_3,2.1.10.3,"Other machines, equipment and installations not found in class 2.1.10.",9,15
+asset_category_2_1_11,2.1.11,"Machines, equipment and installations for the textile industry",,
+asset_category_2_1_11_1,2.1.11.1,"Machines for primary processing of natural fibres. Machines, equipment and installations for primary processing of wool fibres and hair. Machines for preliminary processing of fibre waste and rags. Machines and installations in cotton spinning mills.",8,14
+asset_category_2_1_11_2,2.1.11.2,"Machines, equipment and installations in natural silk spinning mills. Machines, equipment and installations in bast fibre spinning mills and wool spinning mills. Machines and equipment for yarn preparation. Machines, equipment and installations for producing nonwoven textiles and electro-plush. Machines for preparation for treatments and finishing. Machines, apparatus and installations for dyeing and printing textiles.",8,12
+asset_category_2_1_11_3,2.1.11.3,"Bleaching machines and installations. Machines and installations for wet treatments without dyes. Textile wringing and drying machines. Machines and installations for sizing and special finishing of textiles; for inspecting, trimming and packing. Weaving looms.",8,14
+asset_category_2_1_11_4,2.1.11.4,"Knitting machines; braiding, crocheting and knotting machines.",6,10
+asset_category_2_1_11_5,2.1.11.5,"Other machines, equipment and installations not found in class 2.1.11.",8,12
+asset_category_2_1_12,2.1.12,"Machines, equipment and installations for the garment industry",8,12
+asset_category_2_1_13,2.1.13,"Machines, equipment and installations for the leather, fur and footwear industry",,
+asset_category_2_1_13_1,2.1.13.1,"Machines, equipment and installations for producing artificial soles. Machines, equipment and installations for making footwear from leather and leather substitutes. Machines, equipment and installations for making rubber footwear; for making: gloves, furs, leather goods and technical leather articles.",8,12
+asset_category_2_1_13_2,2.1.13.2,"Machines, equipment and installations for tanneries, except:",8,14
+asset_category_2_1_13_2_1,2.1.13.2.1,"- soaking, liming, pre-tanning, tanning and bleaching tanks.",16,24
+asset_category_2_1_13_2_2,2.1.13.2.2,"- paddles for soaking, liming, deliming, bating, pickling, tanning and tawing and drums for soaking, liming, deliming, bating, pickling, tanning, dyeing, retanning, fatliquoring, milling, etc; helical liming and tanning units.",12,18
+asset_category_2_1_13_3,2.1.13.3,"Other machines, equipment and installations not found in class 2.1.13.",9,15
+asset_category_2_1_14,2.1.14,"Machines, equipment and installations for the food industry",,
+asset_category_2_1_14_1,2.1.14.1,"Machines, equipment and installations for slaughterhouses and production of meat products.",8,14
+asset_category_2_1_14_2,2.1.14.2,"Machines, equipment and installations for milk and dairy products.",8,12
+asset_category_2_1_14_3,2.1.14.3,"Machines, equipment and installations for production of vegetable oils and margarine; bakery and production of pasta and biscuits. Machines, equipment and installations for production of spirits, starch, glucose, dextrin and compressed yeast. Machines and installations for production of plum brandy, natural brandies, other distilled and carbonated beverages, essences and vinegar.",9,15
+asset_category_2_1_14_4,2.1.14.4,"Machines, equipment and installations for food packaging. Machines, equipment and installations for production of canned vegetables and fine foods. Common machines, equipment and installations for the food industry.",8,12
+asset_category_2_1_14_5,2.1.14.5,"Machines, equipment and installations for milling.",13,21
+asset_category_2_1_14_6,2.1.14.6,"Machines, equipment and installations for sugar production.",14,22
+asset_category_2_1_14_7,2.1.14.7,"Machines, equipment and installations for production of confectionery. Machines, equipment and installations for wine production. Machines, equipment and installations for beer production. Machines, equipment and installations for processing tobacco and tobacco products.",12,18
+asset_category_2_1_14_8,2.1.14.8,Household inventory in the food industry.,6,10
+asset_category_2_1_14_9,2.1.14.9,"Other machines, equipment and installations not found in class 2.1.14.",9,15
+asset_category_2_1_15,2.1.15,"Machines, equipment and installations for the printing industry",8,14
+asset_category_2_1_16,2.1.16,Power machines and energy equipment,,
+asset_category_2_1_16_1,2.1.16.1,"Generating machines, except:",22,34
+asset_category_2_1_16_1_1,2.1.16.1.1,"- coal dust preparation installations, feed water treatment installations, slag and ash collection and removal installations;",16,24
+asset_category_2_1_16_1_2,2.1.16.1.2,- electricity generators,,
+asset_category_2_1_16_1_2_1,2.1.16.1.2.1,"- direct current, alternating current generators; frequency generators",12,18
+asset_category_2_1_16_1_2_2,2.1.16.1.2.2,- stationary generating sets,9,15
+asset_category_2_1_16_1_2_3,2.1.16.1.2.3,"- mobile generating sets, mobile welding sets",6,10
+asset_category_2_1_16_2,2.1.16.2,Prime movers,,
+asset_category_2_1_16_2_1,2.1.16.2.1,- direct current and alternating current electric motors;,12,18
+asset_category_2_1_16_2_2,2.1.16.2.2,"- steam turbines, gas turbines;",12,22
+asset_category_2_1_16_2_3,2.1.16.2.3,- hydraulic turbines;,12,22
+asset_category_2_1_16_2_4,2.1.16.2.4,- stationary internal combustion piston engines;,6,10
+asset_category_2_1_16_2_5,2.1.16.2.5,- wind turbines,16,24
+asset_category_2_1_16_3,2.1.16.3,"Transformers, rectifiers, converters, accumulators and compensators.",,
+asset_category_2_1_16_3_1,2.1.16.3.1,"- transformers and autotransformers, except:",16,24
+asset_category_2_1_16_3_1_1,2.1.16.3.1.1,- welding transformers and autotransformers.,8,12
+asset_category_2_1_16_3_1_2,2.1.16.3.1.2,- portable electric welding machines.,4,6
+asset_category_2_1_16_3_2,2.1.16.3.2,"- rectifier installations; - converter installations, except:",12,18
+asset_category_2_1_16_3_2_1,2.1.16.3.2.1,- mobile starting units,4,8
+asset_category_2_1_16_3_3,2.1.16.3.3,- accumulator batteries; reactive power compensation installations;,8,12
+asset_category_2_1_16_3_4,2.1.16.3.4,"- accumulator batteries for telecommunications,",5,9
+asset_category_2_1_16_4,2.1.16.4,Compressors and vacuum pumps,,
+asset_category_2_1_16_4_1,2.1.16.4.1,- stationary piston compressors.,8,12
+asset_category_2_1_16_4_2,2.1.16.4.2,- mobile piston compressors.,4,8
+asset_category_2_1_16_4_3,2.1.16.4.3,"- stationary rotary, screw, rotary piston, liquid ring rotary and centrifugal compressors.",9,15
+asset_category_2_1_16_4_4,2.1.16.4.4,"- mobile rotary, screw, rotary piston, liquid ring rotary and centrifugal compressors.",4,8
+asset_category_2_1_16_4_5,2.1.16.4.5,- vacuum pumps.,8,12
+asset_category_2_1_16_5,2.1.16.5,"Switchgear for electrical stations and transformer substations. Equipment for thermal, electric and nuclear power plants.",8,30
+asset_category_2_1_16_6,2.1.16.6,"Other machines, equipment and installations not found in class 12.1.16.",12,18
+asset_category_2_1_17,2.1.17,"Common machines, equipment and installations operating independently",,
+asset_category_2_1_17_1,2.1.17.1,Pumps and apparatus for conveying liquids,,
+asset_category_2_1_17_1_1,2.1.17.1.1,"- centrifugal pumps, except:",8,12
+asset_category_2_1_17_1_1_1,2.1.17.1.1.1,- for slightly corrosive liquids;,5,9
+asset_category_2_1_17_1_1_2,2.1.17.1.1.2,- for liquids with corrosive or abrasive action,4,6
+asset_category_2_1_17_1_1_3,2.1.17.1.1.3,- for crude oil.,3,5
+asset_category_2_1_17_1_2,2.1.17.1.2,- axial pumps; - injection pumps; - gear pumps; - apparatus and devices for conveying liquids.,8,12
+asset_category_2_1_17_1_3,2.1.17.1.3,- piston pumps:,,
+asset_category_2_1_17_1_3_1,2.1.17.1.3.1,- for non-corrosive liquids;,6,10
+asset_category_2_1_17_1_3_2,2.1.17.1.3.2,- for liquids with abrasive and corrosive action;,4,8
+asset_category_2_1_17_1_3_3,2.1.17.1.3.3,- for crude oil extraction.,2,4
+asset_category_2_1_17_1_4,2.1.17.1.4,"- plunger pumps, diaphragm pumps and screw pumps, except:",6,10
+asset_category_2_1_17_1_4_1,2.1.17.1.4.1,- downhole progressive cavity pumps for crude oil extraction.,2,4
+asset_category_2_1_17_2,2.1.17.2,"Common machines and equipment for mechanical processing of soils, ores and other raw materials; Crushers, delumpers and disintegrators; Screens and sieves; Other machines and equipment (dewatering wheels, separating grates, classifiers); Balancing machines; Mills, except:",6,10
+asset_category_2_1_17_2_1,2.1.17.2.1,- mills in the cement industry.,12,18
+asset_category_2_1_17_3,2.1.17.3,"Fans, unit air heaters and wall-mounted or floor-standing micro heating plants, except:",6,10
+asset_category_2_1_17_3_1,2.1.17.3.1,- air conditioning units.,4,6
+asset_category_2_1_17_4,2.1.17.4,"Storage means (tanks, cisterns, bunkers, industrial cylinders, etc.) included in the process flow:",,
+asset_category_2_1_17_4_a,2.1.17.4.a,"Storage means (tanks, cisterns, bunkers, industrial cylinders, etc.) included in the process flow: a) neutral or slightly corrosive environment",16,24
+asset_category_2_1_17_4_b,2.1.17.4.b,"Storage means (tanks, cisterns, bunkers, industrial cylinders, etc.) included in the process flow: b) highly corrosive environment",9,15
+asset_category_2_1_17_5,2.1.17.5,Mixers and homogenizers,,
+asset_category_2_1_17_5_a,2.1.17.5.a,Mixers and homogenizers a) neutral or slightly corrosive environment,12,18
+asset_category_2_1_17_5_b,2.1.17.5.b,Mixers and homogenizers b) highly corrosive environment,8,12
+asset_category_2_1_17_6,2.1.17.6,Machines and installations for the refrigeration industry.,9,15
+asset_category_2_1_17_7,2.1.17.7,"Other machines, equipment and installations not found in class 2.1.17.",8,12
+asset_category_2_1_18,2.1.18,Equipment specific to graphite electrode production.,12,18
+asset_category_2_1_19,2.1.19,"Specialized tools, devices, instruments and tool kits used in industry.",2,4
+asset_category_2_1_20,2.1.20,Construction machines and equipment,,
+asset_category_2_1_20_1,2.1.20.1,"Machines and equipment for excavation and site preparation. Scrapers, graders, bulldozers, backhoe loaders, trenchers, pit diggers and rippers. Excavators under 150 kW, except:",4,8
+asset_category_2_1_20_1_1,2.1.20.1.1,- excavators over 150 kW.,6,10
+asset_category_2_1_20_2,2.1.20.2,"Machines and equipment for foundation works, rock works and tunnelling; Full-face boring installations; Mechanical rams and pile extractors; Equipment for underwater works and pile drilling and casting machines, except:",4,8
+asset_category_2_1_20_2_1,2.1.20.2.1,- pile drivers.,6,10
+asset_category_2_1_20_2_2,2.1.20.2.2,- pneumatic hammers.,2,4
+asset_category_2_1_20_2_3,2.1.20.2.3,- tunnelling shields.,3,5
+asset_category_2_1_20_3,2.1.20.3,"Machines, equipment and installations for preparation, transport and placing of concrete and mortar, except:",6,10
+asset_category_2_1_20_3_1,2.1.20.3.1,"- concrete mixers and mixing machines, truck mixers, concrete pumps and truck-mounted concrete pumps;",4,8
+asset_category_2_1_20_3_2,2.1.20.3.2,- concrete batching plants;,6,10
+asset_category_2_1_20_3_3,2.1.20.3.3,"- internal and external vibrators for concrete compaction,",3,5
+asset_category_2_1_20_4,2.1.20.4,"Machines, equipment and installations for masonry, plastering, finishing, insulation and building services works, except:",4,8
+asset_category_2_1_20_4_1,2.1.20.4.1,"- portable power tools (electric, pneumatic, hydraulic);",2,4
+asset_category_2_1_20_5,2.1.20.5,"Machines, equipment and installations for hydrotechnical works, except:",12,18
+asset_category_2_1_20_5_1,2.1.20.5.1,- dredgers;,12,18
+asset_category_2_1_20_5_2,2.1.20.5.2,- floating grabs;,9,15
+asset_category_2_1_20_5_3,2.1.20.5.3,"- elevators,",4,8
+asset_category_2_1_20_6,2.1.20.6,"Machines, equipment and installations for road construction and repair, except:",6,10
+asset_category_2_1_20_6_1,2.1.20.6.1,"- towed and self-propelled vibratory and combined compactors, asphalt cutters, vibrating plates and mechanical rammers.",3,5
+asset_category_2_1_20_7,2.1.20.7,"Machines, equipment and installations for railway construction and repair, except:",6,10
+asset_category_2_1_20_7_1,2.1.20.7.1,- vibratory tamping hammers;,3,5
+asset_category_2_1_20_7_2,2.1.20.7.2,- tamping machines;,5,9
+asset_category_2_1_20_7_3,2.1.20.7.3,- rail straightening and bending equipment;,6,10
+asset_category_2_1_20_7_4,2.1.20.7.4,- rail laying and welding machines;,6,10
+asset_category_2_1_20_7_5,2.1.20.7.5,"- track laying machines, track measuring and inspection equipment and joint grinding machines.",6,10
+asset_category_2_1_20_8,2.1.20.8,Machines for making concrete reinforcement.,4,8
+asset_category_2_1_20_9,2.1.20.9,Machines and equipment for trunk pipeline and power transmission line works.,4,8
+asset_category_2_1_20_10,2.1.20.10,"Tools, devices and instruments used in construction.",2,4
+asset_category_2_1_20_11,2.1.20.11,"Other machines, equipment and installations not found in class 2.1.20.",6,10
+asset_category_2_1_21,2.1.21,"Machines, equipment and installations for agriculture",,
+asset_category_2_1_21_1,2.1.21.1,Soil tillage machines and equipment.,,
+asset_category_2_1_21_1_1,2.1.21.1.1,"- agricultural tractors; - fertilizer application machines, apparatus and devices for crop treatment (spraying, dusting).",4,8
+asset_category_2_1_21_1_2,2.1.21.1.2,"- irrigation equipment and installations; - machines for harvesting, threshing, cleaning, sorting and treating seeds, gathering and baling hay and straw; - machines and equipment for working and cultivating land, except:",8,12
+asset_category_2_1_21_1_2_1,2.1.21.1.2.1,"- harrows, smoothers and levellers;",5,9
+asset_category_2_1_21_2,2.1.21.2,"Machines, installations and equipment for animal husbandry. Machines, installations and equipment for feed preparation. Machines, installations and equipment for watering, feed distribution and manure removal. Machines, installations and equipment for harvesting animal products. Machines, installations and equipment for beekeeping. Machines, installations and equipment for incubation and poultry farming. Machines, installations and equipment for veterinary disinfection.",8,12
+asset_category_2_1_21_3,2.1.21.3,"Machines, installations and equipment for vegetable growing, viticulture and fruit growing.",8,12
+asset_category_2_1_21_4,2.1.21.4,"Machines, installations and equipment for biogas production.",12,20
+asset_category_2_1_21_5,2.1.21.5,"Tools, devices and instruments used in agriculture.",2,4
+asset_category_2_1_21_6,2.1.21.6,"Other machines, equipment and installations not found in class 2.1.21.",6,10
+asset_category_2_1_22,2.1.22,"Machines, equipment and installations for transport and telecommunications",,
+asset_category_2_1_22_1,2.1.22.1,"Machines, equipment and installations for rail transport.",,
+asset_category_2_1_22_1_1,2.1.22.1.1,"- machines, equipment and installations for maintenance of tracks, locomotives and wagons;",8,12
+asset_category_2_1_22_1_2,2.1.22.1.2,"- special installations for traffic safety and increasing operating capacity in stations, marshalling yards and running railway lines (switch position control installations, centralized traffic control installations, automatic line signalling); - railway telecommunication installations.",16,24
+asset_category_2_1_22_1_3,2.1.22.1.3,"- machines, equipment and installations used in the commercial system; - equipment for wood impregnation and fireproofing.",11,17
+asset_category_2_1_22_2,2.1.22.2,"Machines, equipment and installations for maintenance of road transport vehicles.",9,15
+asset_category_2_1_22_3,2.1.22.3,"Machines, equipment and installations for ship maintenance, waterway and lake upkeep.",,
+asset_category_2_1_22_3_1,2.1.22.3.1,- metal diving boats;,8,14
+asset_category_2_1_22_3_2,2.1.22.3.2,- air pumps for divers;,4,6
+asset_category_2_1_22_3_3,2.1.22.3.3,- sea and river pontoons; - floating docks; dry docks;,20,30
+asset_category_2_1_22_3_4,2.1.22.3.4,"- machines, equipment and installations for waterway and lake upkeep; - installations for ship maintenance and repair.",16,24
+asset_category_2_1_22_3_5,2.1.22.3.5,- floating power plants; fire-fighting vessels; floating dormitories on ships or river barges.,16,24
+asset_category_2_1_22_4,2.1.22.4,"Machines, equipment and installations for operation, maintenance, protection and servicing of aircraft and air traffic.",8,12
+asset_category_2_1_22_5,2.1.22.5,"Machines, equipment and installations for post, press and telecommunications (telephony, telegraphy), except:",9,15
+asset_category_2_1_22_5_1,2.1.22.5.1,- automatic (telephone and telegraph) analogue public exchanges;,12,18
+asset_category_2_1_22_5_2,2.1.22.5.2,- automatic (telephone and telegraph) analogue exchanges for institutions.,8,12
+asset_category_2_1_22_5_3,2.1.22.5.3,"- digital telecommunication equipment and related installations (power supply, air conditioning).",5,9
+asset_category_2_1_22_6,2.1.22.6,"Machines, apparatus and installations for radio, television and satellite telecommunications, mobile telephony, except:",5,9
+asset_category_2_1_22_6_1,2.1.22.6.1,"- transmitting stations, transmitters, translators and exciters, radio relays; - antennas;",9,15
+asset_category_2_1_22_6_2,2.1.22.6.2,"- radio stations, mobile radiotelephones, mobile radio relay frames; - professional wideband traffic receivers; - satellite telecommunication equipment;",8,12
+asset_category_2_1_22_6_3,2.1.22.6.3,- feeder transformers for video and audio control monitors; - video and audio control monitors;,4,8
+asset_category_2_1_22_6_4,2.1.22.6.4,- mobile telephony receivers.,2,4
+asset_category_2_1_22_7,2.1.22.7,"Equipment, machines and apparatus for radio and television studios, except:",4,8
+asset_category_2_1_22_7_1,2.1.22.7.1,- auxiliary equipment for signal control and monitoring.,9,15
+asset_category_2_1_22_8,2.1.22.8,"Tools, devices and instruments for transport and telecommunications.",3,5
+asset_category_2_1_22_9,2.1.22.9,"Other machines, equipment and installations not found in class 2.1.22.",8,12
+asset_category_2_1_23,2.1.23,"Machines, equipment and installations for the circulation of goods",,
+asset_category_2_1_23_1,2.1.23.1,Food preparation machines.,5,9
+asset_category_2_1_23_2,2.1.23.2,"Dishwashers and cutlery washers. Cabinets for drying and warming dishes and cutlery. Machines, equipment and installations for preserving and selling food preparations and beverages. Self-service lines for public catering.",8,12
+asset_category_2_1_23_3,2.1.23.3,"Machines and equipment for cooking food, except:",6,10
+asset_category_2_1_23_3_1,2.1.23.3.1,- stockpots.,5,9
+asset_category_2_1_23_4,2.1.23.4,"Commercial vending machines and semi-automatic machines. Mechanical, electrical, electronic gambling machines, billiard tables, etc.",5,9
+asset_category_2_1_23_5,2.1.23.5,"Tools, devices, instruments for the circulation of goods, containers and transcontainers.",4,8
+asset_category_2_1_23_6,2.1.23.6,"Other machines, equipment and installations not found in class 2.1.23.",5,9
+asset_category_2_1_24,2.1.24,"Machines, equipment and installations for municipal services and laundries.",,
+asset_category_2_1_24_1,2.1.24.1,Machines for laundries and dry cleaners.,6,10
+asset_category_2_1_24_2,2.1.24.2,"Machines, equipment and installations for sanitation and green space maintenance.",6,10
+asset_category_2_1_24_3,2.1.24.3,"Fire-fighting machines, equipment and installations, except:",8,12
+asset_category_2_1_24_3_1,2.1.24.3.1,- warning and signalling control panels.,12,18
+asset_category_2_1_24_4,2.1.24.4,"Equipment and installations for water supply, drinking water treatment and wastewater treatment, except:",19,29
+asset_category_2_1_24_4_1,2.1.24.4.1,- chlorination apparatus.,5,9
+asset_category_2_1_24_4_2,2.1.24.4.2,- scraper bridges.,24,36
+asset_category_2_1_24_5,2.1.24.5,"Machines, equipment and installations for household waste treatment.",8,12
+asset_category_2_1_24_6,2.1.24.6,"Containers for household waste storage, except:",6,10
+asset_category_2_1_24_6_1,2.1.24.6.1,- ecological landfills.,4,6
+asset_category_2_1_24_7,2.1.24.7,"Other machines, equipment and installations not found in class 2.1.24.",12,18
+asset_category_2_1_25,2.1.25,"Machines, equipment and installations for health care.",,
+asset_category_2_1_25_1,2.1.25.1,"Apparatus and instruments for ophthalmology, for otorhinolaryngology. Apparatus and instruments for dentistry. Apparatus and installations for physiotherapy. Laboratory apparatus and installations for medical analyses. Equipment, installations and apparatus for health care (sterilization, disinfection, disinsection)",8,12
+asset_category_2_1_25_2,2.1.25.2,"Apparatus and instruments for diagnosis, surgery, anaesthesia and resuscitation, except:",8,12
+asset_category_2_1_25_2_1,2.1.25.2.1,- high-technology apparatus; - blood pressure measuring apparatus.,4,8
+asset_category_2_1_25_3,2.1.25.3,"Apparatus, instruments, equipment and installations for radiology.",9,15
+asset_category_2_1_25_4,2.1.25.4,"Other machines, equipment and installations not found in class 2.1.25.",8,12
+asset_category_2_1_26,2.1.26,"Other machines, equipment and installations.",,
+asset_category_2_1_26_1,2.1.26.1,"Machines, apparatus and installations for film production and cinema projection, except:",8,12
+asset_category_2_1_26_1_1,2.1.26.1.1,"- electronic flash lamps, projectors and distribution boxes.",4,8
+asset_category_2_1_26_2,2.1.26.2,"Photographic machines, equipment and installations; equipment for theatre stages, clubs and cinemas, except:",9,15
+asset_category_2_1_26_2_1,2.1.26.2.1,"- curtains, stages;",12,18
+asset_category_2_1_26_2_2,2.1.26.2.2,- demountable metal stages.,6,10
+asset_category_2_1_26_3,2.1.26.3,"Musical instruments and automatic musical instruments, except:",8,12
+asset_category_2_1_26_3_1,2.1.26.3.1,- classical organ with electric action.,40,60
+asset_category_2_1_26_4,2.1.26.4,"Machines, equipment and installations for producing phonograph records.",6,10
+asset_category_2_1_26_5,2.1.26.5,"Machines and equipment for hydrometry. Machines and equipment for barber shops, hairdressing and beauty salons, except:",9,15
+asset_category_2_1_26_5_1,2.1.26.5.1,"- barber, beauty and hairdressing tools and instruments.",4,8
+asset_category_2_1_27,2.1.27,Production accessories.,4,8
+asset_category_2_1_28,2.1.28,"Other technological equipment (machines, equipment and working installations) not found in subgroup 2.1.",8,12
+asset_category_2_2,2.2,"Measuring, control and regulating apparatus and installations",,
+asset_category_2_2_1,2.2.1,"Apparatus and installations for measuring geometric, mechanical and acoustic quantities.",,
+asset_category_2_2_1_1,2.2.1.1,"Apparatus, instruments and installations for measuring geometric quantities. Apparatus and installations for measuring mechanical and acoustic quantities, except:",8,12
+asset_category_2_2_1_1_1,2.2.1.1.1,- weighbridges for vehicles and wagons.,12,18
+asset_category_2_2_1_1_2,2.2.1.1.2,- weighing and marking apparatus.,4,6
+asset_category_2_2_1_1_3,2.2.1.1.3,"- dosers, flow meters, meters for liquids and gases.",4,8
+asset_category_2_2_1_2,2.2.1.2,"Other apparatus and installations for measuring geometric, mechanical and acoustic quantities not found in class 2.2.1.",8,12
+asset_category_2_2_2,2.2.2,"Apparatus and installations for measuring time, frequency and kinematic quantities.",,
+asset_category_2_2_2_1,2.2.2.1,Mechanical and electromechanical standard apparatus and installations for measuring time; chronographs and time recorders; signal clocks; installations for checking chronometers; frequency standards.,9,15
+asset_category_2_2_2_2,2.2.2.2,"Measuring bridges, frequency comparators and analysers; installations for checking frequency meters and apparatus for measuring frequency deviation, except:",8,12
+asset_category_2_2_2_2_1,2.2.2.2.1,- portable apparatus.,4,6
+asset_category_2_2_2_3,2.2.2.3,"Other apparatus and installations for measuring time, frequency and kinematic quantities not found in class 2.2.2.",8,12
+asset_category_2_2_3,2.2.3,"Apparatus and installations for measuring electrical, electromagnetic and radiometric quantities.",,
+asset_category_2_2_3_1,2.2.3.1,Weston cells; portable apparatus.,4,6
+asset_category_2_2_3_2,2.2.3.2,"Other apparatus and installations for measuring electrical, electromagnetic and radiometric quantities not found in class 2.2.3.",8,12
+asset_category_2_2_4,2.2.4,Apparatus and installations for measuring thermal and photometric quantities.,,
+asset_category_2_2_4_1,2.2.4.1,"Glass and quartz thermometers; bimetallic and manometric; resistance thermometers and thermocouples. Standard lamps for temperature and colour, and luxmeters.",4,6
+asset_category_2_2_4_2,2.2.4.2,Meters for hot water and thermal energy.,4,8
+asset_category_2_2_4_3,2.2.4.3,Other apparatus and installations for measuring thermal and photometric quantities not found in class 2.2.4.,8,12
+asset_category_2_2_5,2.2.5,"Apparatus and installations for measuring analytical quantities (material, structure and composition); apparatus and installations for testing materials, elements and products.",,
+asset_category_2_2_5_1,2.2.5.1,"Hydraulic presses, seismic test platforms, equipment for high-power and high-voltage electrical testing.",24,36
+asset_category_2_2_5_2,2.2.5.2,"Other apparatus and installations for measuring analytical quantities (material, structure and composition); apparatus and installations for testing materials, elements and products not found in class 2.2.5.",8,12
+asset_category_2_2_6,2.2.6,Laboratory equipment and accessories,,
+asset_category_2_2_6_1,2.2.6.1,Laboratory equipment and accessories made of glass.,4,6
+asset_category_2_2_6_2,2.2.6.2,Other laboratory equipment and accessories not found in class 2.2.6.,8,12
+asset_category_2_2_7,2.2.7,Apparatus and installations for scientific research.,4,6
+asset_category_2_2_8,2.2.8,"Installations for automatic control and regulation of technological processes, for signalling and telemetry.",8,12
+asset_category_2_2_9,2.2.9,"Electronic computers and peripheral equipment. Cash registers, control and invoicing machines and apparatus.",2,4
+asset_category_2_2_10,2.2.10,"Other measuring, control and regulating apparatus and installations not found in subgroup 2.2.",8,12
+asset_category_2_3,2.3,Means of transport,,
+asset_category_2_3_1,2.3.1,Rail means of transport.,,
+asset_category_2_3_1_1,2.3.1.1,"Standard gauge locomotives, shunting locomotives and railcars. Standard gauge freight and passenger wagons. Narrow or broad gauge locomotives, shunting locomotives and railcars. Narrow gauge freight and passenger wagons.",12,18
+asset_category_2_3_1_2,2.3.1.2,Locomotives and shunting locomotives for mining transport. Narrow gauge mine cars for underground mining transport.,6,10
+asset_category_2_3_1_3,2.3.1.3,Rail quadricycles and tricycles and standard or narrow gauge trolleys.,12,18
+asset_category_2_3_1_4,2.3.1.4,Other rail means of transport not found in class 2.3.1.,9,15
+asset_category_2_3_2,2.3.2,Road means of transport,,
+asset_category_2_3_2_1,2.3.2.1,Means of transport for persons.,,
+asset_category_2_3_2_1_1,2.3.2.1.1,"- passenger cars, except:",4,6
+asset_category_2_3_2_1_1_1,2.3.2.1.1.1,- taxis;,3,5
+asset_category_2_3_2_1_2,2.3.2.1.2,- minibuses;,4,8
+asset_category_2_3_2_1_3,2.3.2.1.3,"- buses, except:",5,9
+asset_category_2_3_2_1_3_1,2.3.2.1.3.1,- buses for urban transport;,4,8
+asset_category_2_3_2_1_4,2.3.2.1.4,- motorcycles and bicycles.,3,5
+asset_category_2_3_2_2,2.3.2.2,Road means of transport for goods.,,
+asset_category_2_3_2_2_1,2.3.2.2.1,"- fixed-platform trucks and light trucks, vans, box vans and panel vans with capacity up to 4.5t exclusive.",4,6
+asset_category_2_3_2_2_2,2.3.2.2.2,"- fixed-platform trucks, panel vans and box vans with capacity of 4.5 t and over;",4,8
+asset_category_2_3_2_2_3,2.3.2.2.3,- tipper trucks and dumpers; - tank trucks; - insulated trucks and refrigerated trucks.,4,6
+asset_category_2_3_2_2_4,2.3.2.2.4,- road tractors and semi-trailer tractors.,4,8
+asset_category_2_3_2_2_5,2.3.2.2.5,- wheeled and crawler tractors.,4,6
+asset_category_2_3_2_2_6,2.3.2.2.6,"- fixed or tipping platform trailers and single-axle trailers. - trailers: tank, insulated and refrigerated. - semi-trailers: platform, van, tank, insulated and refrigerated; transcontainer carriers. - trailers and semi-trailers for specific purposes.",4,6
+asset_category_2_3_2_2_7,2.3.2.2.7,- low-bed trailers for heavy loads (trailers).,5,9
+asset_category_2_3_2_2_8,2.3.2.2.8,- motorcycles and tricycles for goods transport.,3,5
+asset_category_2_3_2_2_9,2.3.2.2.9,- special-purpose motor vehicles:,,
+asset_category_2_3_2_2_9_1,2.3.2.2.9.1,"- truck-mounted towers, truck-mounted telescopic platforms, mobile workshops and tow trucks,",4,8
+asset_category_2_3_2_2_9_2,2.3.2.2.9.2,- vehicles for transporting powdery materials; - vehicles with log winch.,4,6
+asset_category_2_3_2_2_9_3,2.3.2.2.9.3,- other special-purpose motor vehicles,5,9
+asset_category_2_3_2_3,2.3.2.3,Other road means of transport not found in class 2.3.2.,4,8
+asset_category_2_3_3,2.3.3,Naval means of transport,,
+asset_category_2_3_3_1,2.3.3.1,"Sea-going passenger ships, long-haul and coastal. Sea-going mixed passenger and cargo ships. Sea-going ships for bulk cargo (ore carriers) and petroleum products (tankers). Sea-going line towing tugs for transport. Sea-going technical and special ships. Sea-going harbour tugs. Sea-going storage ships; tankers: bunkering, drinking water and mixed. Sea-going yachts. River passenger ships. Self-propelled river ships for transport of various goods. River ferries, lighters and barges for dry goods; non-propelled metal-hulled river scows for reed. River ferries, lighters and fish-well boats for fish production and transport. Fishing-weir pontoons, with two metal floats and wooden platform. River crossing vessels (river ferries, with or without propulsion, for vehicles and passengers; cable-guided river floating bridges). River technical and special vessels; auxiliary and service vessels. River vessels, yachts and recreational launches.",16,24
+asset_category_2_3_3_2,2.3.3.2,"Sea-going lighters, except:",16,24
+asset_category_2_3_3_2_1,2.3.3.2.1,- wooden.,9,15
+asset_category_2_3_3_3,2.3.3.3,"Sea-going fishing vessels, except:",16,24
+asset_category_2_3_3_3_1,2.3.3.3.1,- wooden-hulled fishing boats.,9,15
+asset_category_2_3_3_3_2,2.3.3.3.2,- metal-hulled fishing boats. - wooden-hulled cutters for fish production and transport.,14,22
+asset_category_2_3_3_4,2.3.3.4,Floating dock.,16,24
+asset_category_2_3_3_5,2.3.3.5,"Sea-going passenger launches. Sea-going launches. Non-propelled river vessels for transport of various goods (lighters, scows, flats, barges, tankers). River propeller tugs and pushers.",14,22
+asset_category_2_3_3_6,2.3.3.6,Sea-going pilot boats.,12,18
+asset_category_2_3_3_7,2.3.3.7,"Sea-going auxiliary craft, sea boats and sea-going sports and recreational craft:",,
+asset_category_2_3_3_7_1,2.3.3.7.1,- wooden-hulled.,9,15
+asset_category_2_3_3_7_2,2.3.3.7.2,- metal-hulled.,14,22
+asset_category_2_3_3_8,2.3.3.8,"River recreational craft (recreational boats, recreational canoes, gigs, sandolins and pedal boats). River and fishing craft (fishing-net lighters, fish-well boats, feeding boats, prams and seine boats).",8,14
+asset_category_2_3_3_9,2.3.3.9,"River auxiliary general-service and sports craft, except:",8,14
+asset_category_2_3_3_9_1,2.3.3.9.1,- with metallic hull.,12,18
+asset_category_2_3_3_10,2.3.3.10,Fishing boats.,6,10
+asset_category_2_3_3_11,2.3.3.11,Other naval means of transport not found in class 2.3.3.,12,18
+asset_category_2_3_4,2.3.4,Air means of transport.,,
+asset_category_2_3_4_1,2.3.4.1,"Aircraft for passenger, cargo and mixed transport.",14,22
+asset_category_2_3_4_2,2.3.4.2,"Special-purpose aircraft: spreading chemical fertilizers, insecticides-fungicides in agricultural and forestry works, medical.",4,8
+asset_category_2_3_4_3,2.3.4.3,"Helicopters for passenger, cargo or special-purpose transport (fertilizer spreading, assembly, etc).",4,8
+asset_category_2_3_4_4,2.3.4.4,Other air means of transport not found in class 2.3.4.,8,12
+asset_category_2_3_5,2.3.5,Specific means for urban passenger transport.,,
+asset_category_2_3_5_1,2.3.5.1,Urban electric rail transport means.,11,17
+asset_category_2_3_5_2,2.3.5.2,Urban electric transport means on tyres (trolleybuses).,6,10
+asset_category_2_3_5_3,2.3.5.3,Other specific means for urban passenger transport not found in class 2.3.5.,8,12
+asset_category_2_3_6,2.3.6,Conveying and lifting equipment and installations,,
+asset_category_2_3_6_1,2.3.6.1,"Lifting mechanisms (jacks, winches etc). Various and special cranes, except:",6,10
+asset_category_2_3_6_1_1,2.3.6.1.1,- floating cranes.,16,24
+asset_category_2_3_6_1_2,2.3.6.1.2,- railway cranes and transcontainer cranes.,12,18
+asset_category_2_3_6_2,2.3.6.2,"Slewing cranes; gantry cranes with platform and overhead travelling cranes, except:",9,15
+asset_category_2_3_6_2_1,2.3.6.2.1,"- stationary, fixed, column slewing cranes, electrically driven tower cranes.",8,12
+asset_category_2_3_6_2_2,2.3.6.2.2,"- mobile cranes on tyres and crawlers, truck-mounted cranes.",6,10
+asset_category_2_3_6_3,2.3.6.3,Lifts:,,
+asset_category_2_3_6_3_1,2.3.6.3.1,- for materials and persons for construction works; goods lifts.,5,9
+asset_category_2_3_6_3_2,2.3.6.3.2,- passenger lifts for buildings.,8,12
+asset_category_2_3_6_3_3,2.3.6.3.3,- for materials and persons for mining works,12,18
+asset_category_2_3_6_4,2.3.6.4,"Conveyors and pneumatic conveying installations, except:",8,12
+asset_category_2_3_6_4_1,2.3.6.4.1,"- belt and apron conveyors; chain (cable), claw, roller, overhead and traction chain, carrying conveyors; bucket conveyors and conveyor systems used in industry for processing, assembly and erection operations.",7,11
+asset_category_2_3_6_4_2,2.3.6.4.2,- mobile belt conveyors.,5,9
+asset_category_2_3_6_4_3,2.3.6.4.3,- screw and scraper conveyors.,3,5
+asset_category_2_3_6_4_4,2.3.6.4.4,- chutes and slides; hydraulic conveying installations.,8,14
+asset_category_2_3_6_5,2.3.6.5,"Elevators, escalators and feeders.",8,12
+asset_category_2_3_6_6,2.3.6.6,"Loaders, pushers and tippers, except:",6,10
+asset_category_2_3_6_6_1,2.3.6.6.1,- single-bucket front loaders.,4,8
+asset_category_2_3_6_7,2.3.6.7,Turntables for turning locomotives.,16,24
+asset_category_2_3_6_8,2.3.6.8,"Other conveying and lifting equipment, installations and machinery, not found in class 2.3.6., except:",8,12
+asset_category_2_3_6_8_1,2.3.6.8.1,- electric and engine forklifts.,4,8
+asset_category_2_3_7,2.3.7,Animal-drawn means of transport.,4,6
+asset_category_2_4,2.4,Animals and plantations,,
+asset_category_2_4_1,2.4.1,Animals.,,
+asset_category_2_4_1_1,2.4.1.1,Breeding and draught horses. Donkeys and mules.,8,12
+asset_category_2_4_1_2,2.4.1.2,Draught oxen and buffaloes; dairy cows and breeding bulls.,5,9
+asset_category_2_4_1_3,2.4.1.3,"Sheep, goats and pigs for breeding.",4,6
+asset_category_2_4_1_4,2.4.1.4,Breeding poultry.,2,4
+asset_category_2_4_1_5,2.4.1.5,Guard and hunting dogs,4,8
+asset_category_2_4_1_6,2.4.1.6,Other animals not included in class 2.4.1.,4,6
+asset_category_2_4_2,2.4.2,Plantations.,,
+asset_category_2_4_2_1,2.4.2.1,"Plantations of apple, pear, plum, quince, mulberry, almond, chestnut trees",16,24
+asset_category_2_4_2_2,2.4.2.2,"Plantations of cherry, sour cherry, peach, hazelnut and apricot trees",9,15
+asset_category_2_4_2_3,2.4.2.3,Walnut plantations,24,36
+asset_category_2_4_2_4,2.4.2.4,"Plantations of gooseberries, currants and jam roses",6,10
+asset_category_2_4_2_5,2.4.2.5,"Plantations of raspberries and other shrubs and subshrubs (blackberries, strawberries etc).",4,6
+asset_category_2_4_2_6,2.4.2.6,Grapevine plantations:,,
+asset_category_2_4_2_6_1,2.4.2.6.1,- grafted (noble) vines and vine rootstock.,16,24
+asset_category_2_4_2_6_2,2.4.2.6.2,"- indigenous vines, hybrid vines, direct producers.",12,18
+asset_category_2_4_2_7,2.4.2.7,Hop plantations.,13,21
+asset_category_2_4_2_8,2.4.2.8,Plantations for land protection and consolidation:,,
+asset_category_2_4_2_8_1,2.4.2.8.1,- deciduous and coniferous.,50,70
+asset_category_2_4_2_8_2,2.4.2.8.2,"- poplars, acacias and willows.",24,36
+asset_category_2_4_2_9,2.4.2.9,Osier beds.,5,9
+asset_category_2_4_2_10,2.4.2.10,Other plantations not found in class 2.4.2.,16,24
+asset_category_2_5,2.5,"Other technical installations, means of transport, animals and plantations not found in group 2",20,30
+asset_category_3,3,"Furniture, office equipment, systems for the protection of human and material values and other tangible assets",,
+asset_category_3_1,3.1,Furniture.,,
+asset_category_3_1_1,3.1.1,"Furniture (including commercial and hotel furniture), except:",9,15
+asset_category_3_1_1_1,3.1.1.1,- commercial display furniture of wood and plastic with light metal structure.,3,5
+asset_category_3_1_2,3.1.2,"Signs, panels and illuminated advertisements.",2,4
+asset_category_3_1_3,3.1.3,"Paintings, engravings, interior decorations, other than those registered in the national cultural heritage.",8,12
+asset_category_3_1_4,3.1.4,"Household inventory: precious metal cutlery, carpets, mirrors, chandeliers, etc.",8,12
+asset_category_3_1_5,3.1.5,"Household appliances; radio receivers, televisions, video equipment, washing machines, dishwashers, refrigerators, vacuum cleaners, etc.",4,6
+asset_category_3_1_6,3.1.6,Other furniture not found in group 3.1.,6,10
+asset_category_3_2,3.2,Office equipment,,
+asset_category_3_2_1,3.2.1,"Typewriters, franking machines, dictating and playback machines, drawing apparatus, heliographs, copying and duplicating machines, projectors, microfilm readers etc.",4,6
+asset_category_3_2_2,3.2.2,"Office telecommunication apparatus: telephone sets, telefax machines, telex machines, radio control installations, paging devices etc.",3,5
+asset_category_3_2_3,3.2.3,Money counting and identification machines.,2,4
+asset_category_3_2_4,3.2.4,Other office equipment not found in subgroup 3.2.,3,5
+asset_category_3_3,3.3,Systems for the protection of human and material values,,
+asset_category_3_3_1,3.3.1,"Mechanical protection equipment - grilles, grates, armoured doors, security doors, security windows and panels (burglar-resistant, vandal-resistant, bullet-resistant).",16,24
+asset_category_3_3_2,3.3.2,"Storage units for valuables and data carriers (cash boxes, safes, fireproof cabinets etc).",16,24
+asset_category_3_3_3,3.3.3,"Bank automated machines, ATMs.",8,12
+asset_category_3_3_4,3.3.4,"Fire protection systems (detection and actuation elements, signalling and actuation control panels etc).",12,18
+asset_category_3_3_5,3.3.5,"Systems for identification and access control, surveillance and intrusion alarm.",8,12
+asset_category_3_3_6,3.3.6,Other systems for the protection of human and material values not found in subgroup 3.3.,12,18
+asset_category_3_4,3.4,Other tangible assets not found in those specified in group 3.,8,15
