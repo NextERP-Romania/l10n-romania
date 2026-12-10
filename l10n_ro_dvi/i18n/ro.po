@@ -654,6 +654,16 @@ msgstr "DVI"
 #. module: l10n_ro_dvi
 #. odoo-python
 #: code:addons/l10n_ro_dvi/models/l10n_ro_account_dvi.py:0
+msgid ""
+"The reception of the goods on DVI %(dvi)s is not processed yet. Validate the reception first, then post the DVI.\n"
+"Purchase orders without a validated reception: %(orders)s"
+msgstr ""
+"Recepția mărfii de pe DVI-ul %(dvi)s nu este procesată încă. Validați întâi recepția, apoi postați DVI-ul.\n"
+"Comenzi de achiziție fără recepție validată: %(orders)s"
+
+#. module: l10n_ro_dvi
+#. odoo-python
+#: code:addons/l10n_ro_dvi/models/l10n_ro_account_dvi.py:0
 msgid "Set the customs broker on DVI %s."
 msgstr ""
 

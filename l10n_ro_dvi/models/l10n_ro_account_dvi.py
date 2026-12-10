@@ -601,6 +601,7 @@ class AccountInvoiceDVI(models.Model):
             )
 
         self._check_customs_partner()
+        self._check_receptions_done()
         values = self.prepare_dvi_landed_cost_values()
         landed_cost = self.env["stock.landed.cost"].create(values)
         action = self.env.ref("stock_landed_costs.action_stock_landed_cost")
@@ -625,6 +626,25 @@ class AccountInvoiceDVI(models.Model):
             | self.customs_commission_account_id
             | self.customs_vat_account_id
         )
+
+    def _check_receptions_done(self):
+        """The DVI is booked as a landed cost on the receptions: they have to
+        be validated first, or the cost stays in draft with no transfer."""
+        self.ensure_one()
+        orders = self.line_ids.invoice_line_id.purchase_line_id.order_id
+        pending = orders.filtered(
+            lambda o: not o.picking_ids.filtered(lambda p: p.state == "done")
+        )
+        if not orders or pending:
+            raise UserError(
+                self.env._(
+                    "The reception of the goods on DVI %(dvi)s is not processed "
+                    "yet. Validate the reception first, then post the DVI.\n"
+                    "Purchase orders without a validated reception: %(orders)s",
+                    dvi=self.name,
+                    orders=", ".join(pending.mapped("name")) or "-",
+                )
+            )
 
     def _check_customs_partner(self):
         self.ensure_one()
