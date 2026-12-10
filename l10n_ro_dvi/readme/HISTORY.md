@@ -3,6 +3,9 @@
 - A DVI can no longer be posted before the reception of its goods. Its landed
   cost would stay in draft with no transfer and never reach the reception;
   posting now stops with a message to validate the reception first.
+- The DVI has its own receptions, proposed from the purchase orders of its
+  invoices and editable: the goods declared in customs can be booked on a
+  reception other than the one of the invoice.
 
 ## 19.0.0.10.0 (2026-11-23)
 
