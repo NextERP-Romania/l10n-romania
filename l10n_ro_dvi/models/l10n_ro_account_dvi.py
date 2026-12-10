@@ -160,7 +160,10 @@ class AccountInvoiceDVI(models.Model):
     invoice_ids = fields.Many2many(
         "account.move",
         string="Invoices",
-        required=True,
+        help="Purchase invoices of the goods declared in customs. Leave empty "
+        "when the goods are not bought (processing for a foreign partner): "
+        "the lines are then loaded from the receptions and their customs "
+        "value written by hand.",
         domain=[("move_type", "in", ["in_invoice", "in_refund"])],
     )
     picking_ids = fields.Many2many(
@@ -650,6 +653,36 @@ class AccountInvoiceDVI(models.Model):
             | self.customs_vat_account_id
         )
 
+    def action_load_reception_lines(self):
+        """Lines for a DVI without invoices: one per product received on its
+        receptions, with the quantity received; the customs value is written
+        by hand from the customs declaration."""
+        for dvi in self:
+            if dvi.state != "draft":
+                continue
+            known = dvi.line_ids.product_id
+            quantities = {}
+            for move in dvi.picking_ids.move_ids.filtered(
+                lambda m: m.state != "cancel" and m.product_id not in known
+            ):
+                quantities.setdefault(move.product_id, 0.0)
+                quantities[move.product_id] += move.product_uom._compute_quantity(
+                    move.quantity or move.product_uom_qty, move.product_id.uom_id
+                )
+            dvi.line_ids = [
+                (
+                    0,
+                    0,
+                    {
+                        "product_id": product.id,
+                        "name": product.display_name,
+                        "product_uom_id": product.uom_id.id,
+                        "line_qty": qty,
+                    },
+                )
+                for product, qty in quantities.items()
+            ]
+
     def _check_receptions_done(self):
         """The DVI is booked as a landed cost on its receptions: they have to
         be validated first, or the cost stays in draft with no transfer."""
@@ -802,10 +835,22 @@ class AccountDVILine(models.Model):
         readonly=True,
         check_company=True,
     )
-    name = fields.Char(related="invoice_line_id.name", readonly=True)
-    product_id = fields.Many2one(related="invoice_line_id.product_id", readonly=True)
+    name = fields.Char(
+        compute="_compute_from_invoice_line", store=True, readonly=False
+    )
+    product_id = fields.Many2one(
+        "product.product",
+        compute="_compute_from_invoice_line",
+        store=True,
+        readonly=False,
+        check_company=True,
+    )
     product_uom_id = fields.Many2one(
-        related="invoice_line_id.product_uom_id", readonly=True
+        "uom.uom", compute="_compute_from_invoice_line", store=True, readonly=False
+    )
+    customs_value = fields.Float(
+        help="Value declared in customs for the whole line, in the customs "
+        "currency. Used for lines without an invoice line.",
     )
     price_unit = fields.Float(related="invoice_line_id.price_unit", readonly=True)
     qty = fields.Float(related="invoice_line_id.quantity", readonly=True)
@@ -827,10 +872,21 @@ class AccountDVILine(models.Model):
     base_amount = fields.Float(compute="_compute_base_vat_amount")
     vat_amount = fields.Float(string="VAT Amount", compute="_compute_base_vat_amount")
 
-    @api.depends("invoice_line_id.product_id")
+    @api.depends("invoice_line_id")
+    def _compute_from_invoice_line(self):
+        for line in self:
+            inv_line = line.invoice_line_id
+            if inv_line:
+                line.name = inv_line.name
+                line.product_id = inv_line.product_id
+                line.product_uom_id = inv_line.product_uom_id
+            elif not line.product_uom_id:
+                line.product_uom_id = line.product_id.uom_id
+
+    @api.depends("product_id")
     def _compute_hs_code(self):
         for line in self:
-            tmpl = line.invoice_line_id.product_id.product_tmpl_id
+            tmpl = line.product_id.product_tmpl_id
             code = False
             if "intrastat_code_id" in tmpl._fields and tmpl.intrastat_code_id:
                 code = tmpl.intrastat_code_id.code
@@ -840,6 +896,7 @@ class AccountDVILine(models.Model):
 
     @api.depends(
         "line_qty",
+        "customs_value",
         "invoice_line_id.balance",
         "invoice_line_id.amount_currency",
         "dvi_id.tax_id",
@@ -849,8 +906,11 @@ class AccountDVILine(models.Model):
     def _compute_base_vat_amount(self):
         for line in self:
             base_amount = vat_amount = 0
-            if line.qty:
+            if not line.invoice_line_id:
+                base_amount = line._get_customs_amount()
+            elif line.qty:
                 base_amount = line.line_qty / line.qty * line._get_customs_amount()
+            if base_amount:
                 if line.currency_id:
                     base_amount = line.currency_id.round(base_amount)
                 tax_values = line.dvi_id.tax_id.compute_all(base_amount)
@@ -868,6 +928,13 @@ class AccountDVILine(models.Model):
         self.ensure_one()
         inv_line = self.invoice_line_id
         dvi = self.dvi_id
+        if not inv_line:
+            foreign = (
+                dvi.customs_currency_id
+                and dvi.customs_currency_id != dvi.company_id.currency_id
+            )
+            rate = dvi.customs_currency_rate if foreign else 1.0
+            return self.customs_value * (rate or 1.0)
         if (
             dvi.customs_currency_rate
             and inv_line.currency_id
