@@ -668,7 +668,15 @@ class TestDVI(TestROStockCommon):
                 {
                     "partner_id": self.supplier_1.id,
                     "order_line": [
-                        (0, 0, {"product_id": self.product_fifo.id, "product_qty": 5, "price_unit": 100})
+                        (
+                            0,
+                            0,
+                            {
+                                "product_id": self.product_fifo.id,
+                                "product_qty": 5,
+                                "price_unit": 100,
+                            },
+                        )
                     ],
                 }
             )
