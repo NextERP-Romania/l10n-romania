@@ -663,7 +663,7 @@ class AccountInvoiceDVI(models.Model):
             known = dvi.line_ids.product_id
             quantities = {}
             for move in dvi.picking_ids.move_ids.filtered(
-                lambda m: m.state != "cancel" and m.product_id not in known
+                lambda m, known=known: m.state != "cancel" and m.product_id not in known
             ):
                 quantities.setdefault(move.product_id, 0.0)
                 quantities[move.product_id] += move.product_uom._compute_quantity(
@@ -835,9 +835,7 @@ class AccountDVILine(models.Model):
         readonly=True,
         check_company=True,
     )
-    name = fields.Char(
-        compute="_compute_from_invoice_line", store=True, readonly=False
-    )
+    name = fields.Char(compute="_compute_from_invoice_line", store=True, readonly=False)
     product_id = fields.Many2one(
         "product.product",
         compute="_compute_from_invoice_line",
