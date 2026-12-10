@@ -85,6 +85,14 @@ and VAT per code, to check them against the DVI.
 Changelog
 =========
 
+19.0.0.12.3 (2026-12-10)
+------------------------
+
+- A DVI can no longer be posted before the reception of its goods. Its
+  landed cost would stay in draft with no transfer and never reach the
+  reception; posting now stops with a message to validate the reception
+  first.
+
 19.0.0.10.0 (2026-11-23)
 ------------------------
 

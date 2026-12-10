@@ -2,7 +2,8 @@
 # Copyright (C) 2022 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html)
 
-from odoo.exceptions import ValidationError
+from odoo import fields
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
 
 from odoo.addons.l10n_ro_stock_account.tests.common import TestROStockCommon
@@ -209,6 +210,7 @@ class TestDVI(TestROStockCommon):
         dvi.customs_commission_value = 50
         dvi.vat_price_difference = 10  # positive amount
         dvi.vat_price_difference_product_id = self.vat_product_id
+        dvi.invoice_ids.add(purchase.invoice_ids)
         dvi = dvi.save()
         dvi.button_post()
 
@@ -269,6 +271,7 @@ class TestDVI(TestROStockCommon):
         dvi.customs_commission_value = 50
         dvi.vat_price_difference = -10  # negative amount
         dvi.vat_price_difference_product_id = self.vat_product_id
+        dvi.invoice_ids.add(purchase.invoice_ids)
         dvi = dvi.save()
         dvi.button_post()
 
@@ -379,6 +382,7 @@ class TestDVI(TestROStockCommon):
         dvi.customs_commission_value = 50
         dvi.vat_price_difference = -10
         dvi.vat_price_difference_product_id = self.vat_product_id
+        dvi.invoice_ids.add(purchase.invoice_ids)
         dvi = dvi.save()
         with self.assertRaises(
             ValidationError,
@@ -413,6 +417,7 @@ class TestDVI(TestROStockCommon):
         dvi.vat_price_difference_product_id = self.vat_product_id
         dvi.customs_duty_product_id.categ_id.property_account_expense_categ_id = False
         dvi.customs_duty_product_id.property_account_expense_id = False
+        dvi.invoice_ids.add(purchase.invoice_ids)
         dvi = dvi.save()
         # the price difference is credited on the customs VAT account of the
         # DVI; without it, it falls back to the product account
@@ -605,3 +610,50 @@ class TestDVI(TestROStockCommon):
             line.line_qty = line.qty
         self.assertIn("22030001", dvi.hs_code_summary)
         self.assertNotIn("(no NC code)", dvi.hs_code_summary)
+
+    def test_dvi_requires_done_reception(self):
+        """A DVI posted before the reception would leave its landed cost in
+        draft with no transfer: posting is refused until the goods are in."""
+        # Invoiced on ordered quantities: the bill arrives before the goods.
+        self.product_fifo.purchase_method = "purchase"
+        po = self.env["purchase.order"].create(
+            {
+                "partner_id": self.supplier_1.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product_fifo.id,
+                            "product_qty": 5,
+                            "price_unit": 100,
+                        },
+                    )
+                ],
+            }
+        )
+        po.button_confirm()
+        po.action_create_invoice()
+        invoice = po.invoice_ids
+        invoice.invoice_date = invoice.date or fields.Date.today()
+        invoice.action_post()
+        dvi = Form(self.env["l10n.ro.account.dvi"])
+        dvi.name = "DVI before reception"
+        dvi.tax_id = self.tax_id[:1]
+        dvi.journal_id = self.journal_id
+        dvi.customs_duty_value = 100
+        dvi.invoice_ids.add(invoice)
+        dvi = dvi.save()
+        self.assertTrue(dvi.line_ids)
+        with self.assertRaisesRegex(UserError, "not processed yet"):
+            dvi.button_post()
+        self.assertEqual(dvi.state, "draft")
+        self.assertFalse(dvi.landed_cost_ids)
+
+        picking = po.picking_ids
+        picking.move_ids._set_quantity_done(5)
+        picking.move_ids.picked = True
+        picking.button_validate()
+        dvi.button_post()
+        self.assertEqual(dvi.state, "posted")
+        self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)
