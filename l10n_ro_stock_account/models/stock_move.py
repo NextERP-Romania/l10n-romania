@@ -73,6 +73,25 @@ class StockMove(models.Model):
         string="Romania - Transfer Valuation Account",
     )
 
+    l10n_ro_unit_value = fields.Float(
+        string="Unit Value",
+        compute="_compute_l10n_ro_unit_value",
+        store=True,
+        digits="Product Price",
+        help="What one unit of the move stands at in the books, in the "
+        "currency of the company: the cost it came in at, additional costs "
+        "included, or the cost it went out at. Unlike the unit price, it "
+        "follows the valuation.",
+    )
+
+    @api.depends("value", "quantity", "product_uom", "product_id.uom_id")
+    def _compute_l10n_ro_unit_value(self):
+        for move in self:
+            qty = move.product_uom._compute_quantity(
+                move.quantity, move.product_id.uom_id, round=False
+            )
+            move.l10n_ro_unit_value = abs(move.value) / qty if qty else 0.0
+
     @api.depends("product_id", "account_move_id")
     def _compute_account(self):
         for move in self.filtered(lambda m: m.is_l10n_ro_record):
