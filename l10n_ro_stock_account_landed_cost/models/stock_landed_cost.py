@@ -158,8 +158,15 @@ class StockLandedCost(models.Model):
         move_qty = move._get_valued_qty()
         if not move_qty:
             return dest_vals_list
+        # Round on the running total, not on each share: rounding every share
+        # on its own leaves the cents in between unassigned (4 x 90.235 gives
+        # 4 x 90.24 = 360.96 for 360.94), and _check_sum then refuses the
+        # landed cost.
+        done_qty = given = 0.0
         for dest_move, quantity in self._get_l10n_ro_move_next_steps(move):
-            share = currency.round(amount * quantity / move_qty)
+            done_qty += quantity
+            share = currency.round(amount * done_qty / move_qty) - given
+            given += share
             if currency.is_zero(share):
                 continue
             dest_vals_list.append(
