@@ -1,3 +1,10 @@
+## 19.0.1.24.0 (2026-12-11)
+
+- **Unit Value** on the stock move: what one unit stands at in the books, in the
+  company currency -- the cost it came in at, additional costs included, or the
+  cost it went out at. It follows the valuation, unlike the unit price, and is
+  shown in the move list and form to stock managers.
+
 ## 19.0.1.23.1 (2026-12-10)
 
 - **A sale delivered on notice in several pickings leaves nothing on 418.** Each

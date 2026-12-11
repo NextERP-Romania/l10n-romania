@@ -328,3 +328,8 @@ msgstr "din care"
 
 #~ msgid "x"
 #~ msgstr "x"
+
+#. module: l10n_ro_stock_picking_valued_report
+#: model_terms:ir.ui.view,arch_db:l10n_ro_stock_picking_valued_report.report_delivery_document
+msgid "<strong>Final Unit Price</strong>"
+msgstr "<strong>Preț unitar final</strong>"
