@@ -144,6 +144,9 @@
                             <th class="text-end" name="th_nir_charges">
                                 <strong>Additional Charges</strong>
                             </th>
+                            <th class="text-end" name="th_nir_price_final">
+                                <strong>Final Unit Price</strong>
+                            </th>
                             <th class="text-end" name="th_nir_subtotal">
                                 <strong>Subtotal</strong>
                             </th>
@@ -181,6 +184,9 @@
                             <td class="text-end" name="td_nir_charges">
                                 <span t-out="nir_num(line['additional_charges'])" />
                             </td>
+                            <td class="text-end" name="td_nir_price_final">
+                                <span t-out="nir_num(line['price_unit_final'], 4)" />
+                            </td>
                             <td class="text-end" name="td_nir_subtotal">
                                 <span t-out="nir_num(line['subtotal'])" />
                             </td>
@@ -214,6 +220,7 @@
                                     t-out="nir_num(sum(line['additional_charges'] for line in nir_lines))"
                                 />
                             </td>
+                            <td name="tf_nir_price_final" />
                             <td class="text-end" name="tf_nir_subtotal">
                                 <strong
                                     t-out="nir_num(sum(line['subtotal'] for line in nir_lines))"

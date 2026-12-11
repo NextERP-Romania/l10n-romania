@@ -97,6 +97,77 @@ class TestNirReport(TestStockPickingValued):
         self.assertAlmostEqual(line["packages"], 20.0, places=2)
         self.assertAlmostEqual(line["weight"], 10.0, places=2)
 
+    def _receive_purchase(self, qty, price, currency):
+        order = self.env["purchase.order"].create(
+            {
+                "partner_id": self.supplier_1.id,
+                "currency_id": currency.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product.id,
+                            "product_qty": qty,
+                            "price_unit": price,
+                            "tax_ids": [(5, 0, 0)],
+                        },
+                    )
+                ],
+            }
+        )
+        order.button_confirm()
+        picking = order.picking_ids
+        for move in picking.move_ids:
+            move._set_quantity_done(qty)
+            move.picked = True
+        picking.button_validate()
+        return picking
+
+    def test_nir_of_a_foreign_purchase_is_in_company_currency(self):
+        company = self.env.company
+        picking = self._receive_purchase(10, 4.0, self.eur)
+        expected = self.eur._convert(
+            4.0, company.currency_id, company, picking.date_done or picking.date
+        )
+        line = picking._l10n_ro_nir_report_lines()[0]
+        self.assertEqual(line["currency"], company.currency_id)
+        self.assertAlmostEqual(line["price_unit"], expected, places=2)
+        self.assertAlmostEqual(line["purchase_value"], expected * 10, places=2)
+        # what the move entered the books at, unit by unit
+        self.assertAlmostEqual(picking.move_ids.l10n_ro_unit_value, expected, places=2)
+
+    def test_nir_final_price_takes_the_additional_costs(self):
+        picking = self._receive_purchase(10, 2.0, self.env.company.currency_id)
+        line = picking._l10n_ro_nir_report_lines()[0]
+        self.assertAlmostEqual(line["price_unit_final"], 2.0, places=2)
+        cost = self.env["stock.landed.cost"].create(
+            {
+                "picking_ids": [(6, 0, picking.ids)],
+                "account_journal_id": self.stock_journal.id,
+                "cost_lines": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.landed_cost.id,
+                            "name": "Transport",
+                            "split_method": "by_quantity",
+                            "price_unit": 5.0,
+                        },
+                    )
+                ],
+            }
+        )
+        cost.compute_landed_cost()
+        cost.button_validate()
+        picking.move_ids.invalidate_recordset()
+        picking.move_line_ids.invalidate_recordset()
+        line = picking._l10n_ro_nir_report_lines()[0]
+        self.assertAlmostEqual(line["price_unit"], 2.0, places=2)
+        self.assertAlmostEqual(line["price_unit_final"], 2.5, places=2)
+        self.assertAlmostEqual(picking.move_ids.l10n_ro_unit_value, 2.5, places=2)
+
     def test_nir_renders_in_shared_slip(self):
         """The NIR prints through the shared delivery slip, with a single
         clean title and the twelve-column table."""

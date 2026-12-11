@@ -706,3 +706,19 @@ msgstr ""
 
 #~ msgid "Invoice Line"
 #~ msgstr "Linie factură"
+
+#. module: l10n_ro_stock_account
+#: model:ir.model.fields,field_description:l10n_ro_stock_account.field_stock_move__l10n_ro_unit_value
+msgid "Unit Value"
+msgstr "Valoare unitară"
+
+#. module: l10n_ro_stock_account
+#: model:ir.model.fields,help:l10n_ro_stock_account.field_stock_move__l10n_ro_unit_value
+msgid ""
+"What one unit of the move stands at in the books, in the currency of the "
+"company: the cost it came in at, additional costs included, or the cost it "
+"went out at. Unlike the unit price, it follows the valuation."
+msgstr ""
+"Valoarea unei unități a mișcării în contabilitate, în moneda companiei: "
+"costul cu care a intrat, inclusiv costurile suplimentare, sau costul cu care "
+"a ieșit. Spre deosebire de prețul unitar, urmează evaluarea."
