@@ -195,3 +195,55 @@ class TestLandedCostUom(TestROStockCommon):
         self.assertAlmostEqual(
             sum(distributed.mapped("additional_landed_cost")), 20.0, places=2
         )
+
+    def test_distribution_rounding_over_several_deliveries(self):
+        """360.94 spread over 4 single-unit deliveries is 90.235 each: the
+        shares must add up to the cost, or the validation is refused."""
+        receipt = self._receive(4, self.uom_unit, 10.0)
+        for _i in range(4):
+            self._deliver(1, self.uom_unit)
+        cost = self._create_landed_cost(receipt, 360.94)
+        distributed = (
+            cost.valuation_adjustment_lines.l10n_ro_distributed_valuation_lines
+        )
+        self.assertEqual(len(distributed), 4)
+        self.assertAlmostEqual(
+            sum(distributed.mapped("additional_landed_cost")), 360.94, places=2
+        )
+        self.assertTrue(cost._check_sum())
+
+    def test_price_difference_rounding_over_several_deliveries(self):
+        """Same split for a cost kept off the receipt (price difference):
+        the check compares the shares with the consumed part of the cost."""
+        receipt = self._receive(4, self.uom_unit, 100.0)
+        for _i in range(4):
+            self._deliver(1, self.uom_unit)
+        cost = self.env["stock.landed.cost"].create(
+            {
+                "picking_ids": [(6, 0, receipt.ids)],
+                "account_journal_id": self.stock_journal.id,
+                "l10n_ro_only_on_distributed_lines": True,
+                "cost_lines": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.landed_cost.id,
+                            "name": "Price difference",
+                            "split_method": "by_quantity",
+                            "price_unit": -360.94,
+                        },
+                    )
+                ],
+            }
+        )
+        cost.compute_landed_cost()
+        self.assertTrue(cost.l10n_ro_only_on_distributed_lines)
+        distributed = (
+            cost.valuation_adjustment_lines.l10n_ro_distributed_valuation_lines
+        )
+        self.assertAlmostEqual(
+            sum(distributed.mapped("additional_landed_cost")), -360.94, places=2
+        )
+        cost.button_validate()
+        self.assertEqual(cost.state, "done")
