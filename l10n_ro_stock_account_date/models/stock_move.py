@@ -50,10 +50,12 @@ class StockMove(models.Model):
                 new_date = self.date
             elif "raw_material_production_id" in self._fields:
                 production = self.raw_material_production_id or self.production_id
-                # the start of an order planned ahead is a plan, not the day
-                # the work was done: it is booked today
-                if production.date_start and production.date_start.date() <= now:
-                    new_date = production.date_start
+                # a production is booked on the day it ends; an end still ahead
+                # is a plan, not the day the work was done: it is booked today
+                if production.date_finished and production.date_finished.date() <= now:
+                    new_date = production.date_finished
+                elif production:
+                    new_date = now
             if not new_date:
                 new_date = now
         return new_date
