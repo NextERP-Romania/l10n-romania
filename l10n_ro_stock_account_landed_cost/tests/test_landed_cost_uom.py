@@ -247,3 +247,49 @@ class TestLandedCostUom(TestROStockCommon):
         )
         cost.button_validate()
         self.assertEqual(cost.state, "done")
+
+    def test_price_difference_delivered_receipt_still_counted_on_hand(self):
+        """The location holds stock no receipt accounts for (moved in by a
+        relocation), so ``remaining_qty``, rebuilt from the stock on hand,
+        shows the delivered receipt as still there: the check must take the
+        consumed quantity from the tracking, as the distribution does."""
+        receipt = self._receive(1, self.uom_unit, 10.0)
+        in_move = receipt.move_ids
+        delivery = self._deliver(1, self.uom_unit)
+        self.assertEqual(
+            in_move.l10n_ro_move_track_dest_ids.dest_move_id, delivery.move_ids
+        )
+        self.env["stock.quant"]._update_available_quantity(
+            self.product_box, self.location, 1.0
+        )
+        in_move.invalidate_recordset(["remaining_qty"])
+        self.assertAlmostEqual(in_move.remaining_qty, 1.0)
+        cost = self.env["stock.landed.cost"].create(
+            {
+                "picking_ids": [(6, 0, receipt.ids)],
+                "account_journal_id": self.stock_journal.id,
+                "l10n_ro_only_on_distributed_lines": True,
+                "cost_lines": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.landed_cost.id,
+                            "name": "Price difference",
+                            "split_method": "by_quantity",
+                            "price_unit": -3.85,
+                        },
+                    )
+                ],
+            }
+        )
+        cost.compute_landed_cost()
+        distributed = (
+            cost.valuation_adjustment_lines.l10n_ro_distributed_valuation_lines
+        )
+        self.assertEqual(distributed.move_id, delivery.move_ids)
+        self.assertAlmostEqual(
+            sum(distributed.mapped("additional_landed_cost")), -3.85, places=2
+        )
+        cost.button_validate()
+        self.assertEqual(cost.state, "done")

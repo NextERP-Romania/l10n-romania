@@ -66,10 +66,18 @@ class StockLandedCost(models.Model):
                 move_qty = line.quantity
                 if not move_qty:
                     continue
+                # The consumed quantity is what the tracking says left the
+                # move, the same source the distribution uses. Core's
+                # ``remaining_qty`` is rebuilt from the company-wide stock by
+                # stacking the latest receipts, so with stock in another
+                # warehouse it can show a delivered receipt as still on hand.
+                tracks = move.l10n_ro_move_track_dest_ids
+                if tracks:
+                    consumed_qty = sum(tracks.mapped("quantity"))
+                else:
+                    consumed_qty = move_qty - move.remaining_qty
                 lc_total += (
-                    (move_qty - move.remaining_qty)
-                    / move_qty
-                    * line.l10n_ro_not_distributed_amount
+                    consumed_qty / move_qty * line.l10n_ro_not_distributed_amount
                 )
                 # What leaves the move is what the first step after it took;
                 # the steps beyond carry that same amount further along the
