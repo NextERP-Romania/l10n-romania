@@ -314,6 +314,15 @@ class ProductProduct(models.Model):
             moves_domain &= Domain([("location_dest_id", "=", location.id)])
         if external_location:
             moves_domain &= Domain([("is_out", "=", True)])
+        elif location:
+            # A transfer into the location (a relocation included) puts the
+            # layers it took off the source on this location's stack.
+            moves_domain &= Domain([("is_in", "=", True)]) | Domain(
+                [
+                    ("l10n_ro_move_type", "=", "internal_transfer"),
+                    ("location_id", "!=", location.id),
+                ]
+            )
         else:
             moves_domain &= Domain([("is_in", "=", True)])
         # Base limit to 100 to avoid issue with other UoM than Unit

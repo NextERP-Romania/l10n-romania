@@ -13,6 +13,30 @@ class StockMove(models.Model):
     _name = "stock.move"
     _inherit = ["stock.move", "l10n.ro.mixin"]
 
+    def _l10n_ro_is_fifo_transfer(self):
+        """An internal transfer of a per-location FIFO product.
+
+        With FIFO per location every location keeps its own stack, so a
+        transfer - a relocation included - takes its layers off the source
+        stack like a delivery does, and puts them on the destination stack as
+        a new entry, dated and valued as the transfer.
+        """
+        self.ensure_one()
+        return (
+            self.company_id.fifo_per_location
+            and self.product_id.cost_method == "fifo"
+            and not self.product_id.lot_valuated
+            and self.l10n_ro_move_type == "internal_transfer"
+            and self.location_id != self.location_dest_id
+            and self.location_id._should_be_valued()
+            and self.location_dest_id._should_be_valued()
+        )
+
+    def _l10n_ro_is_fifo_stack_in(self):
+        """The move puts a layer on its destination's FIFO stack."""
+        self.ensure_one()
+        return self.is_in or self._l10n_ro_is_fifo_transfer()
+
     def _inverse_value_manual(self):
         if self.env.context.get("l10n_ro_fifo_value"):
             return super(StockMove, self.sudo())._inverse_value_manual()
@@ -148,11 +172,14 @@ class StockMove(models.Model):
             lambda move: move.company_id.fifo_per_location
             and move.product_id.cost_method == "fifo"
             and not move.product_id.lot_valuated
-            and move.product_uom != move.product_id.uom_id
+            and (
+                move.product_uom != move.product_id.uom_id
+                or move._l10n_ro_is_fifo_transfer()
+            )
         )
         res = super(StockMove, self - ro_fifo_moves)._compute_remaining_value()
         for move in ro_fifo_moves:
-            if not move.is_in:
+            if not move._l10n_ro_is_fifo_stack_in():
                 move.remaining_value = 0
                 continue
             valued_qty = move._get_valued_qty()
@@ -162,10 +189,15 @@ class StockMove(models.Model):
 
     def _action_done(self, cancel_backorder=False):
         ro_fifo_moves_out = self.filtered(
-            lambda m: m._is_out()
-            and m.product_id.cost_method == "fifo"
-            and m.company_id.fifo_per_location
-            and not m.product_id.lot_valuated
+            lambda m: (
+                (
+                    m._is_out()
+                    and m.product_id.cost_method == "fifo"
+                    and m.company_id.fifo_per_location
+                    and not m.product_id.lot_valuated
+                )
+                or m._l10n_ro_is_fifo_transfer()
+            )
             and m.product_uom.compare(m.quantity, 0) != 0
         )
         # The moves are done in two passes. Core ends each pass by moving
@@ -194,10 +226,13 @@ class StockMove(models.Model):
 
     def _set_value(self, correction_quantity=None):
         ro_fifo_out_moves = self.filtered(
-            lambda move: move.company_id.fifo_per_location
-            and move._is_out()
-            and move.product_id.cost_method == "fifo"
-            and not move.product_id.lot_valuated
+            lambda move: (
+                move.company_id.fifo_per_location
+                and move._is_out()
+                and move.product_id.cost_method == "fifo"
+                and not move.product_id.lot_valuated
+            )
+            or move._l10n_ro_is_fifo_transfer()
         )
         res = super(StockMove, self - ro_fifo_out_moves)._set_value(
             correction_quantity=correction_quantity
@@ -353,6 +388,13 @@ class StockMove(models.Model):
                 .with_context(location=move.location_id.ids)
                 ._run_fifo_layers(quantity_to_ship, location=move.location_id)
             )
+            if len(fifo_list) > 1 and move._l10n_ro_is_fifo_transfer():
+                # The moves of a transfer become layers on the destination,
+                # ordered by date then id. The move itself keeps the last
+                # layer processed and the split moves get higher ids, so the
+                # oldest layer is processed last: it stays on the move, and
+                # the split moves follow it in the order of the source stack.
+                fifo_list = fifo_list[1:] + fifo_list[:1]
             quantity = quantity_to_ship
             vals_before = len(fifo_split_vals_list)
             while uom.compare(quantity, 0) > 0 and fifo_list:

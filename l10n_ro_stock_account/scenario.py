@@ -189,7 +189,6 @@ class StockScenario:
                     values[key] = bool(float(values[key]))
         except Exception as e:
             _logger.debug("Error getting references from values: %(error)s", error=e)
-            pass
         return dict(values)
 
     def get_stock_quantity(self, values, step):
@@ -856,7 +855,6 @@ class StockScenario:
             _logger.warning(
                 "You need to provide the location source for stock operations"
             )
-            pass
         domain = [
             ("company_id", "=", self.env.company.id),
             ("default_location_src_id", "=", picking_values["location"].id),

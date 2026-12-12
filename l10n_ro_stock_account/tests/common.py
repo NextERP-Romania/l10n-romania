@@ -420,7 +420,7 @@ class TestROStockCommon(StockScenario, AccountTestInvoicingCommon):
                         "Value",
                         "Remain Qty",
                         "Price Unit",
-                        "Remain Value",  # noqa
+                        "Remain Value",
                     )
                     _logger.info("-" * 120)
                     for move in product_moves:
@@ -547,4 +547,4 @@ class TestROStockCommon(StockScenario, AccountTestInvoicingCommon):
                 ),
                 0,
                 f"Account {account_code} balance expected {expected_balance}, got {balance}",  # noqa
-            )  # noqa
+            )
