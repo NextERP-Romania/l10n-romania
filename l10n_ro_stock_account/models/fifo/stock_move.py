@@ -210,10 +210,6 @@ class StockMove(models.Model):
             first = first.with_context(l10n_ro_fifo_skip_picking_backorder=True)
         res = super(StockMove, first)._action_done(cancel_backorder=cancel_backorder)
         if ro_fifo_moves_out:
-            # Each move takes its layers from the stack of the location its
-            # goods leave: a move picked on several shelves is cut per shelf
-            # first, so that the move, its lines and the quants agree.
-            ro_fifo_moves_out |= ro_fifo_moves_out._l10n_ro_split_by_line_location()
             ro_fifo_moves_out._set_locations_from_move_line()
             moves_out_fifo_splitted = ro_fifo_moves_out._split_for_fifo_assignment()
             for move in moves_out_fifo_splitted:
@@ -228,29 +224,6 @@ class StockMove(models.Model):
                 StockMove, ro_fifo_moves_out + moves_out_fifo_splitted
             )._action_done(cancel_backorder=cancel_backorder)
         return res
-
-    def _l10n_ro_split_by_line_location(self):
-        """Cut each move whose lines leave several locations into one move per
-        location, the lines of that location going with it. Return the new
-        moves."""
-        vals_list = []
-        for move in self:
-            groups = move.move_line_ids.grouped("location_id")
-            if len(groups) < 2:
-                continue
-            for lines in list(groups.values())[1:]:
-                qty = sum(lines.mapped("quantity_product_uom"))
-                new_vals = move.with_context(l10n_ro_fifo_split=True)._split(qty)
-                if not new_vals:
-                    continue
-                new_vals[0]["move_line_ids"] = [Command.set(lines.ids)]
-                new_vals[0]["picking_id"] = move.picking_id.id
-                vals_list += new_vals
-        if not vals_list:
-            return self.env["stock.move"]
-        new_moves = self.env["stock.move"].create(vals_list)
-        new_moves.write({"state": "assigned", "picked": True})
-        return new_moves
 
     def _set_value(self, correction_quantity=None):
         ro_fifo_out_moves = self.filtered(
@@ -413,7 +386,10 @@ class StockMove(models.Model):
             )
             fifo_list = (
                 move.product_id.with_company(move.company_id)
-                .with_context(location=move.location_id.ids)
+                .with_context(
+                    location=move.location_id.ids,
+                    l10n_ro_fifo_scope=move._l10n_ro_fifo_scope().ids,
+                )
                 ._run_fifo_layers(quantity_to_ship, location=move.location_id)
             )
             if len(fifo_list) > 1 and move._l10n_ro_is_fifo_transfer():
@@ -475,8 +451,51 @@ class StockMove(models.Model):
                 .create(fifo_split_vals_list)
             )
             fifo_splitted_moves.write({"state": "assigned"})
+            (self | fifo_splitted_moves)._l10n_ro_lines_follow_move()
             return fifo_splitted_moves
+        self._l10n_ro_lines_follow_move()
         return self.env["stock.move"]
+
+    def _l10n_ro_fifo_scope(self):
+        """The locations a FIFO exit takes its layers from: the location
+        asked for on the move and all its sublocations, oldest layer first.
+
+        A transfer into a sublocation of that location leaves its destination
+        out, so it never moves goods from where they already are. Goods
+        picked by lot or package stay on the shelf picked: the lot or the
+        package is there, not on the shelf of the oldest layer."""
+        self.ensure_one()
+        lines = self.move_line_ids
+        if lines.lot_id or lines.package_id:
+            return self.location_id
+        requested = self.env["stock.location"].browse(
+            self.env.context.get("l10n_ro_fifo_requested_location", {}).get(
+                self.id, self.location_id.id
+            )
+        )
+        if not self.location_id._child_of(requested):
+            requested = self.location_id
+        scope = self.env["stock.location"].search(
+            [("id", "child_of", requested.id), ("usage", "=", "internal")]
+        )
+        if self._l10n_ro_is_fifo_transfer() and self.location_dest_id._child_of(
+            requested
+        ):
+            scope -= self.env["stock.location"].search(
+                [("id", "child_of", self.location_dest_id.id)]
+            )
+        return scope.filtered(lambda loc: loc._should_be_valued()) or self.location_id
+
+    def _l10n_ro_lines_follow_move(self):
+        """Put the lines of each move on the move's location: the goods leave
+        the shelf of the layer they were valued from, so the quants follow
+        the layers."""
+        for move in self:
+            lines = move.move_line_ids.filtered(
+                lambda ml, move=move: ml.location_id != move.location_id
+            )
+            if lines:
+                lines.write({"location_id": move.location_id.id})
 
     @api.model
     def _l10n_ro_update_fifo_move(self, fifo_item, move):
@@ -538,6 +557,8 @@ class StockMove(models.Model):
                     "price_unit": unit_value,
                 }
             )
+            if fifo_item.get("location_id"):
+                new_move_vals_list[0]["location_id"] = fifo_item["location_id"]
             quantity -= fifo_quantity
             move_lines = move._l10n_ro_detach_move_lines(fifo_quantity)
             if move_lines:
@@ -557,6 +578,11 @@ class StockMove(models.Model):
                 "value_manual": unit_value * move_qty,
                 "price_unit": unit_value,
             }
+            if fifo_item.get("location_id"):
+                # The lines go first: core drops the lines a move no longer
+                # covers when its location changes.
+                move.move_line_ids.write({"location_id": fifo_item["location_id"]})
+                move_vals["location_id"] = fifo_item["location_id"]
             # No-split case: the whole move is on negative stock (forced value).
             # Mark it for compensation on the next incoming move.
             if (
@@ -664,7 +690,7 @@ class StockMove(models.Model):
         pending_moves = self.env["stock.move"].search(
             [
                 ("product_id", "=", self.product_id.id),
-                ("location_id", "=", location.id),
+                ("location_id", "child_of", location.id),
                 ("company_id", "=", self.company_id.id),
                 ("fifo_neg_pending_qty", ">", 0),
                 ("state", "=", "done"),

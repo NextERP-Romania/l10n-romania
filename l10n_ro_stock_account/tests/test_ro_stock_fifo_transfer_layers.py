@@ -50,15 +50,62 @@ class TestFifoTransferLayers(TestROStockCommon):
         )
         move.picked = True
         move._action_done()
+        # The goods leave the shelf of the layers they take: the moves are
+        # found by where they go, not by where they were asked from.
         return self.env["stock.move"].search(
             [
                 ("product_id", "=", self.product_fifo.id),
-                ("location_id", "=", src.id),
                 ("location_dest_id", "=", dest.id),
                 ("state", "=", "done"),
                 ("id", ">=", move.id),
             ]
         )
+
+    def _buy(self, location, qty, price):
+        self.product_fifo.standard_price = price
+        supplier = self.env.ref("stock.stock_location_suppliers")
+        return self._move(supplier, location, qty)
+
+    def _qty(self, location):
+        quants = self.env["stock.quant"].search(
+            [
+                ("product_id", "=", self.product_fifo.id),
+                ("location_id", "=", location.id),
+            ]
+        )
+        return sum(quants.mapped("quantity"))
+
+    def _assert_consistent(self, *locations):
+        """On every location the quants are what came in minus what went
+        out, by the moves and by their lines alike."""
+        for location in locations:
+            done = self.env["stock.move"].search(
+                [("product_id", "=", self.product_fifo.id), ("state", "=", "done")]
+            )
+            moves_in = sum(
+                done.filtered(lambda m, loc=location: m.location_dest_id == loc).mapped(
+                    "quantity"
+                )
+            )
+            moves_out = sum(
+                done.filtered(lambda m, loc=location: m.location_id == loc).mapped(
+                    "quantity"
+                )
+            )
+            lines = done.move_line_ids
+            lines_in = sum(
+                lines.filtered(
+                    lambda ml, loc=location: ml.location_dest_id == loc
+                ).mapped("quantity")
+            )
+            lines_out = sum(
+                lines.filtered(lambda ml, loc=location: ml.location_id == loc).mapped(
+                    "quantity"
+                )
+            )
+            qty = self._qty(location)
+            self.assertAlmostEqual(moves_in - moves_out, qty, msg=location.name)
+            self.assertAlmostEqual(lines_in - lines_out, qty, msg=location.name)
 
     def _stack(self, location):
         """What is left of each move in the stack of ``location``."""
@@ -200,3 +247,78 @@ class TestFifoTransferLayers(TestROStockCommon):
             self.assertEqual(move.move_line_ids.location_id, shelf)
         self.assertAlmostEqual(by_shelf[self.location_sub_1].value, 80.0, places=2)
         self.assertAlmostEqual(by_shelf[self.location_sub_2].value, 100.0, places=2)
+
+    def test_out_follows_the_oldest_layer_of_the_subtree(self):
+        """Asked from Stock, whose oldest layer sits on a shelf below it: the
+        delivery leaves that shelf, at that layer's value, and the move, its
+        lines and the quants all say so."""
+        self._buy(self.location_sub_1, 2, 80.0)
+        self._buy(self.location, 2, 100.0)
+        delivery = self._move(self.location, self.customer_location, 1)
+        self.assertEqual(delivery.location_id, self.location_sub_1)
+        self.assertEqual(delivery.move_line_ids.location_id, self.location_sub_1)
+        self.assertAlmostEqual(delivery.value, 80.0, places=2)
+        self.assertEqual(self._qty(self.location_sub_1), 1.0)
+        self.assertEqual(self._qty(self.location), 2.0)
+        self._assert_consistent(self.location, self.location_sub_1)
+
+    def test_out_across_the_subtree_is_cut_per_layer(self):
+        """Two units asked from Stock: one from the shelf's older layer, one
+        from Stock's own."""
+        self._buy(self.location_sub_1, 1, 80.0)
+        self._buy(self.location, 2, 100.0)
+        delivery = self._move(self.location, self.customer_location, 2)
+        by_location = {m.location_id: m.value for m in delivery}
+        self.assertEqual(by_location, {self.location_sub_1: 80.0, self.location: 100.0})
+        self.assertEqual(self._qty(self.location_sub_1), 0.0)
+        self.assertEqual(self._qty(self.location), 1.0)
+        self._assert_consistent(self.location, self.location_sub_1)
+
+    def test_out_of_a_shelf_never_takes_from_its_parent(self):
+        """A shelf with nothing on it does not take Stock's layers: it goes
+        negative, valued at the cost price."""
+        self._buy(self.location, 2, 100.0)
+        self.product_fifo.standard_price = 90.0
+        delivery = self._move(self.location_sub_1, self.customer_location, 1)
+        self.assertEqual(delivery.location_id, self.location_sub_1)
+        self.assertAlmostEqual(delivery.value, 90.0, places=2)
+        self.assertEqual(self._qty(self.location_sub_1), -1.0)
+        self.assertEqual(self._qty(self.location), 2.0)
+        self._assert_consistent(self.location, self.location_sub_1)
+
+    def test_transfer_to_a_sibling_shelf_takes_the_oldest_layer(self):
+        """Stock to shelf 2, the oldest layer being on shelf 1: the goods go
+        from shelf 1 to shelf 2."""
+        self._buy(self.location_sub_1, 1, 80.0)
+        self._buy(self.location, 1, 100.0)
+        transfer = self._move(self.location, self.location_sub_2, 1)
+        self.assertEqual(transfer.location_id, self.location_sub_1)
+        self.assertAlmostEqual(transfer.value, 80.0, places=2)
+        self.assertEqual(self._stack(self.location_sub_2), {transfer: 1.0})
+        self._assert_consistent(self.location, self.location_sub_1, self.location_sub_2)
+
+    def test_transfer_into_a_shelf_leaves_that_shelf_out(self):
+        """Stock to shelf 1, the oldest layer being on shelf 1 already: the
+        transfer takes Stock's own layer, it does not move shelf 1 onto
+        itself."""
+        self._buy(self.location_sub_1, 1, 80.0)
+        self._buy(self.location, 1, 100.0)
+        transfer = self._move(self.location, self.location_sub_1, 1)
+        self.assertEqual(transfer.location_id, self.location)
+        self.assertAlmostEqual(transfer.value, 100.0, places=2)
+        self.assertEqual(self._qty(self.location_sub_1), 2.0)
+        self.assertEqual(self._qty(self.location), 0.0)
+        self._assert_consistent(self.location, self.location_sub_1)
+
+    def test_receipt_compensates_the_negative_shelves_below(self):
+        """A shelf went negative; a receipt in Stock settles it at the
+        receipt's price, and the rest stays a layer in Stock."""
+        self.env.company.fifo_location_negative_compensation = True
+        self.product_fifo.standard_price = 90.0
+        delivery = self._move(self.location_sub_1, self.customer_location, 1)
+        self.assertEqual(delivery.fifo_neg_pending_qty, 1.0)
+        receipt = self._buy(self.location, 3, 120.0)
+        self.assertEqual(delivery.fifo_neg_pending_qty, 0.0)
+        self.assertAlmostEqual(delivery.value, 120.0, places=2)
+        self.assertEqual(self._stack(self.location), {receipt: 3.0})
+        self._assert_consistent(self.location, self.location_sub_1)

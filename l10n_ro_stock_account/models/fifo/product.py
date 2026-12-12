@@ -190,22 +190,43 @@ class ProductProduct(models.Model):
             ]
 
         fifo_list = []
-        remaining_moves = self._get_remaining_moves_ro(
-            lot=lot, at_date=at_date, location=location
-        ).get(self, {})
-        fifo_stack = sorted(remaining_moves.keys(), key=lambda sm: (sm.date, sm.id))
+        # Every location keeps its own stack. An exit from a location takes
+        # the oldest layer of the location and of its sublocations (the
+        # ``l10n_ro_fifo_scope`` of the move), and goes out of the shelf of
+        # that layer.
+        scope = self.env["stock.location"].browse(
+            self.env.context.get("l10n_ro_fifo_scope") or []
+        )
+        if not location or not scope:
+            scope = location
+        fifo_stack = []
+        for stack_location in scope or [location]:
+            remaining_moves = (
+                self.with_context(location=stack_location.ids if stack_location else [])
+                ._get_remaining_moves_ro(
+                    lot=lot, at_date=at_date, location=stack_location
+                )
+                .get(self, {})
+            )
+            fifo_stack += [
+                (move, stack_location, qty) for move, qty in remaining_moves.items()
+            ]
+        fifo_stack.sort(key=lambda item: (item[0].date, item[0].id))
         # Going up to get the quantity in the argument
         while quantity > 0 and fifo_stack:
-            move = fifo_stack.pop(0)
+            move, stack_location, rem_qty = fifo_stack.pop(0)
+            valued_qty = move._get_valued_qty()
             move_values = {
                 "move_id": move.id,
-                "quantity": move.remaining_qty,
-                "value": move.remaining_value,
+                "quantity": rem_qty,
+                "value": move.value * rem_qty / valued_qty if valued_qty else 0,
                 "description": move.display_name,
             }
             if at_date:
                 move_values = move._get_value_data(at_date=at_date)
                 move_values["move_id"] = move.id
+            if stack_location and stack_location != location:
+                move_values["location_id"] = stack_location.id
             rem_qty = move_values["quantity"]
             move_value = move_values["value"]
             # A move in the stack can have nothing left to consume: an incoming
@@ -220,10 +241,9 @@ class ProductProduct(models.Model):
                 reserved_qty = min(quantity, rem_qty)
                 fifo_list.append(
                     {
-                        "move_id": move.id,
+                        **move_values,
                         "quantity": reserved_qty,
                         "value": move_value * reserved_qty / rem_qty,
-                        "description": move.display_name,
                     }
                 )
                 quantity -= reserved_qty

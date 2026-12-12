@@ -460,6 +460,16 @@ class StockMove(models.Model):
 
     def _action_done(self, cancel_backorder=False):
         ro_moves = self.filtered(lambda m: m.is_l10n_ro_record)
+        # The location asked for on the move, before its lines narrow it down
+        # to a shelf: FIFO per location takes the oldest layer of that
+        # location and of all its sublocations.
+        requested = dict(self.env.context.get("l10n_ro_fifo_requested_location", {}))
+        for move in ro_moves:
+            requested.setdefault(move.id, move.location_id.id)
+        self = self.with_context(  # noqa: PLW0642
+            l10n_ro_fifo_requested_location=requested
+        )
+        ro_moves = ro_moves.with_context(l10n_ro_fifo_requested_location=requested)
         ro_moves._set_locations_from_move_line()
         ro_internal_moves = ro_moves.filtered(
             lambda m: m.l10n_ro_move_type == "internal_transfer"
