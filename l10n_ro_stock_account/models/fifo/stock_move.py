@@ -210,6 +210,11 @@ class StockMove(models.Model):
             first = first.with_context(l10n_ro_fifo_skip_picking_backorder=True)
         res = super(StockMove, first)._action_done(cancel_backorder=cancel_backorder)
         if ro_fifo_moves_out:
+            # Each move takes its layers from the stack of the location its
+            # goods leave: a move picked on several shelves is cut per shelf
+            # first, so that the move, its lines and the quants agree.
+            ro_fifo_moves_out |= ro_fifo_moves_out._l10n_ro_split_by_line_location()
+            ro_fifo_moves_out._set_locations_from_move_line()
             moves_out_fifo_splitted = ro_fifo_moves_out._split_for_fifo_assignment()
             for move in moves_out_fifo_splitted:
                 # a split move that took the picked lines over already ships
@@ -223,6 +228,29 @@ class StockMove(models.Model):
                 StockMove, ro_fifo_moves_out + moves_out_fifo_splitted
             )._action_done(cancel_backorder=cancel_backorder)
         return res
+
+    def _l10n_ro_split_by_line_location(self):
+        """Cut each move whose lines leave several locations into one move per
+        location, the lines of that location going with it. Return the new
+        moves."""
+        vals_list = []
+        for move in self:
+            groups = move.move_line_ids.grouped("location_id")
+            if len(groups) < 2:
+                continue
+            for lines in list(groups.values())[1:]:
+                qty = sum(lines.mapped("quantity_product_uom"))
+                new_vals = move.with_context(l10n_ro_fifo_split=True)._split(qty)
+                if not new_vals:
+                    continue
+                new_vals[0]["move_line_ids"] = [Command.set(lines.ids)]
+                new_vals[0]["picking_id"] = move.picking_id.id
+                vals_list += new_vals
+        if not vals_list:
+            return self.env["stock.move"]
+        new_moves = self.env["stock.move"].create(vals_list)
+        new_moves.write({"state": "assigned", "picked": True})
+        return new_moves
 
     def _set_value(self, correction_quantity=None):
         ro_fifo_out_moves = self.filtered(
