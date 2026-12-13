@@ -424,8 +424,7 @@ class ResCompany(models.Model):
                 [
                     ("company_id", "=", self.id),
                     ("fiscal_position_id", "=", False),
-                    ("adjust_vat", "=", True),
-                    ("self_invoice", "=", False),
+                    ("vat_treatment", "=", "nondeductible"),
                 ]
             )
         )
@@ -474,14 +473,21 @@ class ResCompany(models.Model):
     def _l10n_ro_nd_situations(self):
         """Standard situations: ``(key, sequence, values)``."""
         self.ensure_one()
-        full = {"vat_nondeductible_percent": 100}
+        full = {
+            "vat_treatment": "nondeductible",
+            "vat_nondeductible_percent": 100,
+            "expense_treatment": "limited",
+            "expense_nondeductible_percent": 100,
+        }
         return [
             (
                 "car_mixed",
                 10,
                 {
                     "name": self.env._("Car with mixed use"),
+                    "vat_treatment": "nondeductible",
                     "vat_nondeductible_percent": 50,
+                    "expense_treatment": "limited",
                     "expense_nondeductible_percent": 50,
                     "monthly_cap": 1500,
                 },
@@ -491,7 +497,8 @@ class ResCompany(models.Model):
                 20,
                 {
                     "name": self.env._("Car used only for the business"),
-                    "adjust_vat": False,
+                    "vat_treatment": "deductible",
+                    "expense_treatment": "limited",
                     "expense_nondeductible_percent": 0,
                     "monthly_cap": 1500,
                 },
@@ -522,8 +529,9 @@ class ResCompany(models.Model):
                     "name": self.env._(
                         "Goods given free of charge above the threshold"
                     ),
-                    "adjust_vat": False,
-                    "self_invoice": True,
+                    "vat_treatment": "self_invoice",
+                    "expense_treatment": "limited",
+                    "expense_nondeductible_percent": 100,
                 },
             ),
             (
@@ -545,6 +553,21 @@ class ResCompany(models.Model):
                         "Purchases without a compliant supporting document"
                     ),
                 ),
+            ),
+            (
+                "exempt_no_deduction",
+                100,
+                {
+                    "name": self.env._(
+                        "Purchases for exempt supplies without deduction right"
+                    ),
+                    "vat_treatment": "nondeductible",
+                    "vat_nondeductible_percent": 100,
+                    # The expense is deductible, so is its non deductible VAT.
+                    "expense_treatment": "deductible",
+                    "expense_nondeductible_percent": 0,
+                    "vat_expense_treatment": "expense",
+                },
             ),
         ]
 
@@ -714,7 +737,7 @@ class ResCompany(models.Model):
                         lambda s, q=sequence: s.sequence == q
                     )[:1]
                 if situation:
-                    if situation.adjust_vat and not (
+                    if situation.vat_treatment == "nondeductible" and not (
                         situation.vat_nondeductible_percent
                     ):
                         situation.vat_nondeductible_percent = vals.get(
@@ -728,7 +751,7 @@ class ResCompany(models.Model):
                     journal_id=journal.id,
                     sequence=sequence,
                 )
-                if values.get("self_invoice"):
+                if values.get("vat_treatment") == "self_invoice":
                     values.update(
                         fiscal_position_id=position.id,
                         self_invoice_journal_id=sale_journal.id,

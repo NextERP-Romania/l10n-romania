@@ -39,6 +39,7 @@ class TestNondeductibleRO(TestROStockCommon):
         cls.personal = cls.situations.filtered(lambda s: s.sequence == 30)
         cls.gifts = cls.situations.filtered(lambda s: s.sequence == 60)
         cls.protocol = cls.situations.filtered(lambda s: s.sequence == 70)
+        cls.exempt = cls.situations.filtered(lambda s: s.sequence == 100)
         ref = cls.company._l10n_ro_nd_ref
         cls.tvad_21 = ref("tvad_21")
         cls.tva_ned_21_50 = ref("tva_ned_21_50")
@@ -87,7 +88,7 @@ class TestNondeductibleRO(TestROStockCommon):
         return bill
 
     def test_setup(self):
-        self.assertEqual(len(self.situations), 9)
+        self.assertEqual(len(self.situations), 10)
         self.assertEqual(self.car.vat_nondeductible_percent, 50)
         self.assertEqual(
             self.car.fiscal_position_id.map_tax(self.tvad_21), self.tva_ned_21_50
@@ -146,7 +147,7 @@ class TestNondeductibleRO(TestROStockCommon):
             self.env["account.nondeductible.situation"].search_count(
                 [("company_id", "=", self.company.id)]
             ),
-            9,
+            10,
         )
         self.assertEqual(
             taxes.search_count([("company_id", "=", self.company.id)]), tax_count
@@ -257,13 +258,147 @@ class TestNondeductibleRO(TestROStockCommon):
         self.assertAlmostEqual(self._tag_balance(adjustment, self.base_tags), 0)
         self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 552.5)
 
+    def test_vat_nondeductible_expense_deductible(self):
+        """Purchases for exempt supplies: all the VAT is not deductible (635,
+        row 24.2), but the expense, and the VAT it becomes, are deductible
+        for the profit tax."""
+        self.assertEqual(self.exempt.vat_treatment, "nondeductible")
+        self.assertEqual(self.exempt.expense_treatment, "deductible")
+        bill = self._bill(self.exempt)
+        adjustment = bill.nondeductible_move_ids
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), -210)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 210)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 210)
+        self.assertAlmostEqual(self._balance(adjustment, self.expense_6022), 0)
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 0)
+        # The non deductible VAT set apart as a non deductible expense.
+        self.exempt.vat_expense_treatment = "nondeductible"
+        bill = self._bill(self.exempt)
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 210)
+
+    def test_profit_tax_only(self):
+        """Booking set to the profit tax only: no adjustment entry, the non
+        deductible amount is still computed."""
+        self.protocol.booking_mode = "report"
+        bill = self._bill(self.protocol)
+        self.assertFalse(bill.nondeductible_move_ids)
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 1210)
+
+    def _car_with_account_mapping(self):
+        """Car with mixed use (50% VAT, 50% expense) whose fiscal position
+        moves the fuel expense 6022 to its non deductible account."""
+        nd_expense = self._account("602298", "Fuel - non deductible expense")
+        self.car.fiscal_position_id.account_ids = [
+            Command.create(
+                {
+                    "account_src_id": self.expense_6022.id,
+                    "account_dest_id": nd_expense.id,
+                }
+            )
+        ]
+        return nd_expense
+
+    def _check_car_entry(self, adjustment, nd_expense, sign=1):
+        """The whole adjustment entry of a car bill of 1000 + 21% VAT."""
+        self.assertEqual(adjustment.state, "posted")
+        self.assertEqual(adjustment.journal_id.code, "NDED")
+        self.assertAlmostEqual(sum(adjustment.line_ids.mapped("balance")), 0)
+        # VAT: 50% of 210 out of 4426 (row 24) onto 6352 (row 24.2).
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), -105 * sign)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 105 * sign)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24), -105 * sign)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 105 * sign)
+        vat_lines = adjustment.line_ids.filtered(
+            lambda ml: ml.account_id in (self.vat_4426 | self.vat_6352)
+        )
+        self.assertFalse(vat_lines.tax_ids)
+        self.assertEqual(
+            adjustment.line_ids.filtered(
+                lambda ml: ml.account_id == self.vat_6352
+            ).tax_tag_ids,
+            self.tag_24_2,
+        )
+        # Expense: 50% of the base moved 6022 to the non deductible account,
+        # the base of the D300 (row 24) unchanged.
+        self.assertAlmostEqual(
+            self._balance(adjustment, self.expense_6022), -500 * sign
+        )
+        self.assertAlmostEqual(self._balance(adjustment, nd_expense), 500 * sign)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.base_tags), 0)
+
+    def test_car_entry_vat_and_expense(self):
+        """50%: one entry with the VAT (account and grids) and the non
+        deductible expense moved to its account."""
+        nd_expense = self._car_with_account_mapping()
+        bill = self._bill(self.car)
+        self.assertFalse(bill.invoice_line_ids.nondeductible_warning)
+        # The bill itself is not changed.
+        self.assertAlmostEqual(self._balance(bill, self.expense_6022), 1000)
+        self.assertAlmostEqual(self._balance(bill, self.vat_4426), 210)
+        self._check_car_entry(bill.nondeductible_move_ids, nd_expense)
+        # Profit tax: 50% of the expense and of the non deductible VAT.
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 552.5)
+
+    def test_car_entry_refund(self):
+        """A refund of the car bill books the entry the other way."""
+        nd_expense = self._car_with_account_mapping()
+        bill = self._bill(self.car)
+        refund = bill._reverse_moves([{"invoice_date": "2026-01-20"}])
+        refund.action_post()
+        self.assertEqual(refund.invoice_line_ids.nondeductible_situation_id, self.car)
+        self._check_car_entry(refund.nondeductible_move_ids, nd_expense, sign=-1)
+        self.assertAlmostEqual(refund.invoice_line_ids.nondeductible_amount, -552.5)
+
+    def test_car_entry_storno(self):
+        """Storno accounting: the amounts taken out of 4426 and 6022 are
+        negative amounts on their own side, the balances do not change."""
+        self.company.account_storno = True
+        nd_expense = self._car_with_account_mapping()
+        adjustment = self._bill(self.car).nondeductible_move_ids
+        self._check_car_entry(adjustment, nd_expense)
+        for account in (self.vat_4426, self.expense_6022):
+            lines = adjustment.line_ids.filtered(
+                lambda ml, a=account: ml.account_id == a and ml.balance < 0
+            )
+            self.assertTrue(lines)
+            self.assertTrue(all(lines.mapped("is_storno")))
+            self.assertAlmostEqual(sum(lines.mapped("credit")), 0)
+
+    def test_car_entry_expense_not_moved(self):
+        """Not moving the expense: only the VAT is booked."""
+        nd_expense = self._car_with_account_mapping()
+        self.car.move_expense_account = False
+        bill = self._bill(self.car)
+        adjustment = bill.nondeductible_move_ids
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 105)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 105)
+        self.assertAlmostEqual(self._balance(adjustment, nd_expense), 0)
+        self.assertAlmostEqual(self._balance(adjustment, self.expense_6022), 0)
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 552.5)
+
+    def test_car_entry_expense_deductible(self):
+        """50% VAT not deductible, expense deductible: the VAT is booked,
+        the expense is not moved and nothing is non deductible for the
+        profit tax."""
+        nd_expense = self._car_with_account_mapping()
+        self.car.expense_treatment = "deductible"
+        bill = self._bill(self.car)
+        adjustment = bill.nondeductible_move_ids
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), -105)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 105)
+        self.assertAlmostEqual(self._balance(adjustment, nd_expense), 0)
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 0)
+
     def test_line_account_counterpart(self):
         """The non deductible account of the account of the line (602 to
         602202) comes before the account of the company."""
         nd_602 = self._account("602299", "Fuel - non deductible VAT")
         self.expense_6022.l10n_ro_nondeductible_account_id = nd_602
         adjustment = self._bill(self.car).nondeductible_move_ids
-        self.assertAlmostEqual(self._balance(adjustment, nd_602), 105)
+        # The non deductible VAT and the non deductible expense both go to
+        # the non deductible account of 6022.
+        self.assertAlmostEqual(self._balance(adjustment, nd_602), 105 + 500)
+        self.assertAlmostEqual(self._balance(adjustment, self.expense_6022), -500)
         self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 0)
         self.assertEqual(
             adjustment.line_ids.filtered(
@@ -271,6 +406,65 @@ class TestNondeductibleRO(TestROStockCommon):
             ).tax_tag_ids,
             self.tag_24_2,
         )
+
+    def test_car_entry_account_field(self):
+        """No account mapping on the fiscal position: the non deductible
+        account set on 6022 receives the expense moved and the non deductible
+        VAT, with the same grids as through the fiscal position."""
+        self.assertFalse(self.car.fiscal_position_id.account_ids)
+        nd_expense = self._account("602297", "Fuel - non deductible")
+        self.expense_6022.l10n_ro_nondeductible_account_id = nd_expense
+        bill = self._bill(self.car)
+        self.assertFalse(bill.invoice_line_ids.nondeductible_warning)
+        adjustment = bill.nondeductible_move_ids
+        self.assertAlmostEqual(sum(adjustment.line_ids.mapped("balance")), 0)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), -105)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 0)
+        self.assertAlmostEqual(self._balance(adjustment, self.expense_6022), -500)
+        self.assertAlmostEqual(self._balance(adjustment, nd_expense), 605)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24), -105)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 105)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.base_tags), 0)
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 552.5)
+        # Not moving the expense: only the VAT goes to the account.
+        self.car.move_expense_account = False
+        adjustment = self._bill(self.car).nondeductible_move_ids
+        self.assertAlmostEqual(self._balance(adjustment, nd_expense), 105)
+        self.assertAlmostEqual(self._balance(adjustment, self.expense_6022), 0)
+
+    def test_car_entry_vat_not_on_expense_account(self):
+        """The non deductible VAT kept off the account of the expense: the
+        expense moves to the non deductible account of 6022, the VAT goes to
+        the account of the company (635), still on row 24.2."""
+        nd_expense = self._account("602297", "Fuel - non deductible")
+        self.expense_6022.l10n_ro_nondeductible_account_id = nd_expense
+        self.car.vat_on_expense_account = False
+        bill = self._bill(self.car)
+        adjustment = bill.nondeductible_move_ids
+        self.assertAlmostEqual(sum(adjustment.line_ids.mapped("balance")), 0)
+        self.assertAlmostEqual(self._balance(adjustment, nd_expense), 500)
+        self.assertAlmostEqual(self._balance(adjustment, self.expense_6022), -500)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_6352), 105)
+        self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), -105)
+        self.assertEqual(
+            adjustment.line_ids.filtered(
+                lambda ml: ml.account_id == self.vat_6352
+            ).tax_tag_ids,
+            self.tag_24_2,
+        )
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24), -105)
+        self.assertAlmostEqual(bill.invoice_line_ids.nondeductible_amount, 552.5)
+
+    def test_car_entry_position_before_account_field(self):
+        """Both set: the account mapping of the fiscal position moves the
+        expense, the account field still receives the non deductible VAT."""
+        nd_expense = self._car_with_account_mapping()
+        nd_vat = self._account("602296", "Fuel - non deductible VAT")
+        self.expense_6022.l10n_ro_nondeductible_account_id = nd_vat
+        adjustment = self._bill(self.car).nondeductible_move_ids
+        self.assertAlmostEqual(self._balance(adjustment, nd_expense), 500)
+        self.assertAlmostEqual(self._balance(adjustment, nd_vat), 105)
+        self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 105)
 
     def test_situation_account(self):
         """The account of the situation comes first; 100% of the VAT; reset
@@ -283,7 +477,8 @@ class TestNondeductibleRO(TestROStockCommon):
         adjustment = bill.nondeductible_move_ids
         self.assertAlmostEqual(self._balance(adjustment, protocol_vat), 210)
         self.assertAlmostEqual(self._balance(adjustment, self.vat_4426), -210)
-        self.assertAlmostEqual(self._balance(adjustment, nd_602), 0)
+        # The expense (100% non deductible) still goes to the account of 6022.
+        self.assertAlmostEqual(self._balance(adjustment, nd_602), 1000)
         self.assertAlmostEqual(self._tag_balance(adjustment, self.tag_24_2), 210)
         # Reset to draft cancels the adjustment entry, posting books a new one.
         bill.button_draft()
@@ -373,7 +568,7 @@ class TestNondeductibleRO(TestROStockCommon):
             module.migrate(self.env.cr, "19.0.2.0.0")
             self.env.invalidate_all()
             self.assertEqual(
-                situation_obj.search_count([("company_id", "=", self.company.id)]), 9
+                situation_obj.search_count([("company_id", "=", self.company.id)]), 10
             )
 
     def test_upgrade_from_2_0_0(self):
@@ -396,7 +591,7 @@ class TestNondeductibleRO(TestROStockCommon):
             self.env["account.nondeductible.situation"].search_count(
                 [("company_id", "=", self.company.id)]
             ),
-            9,
+            10,
         )
         self.assertEqual(self.car.vat_nondeductible_percent, 50)
         self.assertEqual(self.personal.vat_nondeductible_percent, 100)

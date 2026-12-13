@@ -201,6 +201,12 @@ msgstr "Achiziții fără document justificativ conform"
 
 #. module: l10n_ro_nondeductible_vat
 #. odoo-python
+#: code:addons/l10n_ro_nondeductible_vat/models/res_company.py:0
+msgid "Purchases for exempt supplies without deduction right"
+msgstr "Achiziții pentru operațiuni scutite fără drept de deducere"
+
+#. module: l10n_ro_nondeductible_vat
+#. odoo-python
 #: code:addons/l10n_ro_nondeductible_vat/models/account_move_line.py:0
 msgid "Sales document doesn't allow for deductibility of product/services."
 msgstr "Documentul de vânzare nu permite deductibilitatea produselor/serviciilor."
