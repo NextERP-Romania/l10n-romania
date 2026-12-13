@@ -10,7 +10,9 @@ class AccountAccount(models.Model):
     l10n_ro_nondeductible_account_id = fields.Many2one(
         "account.account",
         string="Non Deductible Account",
-        help="Account of the non deductible VAT of the expenses booked on this "
-        "account, e.g. 602202 for 602. Used when the non deductible situation "
-        "has no account of its own.",
+        help="Non deductible account of the expenses booked on this account, "
+        "e.g. 602202 for 602. A non deductible situation moves there the non "
+        "deductible share of the expense (when its fiscal position does not "
+        "map the account) and books there the non deductible VAT (when the "
+        "situation has no VAT account of its own).",
     )
