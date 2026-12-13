@@ -15,7 +15,7 @@
         "demo/account_period_close_demo.xml",
     ],
     "license": "AGPL-3",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.2.1",
     "author": "NextERP Romania,"
     "Forest and Biomass Romania,"
     "Odoo Community Association (OCA)",
