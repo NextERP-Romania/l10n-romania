@@ -200,6 +200,25 @@ Performance notes
 Changelog
 =========
 
+19.0.1.24.1 (2026-12-14)
+------------------------
+
+- Validating several transfers together: only the transfers holding
+  per-location FIFO goods wait for the second pass to get their
+  backorder; the others, Romanian or not, get it as in core.
+- The FIFO value of a split delivery is written as superuser only at the
+  two places that compute it; a context key no longer lifts the access
+  check on the manual value of a stock move.
+
+19.0.1.24.0 (2026-12-11)
+------------------------
+
+- **Unit Value** on the stock move: what one unit stands at in the
+  books, in the company currency -- the cost it came in at, additional
+  costs included, or the cost it went out at. It follows the valuation,
+  unlike the unit price, and is shown in the move list and form to stock
+  managers.
+
 19.0.1.23.1 (2026-12-10)
 ------------------------
 

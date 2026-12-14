@@ -58,8 +58,9 @@ class FifoPartialDeliveryCases:
             location=self.location.id, strict=True
         ).qty_available
 
-    def _make_delivery(self, ordered_qty):
+    def _make_delivery(self, ordered_qty, product=None):
         """A confirmed + reserved delivery for ``ordered_qty``."""
+        product = product or self.product_fifo
         picking = self.env["stock.picking"].create(
             {
                 "partner_id": self.customer_1.id,
@@ -69,9 +70,9 @@ class FifoPartialDeliveryCases:
                 "move_ids": [
                     Command.create(
                         {
-                            "product_id": self.product_fifo.id,
+                            "product_id": product.id,
                             "product_uom_qty": ordered_qty,
-                            "product_uom": self.product_fifo.uom_id.id,
+                            "product_uom": product.uom_id.id,
                             "location_id": self.location.id,
                             "location_dest_id": self.customer_location.id,
                         }
@@ -118,6 +119,31 @@ class FifoPartialDeliveryCases:
     # ------------------------------------------------------------------
     # Tests
     # ------------------------------------------------------------------
+    def test_validating_together_keeps_the_backorder_of_the_other_transfer(self):
+        """The first pass of the FIFO validation holds back the backorder of
+        the transfers with FIFO goods only: a transfer validated together
+        with them (list Validate, batch) still gets its own."""
+        self._two_layers()
+        self.env["stock.quant"]._update_available_quantity(
+            self.product_avg, self.location, 10
+        )
+        fifo_picking = self._make_delivery(15)
+        other_picking = self._make_delivery(10, product=self.product_avg)
+        fifo_picking.move_ids._set_quantity_done(12)
+        other_picking.move_ids._set_quantity_done(4)
+        (fifo_picking | other_picking).move_ids.picked = True
+
+        (fifo_picking | other_picking).with_context(
+            cancel_backorder=False
+        )._action_done()
+
+        other_backorder = self._backorder_of(other_picking)
+        self.assertEqual(len(other_backorder), 1)
+        self.assertEqual(other_backorder.move_ids.product_uom_qty, 6)
+        fifo_backorder = self._backorder_of(fifo_picking)
+        self.assertEqual(len(fifo_backorder), 1)
+        self.assertEqual(fifo_backorder.move_ids.product_uom_qty, 3)
+
     def test_partial_pick_ships_only_what_was_picked(self):
         """The regression itself: 15 ordered, only 5 picked, two layers on the
         stack. The 5 picked must go out - valued on the oldest layer - and the
