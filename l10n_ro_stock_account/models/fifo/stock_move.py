@@ -13,11 +13,6 @@ class StockMove(models.Model):
     _name = "stock.move"
     _inherit = ["stock.move", "l10n.ro.mixin"]
 
-    def _inverse_value_manual(self):
-        if self.env.context.get("l10n_ro_fifo_value"):
-            return super(StockMove, self.sudo())._inverse_value_manual()
-        return super()._inverse_value_manual()
-
     # Partial composite index that backs the per-location FIFO stack lookup
     # (_run_fifo_get_stack). Cuts ~200ms searches down to ~3-5ms on large
     # histories. Partial WHERE keeps it small.
@@ -175,7 +170,9 @@ class StockMove(models.Model):
         # pass could do them. The backorder is the second pass's to make.
         first = self - ro_fifo_moves_out
         if ro_fifo_moves_out:
-            first = first.with_context(l10n_ro_fifo_skip_picking_backorder=True)
+            first = first.with_context(
+                l10n_ro_fifo_skip_backorder_picking_ids=ro_fifo_moves_out.picking_id.ids
+            )
         res = super(StockMove, first)._action_done(cancel_backorder=cancel_backorder)
         if ro_fifo_moves_out:
             moves_out_fifo_splitted = ro_fifo_moves_out._split_for_fifo_assignment()
@@ -400,9 +397,7 @@ class StockMove(models.Model):
             # Administrator only); here it is computed from the FIFO stack,
             # not typed by the user, so a warehouse user may validate.
             fifo_splitted_moves = (
-                self.env["stock.move"]
-                .with_context(l10n_ro_fifo_value=True)
-                .create(fifo_split_vals_list)
+                self.env["stock.move"].sudo().create(fifo_split_vals_list).sudo(False)
             )
             fifo_splitted_moves.write({"state": "assigned"})
             return fifo_splitted_moves
@@ -498,7 +493,8 @@ class StockMove(models.Model):
                 # so it is stored in the product UoM too.
                 move_vals["fifo_neg_pending_qty"] = move_qty
                 move_vals["fifo_neg_origin_value"] = unit_value * move_qty
-            move.with_context(l10n_ro_fifo_value=True).write(move_vals)
+            # value from the FIFO stack, see the comment on the split creation
+            move.sudo().write(move_vals)
             new_move_vals_list = []
             if fifo_item:
                 move._l10n_ro_update_fifo_move(fifo_item, move)
