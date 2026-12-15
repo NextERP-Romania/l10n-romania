@@ -2,7 +2,7 @@
 # Copyright (C) 2022 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html)
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
 
@@ -101,8 +101,9 @@ class TestDVI(TestROStockCommon):
         lc = dvi.landed_cost_ids
         self.assertEqual(lc.l10n_ro_cost_type, "dvi")
         self.assertEqual(lc.l10n_ro_tax_id, dvi.tax_id)
-        self.assertEqual(lc.l10n_ro_base_tax_value, dvi.total_base_tax_value)
-        self.assertEqual(lc.l10n_ro_tax_value, dvi.total_tax_value)
+        # the VAT is booked on its own entry, not on the landed cost
+        self.assertFalse(lc.l10n_ro_tax_value)
+        self.assertEqual(dvi.vat_move_id.state, "posted")
         self.assertEqual(lc.l10n_ro_account_dvi_id, dvi)
         self.assertEqual(lc.l10n_ro_dvi_bill_ids, dvi.invoice_ids)
         lc.button_validate()
@@ -161,10 +162,8 @@ class TestDVI(TestROStockCommon):
         )
         self.assertEqual(revert_lc.l10n_ro_cost_type, "dvi")
         self.assertEqual(revert_lc.l10n_ro_tax_id, dvi.tax_id)
-        self.assertEqual(
-            revert_lc.l10n_ro_base_tax_value, -1 * dvi.total_base_tax_value
-        )
-        self.assertEqual(revert_lc.l10n_ro_tax_value, -1 * dvi.total_tax_value)
+        self.assertFalse(revert_lc.l10n_ro_tax_value)
+        self.assertEqual(dvi.vat_move_id.state, "cancel")
         self.assertEqual(revert_lc.l10n_ro_account_dvi_id, dvi)
         self.assertEqual(revert_lc.l10n_ro_dvi_bill_ids, dvi.invoice_ids)
         self.assertEqual(lc.account_move_id.state, "cancel")
@@ -480,7 +479,7 @@ class TestDVI(TestROStockCommon):
             accounts[commission_product], commission_product.property_account_expense_id
         )
         lc.button_validate()
-        vat_counterpart = lc.account_move_id.line_ids.filtered(
+        vat_counterpart = dvi.vat_move_id.line_ids.filtered(
             lambda line: line.name == "VAT paid at customs expense"
         )
         self.assertEqual(vat_counterpart.account_id, vat_account)
@@ -582,7 +581,7 @@ class TestDVI(TestROStockCommon):
         dvi.button_post()
         lc = dvi.landed_cost_ids
         lc.button_validate()
-        lines_462 = lc.account_move_id.line_ids.filtered(
+        lines_462 = (lc.account_move_id | dvi.vat_move_id).line_ids.filtered(
             lambda line: line.account_id == account_462
         )
         self.assertTrue(lines_462)
@@ -756,3 +755,92 @@ class TestDVI(TestROStockCommon):
         dvi.button_post()
         self.assertEqual(dvi.state, "posted")
         self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)
+
+    def _invoice_before_reception(self, qty=5):
+        self.product_fifo.purchase_method = "purchase"
+        po = self.env["purchase.order"].create(
+            {
+                "partner_id": self.supplier_1.id,
+                "order_line": [
+                    Command.create(
+                        {
+                            "product_id": self.product_fifo.id,
+                            "product_qty": qty,
+                            "price_unit": 100.37,
+                        }
+                    )
+                ],
+            }
+        )
+        po.button_confirm()
+        po.action_create_invoice()
+        invoice = po.invoice_ids
+        invoice.invoice_date = invoice.date or fields.Date.today()
+        invoice.action_post()
+        return po, invoice
+
+    def _new_dvi(self, invoice, **vals):
+        return self.env["l10n.ro.account.dvi"].create(
+            {
+                "name": "DVI two steps",
+                "tax_id": self.tax_id[:1].id,
+                "journal_id": self.journal_id.id,
+                "invoice_ids": [Command.set(invoice.ids)],
+                **vals,
+            }
+        )
+
+    def test_dvi_quantity_from_invoice(self):
+        _po, invoice = self._invoice_before_reception(qty=7)
+        dvi = self._new_dvi(invoice)
+        self.assertEqual(dvi.line_ids.line_qty, 7)
+        dvi.qty_from_invoice = False
+        dvi.line_ids.line_qty = 3
+        self.assertEqual(dvi.line_ids.line_qty, 3)
+
+    def test_dvi_vat_rounded_to_units(self):
+        _po, invoice = self._invoice_before_reception()
+        dvi = self._new_dvi(invoice)
+        # 5 x 100.37 = 501.85, VAT 105.39 -> 105
+        self.assertEqual(dvi.total_tax_value, round(dvi.total_tax_value))
+        self.assertNotEqual(dvi.invoice_tax_value, dvi.total_tax_value)
+
+    def test_dvi_vat_only_posted_before_reception(self):
+        po, invoice = self._invoice_before_reception()
+        dvi = self._new_dvi(invoice)
+        self.assertFalse(dvi.needs_cost_distribution)
+        dvi.button_post()
+        self.assertEqual(dvi.state, "posted")
+        self.assertFalse(dvi.landed_cost_ids)
+        self.assertEqual(dvi.vat_move_id.state, "posted")
+        self.assertEqual(po.picking_ids.state, "assigned")
+        vat_line = dvi.vat_move_id.line_ids.filtered(
+            lambda line: line.name == "VAT paid at customs"
+        )
+        self.assertEqual(vat_line.debit, dvi.total_tax_value)
+        dvi.button_reverse()
+        self.assertEqual(dvi.state, "reversed")
+        self.assertEqual(dvi.vat_move_id.state, "cancel")
+
+    def test_dvi_vat_first_then_costs(self):
+        po, invoice = self._invoice_before_reception()
+        dvi = self._new_dvi(invoice, customs_commission_value=40)
+        dvi.button_post_vat()
+        self.assertEqual(dvi.state, "vat_posted")
+        self.assertEqual(dvi.vat_move_id.state, "posted")
+        with self.assertRaisesRegex(UserError, "not processed yet"):
+            dvi.button_post()
+        picking = po.picking_ids
+        picking.move_ids._set_quantity_done(5)
+        picking.move_ids.picked = True
+        picking.button_validate()
+        dvi.button_post()
+        self.assertEqual(dvi.state, "posted")
+        lc = dvi.landed_cost_ids
+        self.assertFalse(lc.l10n_ro_tax_value)
+        lc.button_validate()
+        self.assertFalse(
+            lc.account_move_id.line_ids.filtered(
+                lambda line: line.name == "VAT paid at customs"
+            )
+        )
