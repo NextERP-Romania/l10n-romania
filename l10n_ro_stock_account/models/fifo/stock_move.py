@@ -13,6 +13,30 @@ class StockMove(models.Model):
     _name = "stock.move"
     _inherit = ["stock.move", "l10n.ro.mixin"]
 
+    def _l10n_ro_is_fifo_transfer(self):
+        """An internal transfer of a per-location FIFO product.
+
+        With FIFO per location every location keeps its own stack, so a
+        transfer - a relocation included - takes its layers off the source
+        stack like a delivery does, and puts them on the destination stack as
+        a new entry, dated and valued as the transfer.
+        """
+        self.ensure_one()
+        return (
+            self.company_id.fifo_per_location
+            and self.product_id.cost_method == "fifo"
+            and not self.product_id.lot_valuated
+            and self.l10n_ro_move_type == "internal_transfer"
+            and self.location_id != self.location_dest_id
+            and self.location_id._should_be_valued()
+            and self.location_dest_id._should_be_valued()
+        )
+
+    def _l10n_ro_is_fifo_stack_in(self):
+        """The move puts a layer on its destination's FIFO stack."""
+        self.ensure_one()
+        return self.is_in or self._l10n_ro_is_fifo_transfer()
+
     def _inverse_value_manual(self):
         if self.env.context.get("l10n_ro_fifo_value"):
             return super(StockMove, self.sudo())._inverse_value_manual()
@@ -148,11 +172,14 @@ class StockMove(models.Model):
             lambda move: move.company_id.fifo_per_location
             and move.product_id.cost_method == "fifo"
             and not move.product_id.lot_valuated
-            and move.product_uom != move.product_id.uom_id
+            and (
+                move.product_uom != move.product_id.uom_id
+                or move._l10n_ro_is_fifo_transfer()
+            )
         )
         res = super(StockMove, self - ro_fifo_moves)._compute_remaining_value()
         for move in ro_fifo_moves:
-            if not move.is_in:
+            if not move._l10n_ro_is_fifo_stack_in():
                 move.remaining_value = 0
                 continue
             valued_qty = move._get_valued_qty()
@@ -162,10 +189,15 @@ class StockMove(models.Model):
 
     def _action_done(self, cancel_backorder=False):
         ro_fifo_moves_out = self.filtered(
-            lambda m: m._is_out()
-            and m.product_id.cost_method == "fifo"
-            and m.company_id.fifo_per_location
-            and not m.product_id.lot_valuated
+            lambda m: (
+                (
+                    m._is_out()
+                    and m.product_id.cost_method == "fifo"
+                    and m.company_id.fifo_per_location
+                    and not m.product_id.lot_valuated
+                )
+                or m._l10n_ro_is_fifo_transfer()
+            )
             and m.product_uom.compare(m.quantity, 0) != 0
         )
         # The moves are done in two passes. Core ends each pass by moving
@@ -178,6 +210,7 @@ class StockMove(models.Model):
             first = first.with_context(l10n_ro_fifo_skip_picking_backorder=True)
         res = super(StockMove, first)._action_done(cancel_backorder=cancel_backorder)
         if ro_fifo_moves_out:
+            ro_fifo_moves_out._set_locations_from_move_line()
             moves_out_fifo_splitted = ro_fifo_moves_out._split_for_fifo_assignment()
             for move in moves_out_fifo_splitted:
                 # a split move that took the picked lines over already ships
@@ -194,10 +227,13 @@ class StockMove(models.Model):
 
     def _set_value(self, correction_quantity=None):
         ro_fifo_out_moves = self.filtered(
-            lambda move: move.company_id.fifo_per_location
-            and move._is_out()
-            and move.product_id.cost_method == "fifo"
-            and not move.product_id.lot_valuated
+            lambda move: (
+                move.company_id.fifo_per_location
+                and move._is_out()
+                and move.product_id.cost_method == "fifo"
+                and not move.product_id.lot_valuated
+            )
+            or move._l10n_ro_is_fifo_transfer()
         )
         res = super(StockMove, self - ro_fifo_out_moves)._set_value(
             correction_quantity=correction_quantity
@@ -350,9 +386,19 @@ class StockMove(models.Model):
             )
             fifo_list = (
                 move.product_id.with_company(move.company_id)
-                .with_context(location=move.location_id.ids)
+                .with_context(
+                    location=move.location_id.ids,
+                    l10n_ro_fifo_scope=move._l10n_ro_fifo_scope().ids,
+                )
                 ._run_fifo_layers(quantity_to_ship, location=move.location_id)
             )
+            if len(fifo_list) > 1 and move._l10n_ro_is_fifo_transfer():
+                # The moves of a transfer become layers on the destination,
+                # ordered by date then id. The move itself keeps the last
+                # layer processed and the split moves get higher ids, so the
+                # oldest layer is processed last: it stays on the move, and
+                # the split moves follow it in the order of the source stack.
+                fifo_list = fifo_list[1:] + fifo_list[:1]
             quantity = quantity_to_ship
             vals_before = len(fifo_split_vals_list)
             while uom.compare(quantity, 0) > 0 and fifo_list:
@@ -405,8 +451,51 @@ class StockMove(models.Model):
                 .create(fifo_split_vals_list)
             )
             fifo_splitted_moves.write({"state": "assigned"})
+            (self | fifo_splitted_moves)._l10n_ro_lines_follow_move()
             return fifo_splitted_moves
+        self._l10n_ro_lines_follow_move()
         return self.env["stock.move"]
+
+    def _l10n_ro_fifo_scope(self):
+        """The locations a FIFO exit takes its layers from: the location
+        asked for on the move and all its sublocations, oldest layer first.
+
+        A transfer into a sublocation of that location leaves its destination
+        out, so it never moves goods from where they already are. Goods
+        picked by lot or package stay on the shelf picked: the lot or the
+        package is there, not on the shelf of the oldest layer."""
+        self.ensure_one()
+        lines = self.move_line_ids
+        if lines.lot_id or lines.package_id:
+            return self.location_id
+        requested = self.env["stock.location"].browse(
+            self.env.context.get("l10n_ro_fifo_requested_location", {}).get(
+                self.id, self.location_id.id
+            )
+        )
+        if not self.location_id._child_of(requested):
+            requested = self.location_id
+        scope = self.env["stock.location"].search(
+            [("id", "child_of", requested.id), ("usage", "=", "internal")]
+        )
+        if self._l10n_ro_is_fifo_transfer() and self.location_dest_id._child_of(
+            requested
+        ):
+            scope -= self.env["stock.location"].search(
+                [("id", "child_of", self.location_dest_id.id)]
+            )
+        return scope.filtered(lambda loc: loc._should_be_valued()) or self.location_id
+
+    def _l10n_ro_lines_follow_move(self):
+        """Put the lines of each move on the move's location: the goods leave
+        the shelf of the layer they were valued from, so the quants follow
+        the layers."""
+        for move in self:
+            lines = move.move_line_ids.filtered(
+                lambda ml, move=move: ml.location_id != move.location_id
+            )
+            if lines:
+                lines.write({"location_id": move.location_id.id})
 
     @api.model
     def _l10n_ro_update_fifo_move(self, fifo_item, move):
@@ -468,6 +557,8 @@ class StockMove(models.Model):
                     "price_unit": unit_value,
                 }
             )
+            if fifo_item.get("location_id"):
+                new_move_vals_list[0]["location_id"] = fifo_item["location_id"]
             quantity -= fifo_quantity
             move_lines = move._l10n_ro_detach_move_lines(fifo_quantity)
             if move_lines:
@@ -487,6 +578,11 @@ class StockMove(models.Model):
                 "value_manual": unit_value * move_qty,
                 "price_unit": unit_value,
             }
+            if fifo_item.get("location_id"):
+                # The lines go first: core drops the lines a move no longer
+                # covers when its location changes.
+                move.move_line_ids.write({"location_id": fifo_item["location_id"]})
+                move_vals["location_id"] = fifo_item["location_id"]
             # No-split case: the whole move is on negative stock (forced value).
             # Mark it for compensation on the next incoming move.
             if (
@@ -594,7 +690,7 @@ class StockMove(models.Model):
         pending_moves = self.env["stock.move"].search(
             [
                 ("product_id", "=", self.product_id.id),
-                ("location_id", "=", location.id),
+                ("location_id", "child_of", location.id),
                 ("company_id", "=", self.company_id.id),
                 ("fifo_neg_pending_qty", ">", 0),
                 ("state", "=", "done"),

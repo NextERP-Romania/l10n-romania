@@ -247,3 +247,45 @@ class TestLandedCostUom(TestROStockCommon):
         )
         cost.button_validate()
         self.assertEqual(cost.state, "done")
+
+    def test_landed_cost_follows_transfer_to_delivery(self):
+        """A relocation carries the tracking of the layers it moved, so a
+        landed cost on the receipt reaches the relocation and, through it,
+        the delivery made from the new location."""
+        sub = self.env["stock.location"].create(
+            {"name": "Shelf", "usage": "internal", "location_id": self.location.id}
+        )
+        receipt = self._receive(2, self.uom_unit, 10.0)
+        in_move = receipt.move_ids
+        self.env["stock.quant"].search(
+            [
+                ("product_id", "=", self.product_box.id),
+                ("location_id", "=", self.location.id),
+            ]
+        ).move_quants(location_dest_id=sub, message="reloc")
+        relocation = self.env["stock.move"].search(
+            [
+                ("product_id", "=", self.product_box.id),
+                ("location_dest_id", "=", sub.id),
+                ("state", "=", "done"),
+            ]
+        )
+        self.assertAlmostEqual(relocation.value, 20.0, places=2)
+        self.assertEqual(in_move.l10n_ro_move_track_dest_ids.dest_move_id, relocation)
+
+        delivery = self._make_picking(
+            self.warehouse.out_type_id, sub, self.customer_location, 1, self.uom_unit
+        )
+        self.assertEqual(
+            relocation.l10n_ro_move_track_dest_ids.dest_move_id, delivery.move_ids
+        )
+
+        cost = self._create_landed_cost(receipt, 10.0)
+        distributed = (
+            cost.valuation_adjustment_lines.l10n_ro_distributed_valuation_lines
+        )
+        by_move = {d.move_id: d.additional_landed_cost for d in distributed}
+        self.assertAlmostEqual(by_move[relocation], 10.0, places=2)
+        self.assertAlmostEqual(by_move[delivery.move_ids], 5.0, places=2)
+        cost.button_validate()
+        self.assertEqual(cost.state, "done")
