@@ -42,6 +42,12 @@ class PosOrder(models.Model):
             if order._l10n_ro_is_refund_order():
                 raise order._l10n_ro_missing_partner_error()
 
+    def _create_order_picking(self):
+        # The lots of the receipt lines are synced after the lines: check the
+        # lots a return carries once they are all there, before its delivery.
+        self.lines._l10n_ro_take_refunded_lots()
+        return super()._create_order_picking()
+
     def _process_saved_order(self, draft):
         self.ensure_one()
         is_ro_refund = not draft and self._l10n_ro_is_refund_order()
@@ -214,9 +220,17 @@ class PosOrder(models.Model):
                     # Settle the credit note directly instead of parking the
                     # amount on the journal's suspense account.
                     "counterpart_account_id": receivable_lines.account_id.id,
+                    # It is a payment disposal: it takes its number from the
+                    # cash journal's cash-out sequence, like one made by hand.
+                    "is_l10n_ro_payment_disposal": True,
                 }
             )
         )
+        # Named on the cashier who handed the money back, like any cash
+        # movement of a till that logs in with badges (pos_hr): otherwise the
+        # closing groups it under no one.
+        if "employee_id" in statement_line._fields and "employee_id" in self._fields:
+            statement_line.employee_id = self.employee_id
         self.l10n_ro_payment_disposal_id = statement_line
         payments.l10n_ro_payment_disposal_id = statement_line
 
@@ -255,6 +269,30 @@ class PosOrder(models.Model):
         if not self.l10n_ro_payment_disposal_id:
             return False
         return self._l10n_ro_payment_disposal_report_action()
+
+    def _l10n_ro_return_receptions(self):
+        """The transfers that put the refunded goods back on the shelf."""
+        self.ensure_one()
+        return self.picking_ids.filtered(
+            lambda picking: (
+                picking.state == "done" and picking.location_dest_id.usage == "internal"
+            )
+        )
+
+    def l10n_ro_get_return_reception_report(self):
+        """Report action for the return reception (NIR), or False.
+
+        Called from the Point of Sale right after the payment disposal: the
+        goods taken back are received into the stock on a reception the
+        shop files with the credit note.
+        """
+        self.ensure_one()
+        receptions = self._l10n_ro_return_receptions()
+        if not self._l10n_ro_is_refund_order() or not receptions:
+            return False
+        return self.env.ref("stock.action_report_delivery").report_action(
+            receptions, config=False
+        )
 
     def action_l10n_ro_print_payment_disposal(self):
         self.ensure_one()

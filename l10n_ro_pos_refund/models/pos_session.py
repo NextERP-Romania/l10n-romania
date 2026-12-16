@@ -48,3 +48,13 @@ class PosSession(models.Model):
             cash_details["amount"] -= disposed
             cash_details["payment_amount"] -= disposed
         return data
+
+    def try_cash_in_out(self, _type, amount, reason, partner_id):
+        # A cash in / cash out of a Romanian till is a payment collection or
+        # disposal slip: number it from the cash journal's in/out sequence.
+        session = self
+        if self.config_id.is_l10n_ro_record:
+            session = self.with_context(l10n_ro_pos_cash_in_out=True)
+        return super(PosSession, session).try_cash_in_out(
+            _type, amount, reason, partner_id
+        )
