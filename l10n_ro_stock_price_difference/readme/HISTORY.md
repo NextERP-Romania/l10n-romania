@@ -1,3 +1,8 @@
+## 20.0.1.0.2
+
+- Leave the landed costs of a reception (transport, customs) out of the stock value compared
+  with the bills; only earlier price difference corrections stay in it.
+
 ## 19.0.1.0.0
 
 - On a reception on notice, take the price difference from what is left on the 408 pivot once
