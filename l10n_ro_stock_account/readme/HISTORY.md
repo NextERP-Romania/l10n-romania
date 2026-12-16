@@ -1,3 +1,14 @@
+## 20.0.1.3.1
+
+- **Moves split inside the core validation get their Romanian extra entries
+  too.** Only the moves present before `super()._action_done()` were
+  processed; moves created there (returned in its result) were skipped, so
+  for instance no retail markup release was posted for them.
+- **Each leg of an internal transfer is mapped with its own warehouse's fiscal
+  position.** The incoming leg uses the destination's position, the rest the
+  source's, so a transfer from a depot into a shop moves the goods between the
+  two 371 accounts instead of being dropped as 371 = 371.
+
 ## 20.0.1.2.0
 
 - **The negative stock compensation posts on the accounts of the move it
