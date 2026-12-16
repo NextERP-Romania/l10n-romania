@@ -6,8 +6,9 @@ import logging
 
 from markupsafe import Markup
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_round
 
 _logger = logging.getLogger(__name__)
 
@@ -22,7 +23,12 @@ class AccountInvoiceDVI(models.Model):
 
     state = fields.Selection(
         string="Status",
-        selection=[("draft", "Draft"), ("posted", "Posted"), ("reversed", "Reversed")],
+        selection=[
+            ("draft", "Draft"),
+            ("vat_posted", "VAT Posted"),
+            ("posted", "Posted"),
+            ("reversed", "Reversed"),
+        ],
         copy=False,
         index=True,
         readonly=True,
@@ -158,8 +164,26 @@ class AccountInvoiceDVI(models.Model):
     invoice_ids = fields.Many2many(
         "account.move",
         string="Invoices",
-        required=True,
+        help="Purchase invoices of the goods declared in customs. Leave empty "
+        "when the goods are not bought (processing for a foreign partner): "
+        "the lines are then loaded from the receptions and their customs "
+        "value written by hand.",
         domain=[("move_type", "in", ["in_invoice", "in_refund"])],
+    )
+    picking_ids = fields.Many2many(
+        "stock.picking",
+        "l10n_ro_account_dvi_picking_rel",
+        "dvi_id",
+        "picking_id",
+        string="Receptions",
+        compute="_compute_picking_ids",
+        store=True,
+        readonly=False,
+        check_company=True,
+        domain=[("picking_type_code", "=", "incoming")],
+        help="Receptions the DVI is booked on as landed cost. Proposed from the "
+        "purchase orders of the invoices; change them when the goods declared "
+        "in customs came in on another reception.",
     )
     customs_currency_id = fields.Many2one(
         "res.currency",
@@ -200,6 +224,26 @@ class AccountInvoiceDVI(models.Model):
     landed_cost_ids = fields.One2many(
         "stock.landed.cost", "l10n_ro_account_dvi_id", readonly=True
     )
+    qty_from_invoice = fields.Boolean(
+        string="Quantity from Invoice",
+        default=True,
+        help="The DVI quantity of each line is the quantity of its invoice "
+        "line. Uncheck to write the quantity declared in customs by hand.",
+    )
+    vat_move_id = fields.Many2one(
+        "account.move",
+        string="VAT Entry",
+        readonly=True,
+        copy=False,
+        help="Journal entry of the VAT paid in customs. It is posted on its "
+        "own, before the reception if needed; duty and commission are "
+        "distributed on the receptions afterwards.",
+    )
+    needs_cost_distribution = fields.Boolean(
+        compute="_compute_needs_cost_distribution",
+        help="The DVI has customs duty or commission, which are added to the "
+        "cost of the goods received: it needs validated receptions.",
+    )
     vat_price_difference = fields.Monetary(
         help="VAT price difference",
     )
@@ -221,17 +265,23 @@ class AccountInvoiceDVI(models.Model):
 
     def _get_customs_broker_account(self):
         self.ensure_one()
-        return self.env["account.account"].search(
-            [
-                ("code", "=like", "462%"),
-                ("company_ids", "in", self.company_id.ids),
-                ("active", "=", True),
-            ],
-            order="code",
-            limit=1,
+        # the account code is company-dependent: search it in the DVI company
+        return (
+            self.env["account.account"]
+            .with_company(self.company_id)
+            .search(
+                [
+                    ("code", "=like", "462%"),
+                    ("company_ids", "in", self.company_id.ids),
+                    ("active", "=", True),
+                ],
+                order="code",
+                limit=1,
+            )
         )
 
     @api.depends(
+        "company_id",
         "customs_duty_product_id",
         "customs_commission_product_id",
         "customs_payment_type",
@@ -244,8 +294,15 @@ class AccountInvoiceDVI(models.Model):
                 dvi.customs_vat_account_id = account
                 dvi.customs_commission_account_id = account
                 continue
-            duty = dvi.customs_duty_product_id.product_tmpl_id
-            commission = dvi.customs_commission_product_id.product_tmpl_id
+            # The expense account is company-dependent: read it in the DVI
+            # company, not in env.company (on a module upgrade the stored
+            # compute runs under the main company).
+            duty = dvi.customs_duty_product_id.product_tmpl_id.with_company(
+                dvi.company_id
+            )
+            commission = dvi.customs_commission_product_id.product_tmpl_id.with_company(
+                dvi.company_id
+            )
             duty_account = duty.get_product_accounts()["expense"] if duty else False
             dvi.customs_duty_account_id = duty_account
             dvi.customs_vat_account_id = duty_account
@@ -338,7 +395,18 @@ class AccountInvoiceDVI(models.Model):
             else:
                 rec.customs_duty_tax_value = 0
             rec.total_base_tax_value = rec.invoice_base_value + rec.customs_duty_value
-            rec.total_tax_value = rec.invoice_tax_value + rec.customs_duty_tax_value
+            # customs VAT is paid in whole units of currency
+            rec.total_tax_value = float_round(
+                rec.invoice_tax_value + rec.customs_duty_tax_value,
+                precision_digits=0,
+            )
+
+    @api.depends("customs_duty_value", "customs_commission_value")
+    def _compute_needs_cost_distribution(self):
+        for dvi in self:
+            dvi.needs_cost_distribution = bool(
+                dvi.customs_duty_value or dvi.customs_commission_value
+            )
 
     @api.depends(
         "line_ids.hs_code",
@@ -394,6 +462,14 @@ class AccountInvoiceDVI(models.Model):
                 cell % f"{total[0]:,.2f}",
                 cell % money(total[1]),
                 cell % money(total[2]),
+            )
+
+    @api.depends("invoice_ids")
+    def _compute_picking_ids(self):
+        for dvi in self:
+            orders = dvi.invoice_ids.invoice_line_ids.purchase_line_id.order_id
+            dvi.picking_ids = orders.picking_ids.filtered(
+                lambda p: p.picking_type_code == "incoming" and p.state != "cancel"
             )
 
     @api.depends(
@@ -578,30 +654,119 @@ class AccountInvoiceDVI(models.Model):
                     dvi.line_ids = new_lines
         return dvis
 
+    def button_post_vat(self):
+        """First step: book the VAT paid in customs. It does not depend on
+        the goods, so it can be posted before the reception."""
+        for dvi in self:
+            if dvi.state != "draft":
+                raise ValidationError(
+                    self.env._("You can only post the VAT of a DVI in draft.")
+                )
+            dvi._check_customs_partner()
+            if dvi.total_tax_value:
+                move = self.env["account.move"].create(dvi._prepare_vat_move_vals())
+                move.action_post()
+                dvi.vat_move_id = move
+            if dvi.vat_price_difference_product_id and dvi.vat_price_difference:
+                move = self.env["account.move"].create(dvi.create_account_move_dvi())
+                move.action_post()
+                dvi.vat_price_difference_move_id = move
+            dvi.state = "posted" if not dvi.needs_cost_distribution else "vat_posted"
+        return True
+
     def button_post(self):
+        """Post the VAT if not yet done, then distribute duty and commission
+        on the receptions as landed cost. A DVI with VAT only needs no
+        reception."""
         self.ensure_one()
-        if self.state != "draft":
+        if self.state not in ("draft", "vat_posted"):
             raise ValidationError(
                 self.env._("You can only post DVI from 'draft' state.")
             )
-
-        self._check_customs_partner()
-        values = self.prepare_dvi_landed_cost_values()
-        landed_cost = self.env["stock.landed.cost"].create(values)
-        action = self.env.ref("stock_landed_costs.action_stock_landed_cost")
-        action = action.read()[0]
-
-        if self.vat_price_difference_product_id and self.vat_price_difference != 0:
-            values_move = self.create_account_move_dvi()
-            move = self.env["account.move"].create(values_move)
-
-            move.action_post()
-            self.vat_price_difference_move_id = move.id
-
+        if self.needs_cost_distribution:
+            self._check_customs_partner()
+            self._check_receptions_done()
+        if self.state == "draft":
+            self.button_post_vat()
+        if not self.needs_cost_distribution:
+            return True
+        landed_cost = self.env["stock.landed.cost"].create(
+            self.prepare_dvi_landed_cost_values()
+        )
+        self.state = "posted"
+        action = self.env.ref("stock_landed_costs.action_stock_landed_cost").read()[0]
         action["views"] = [(False, "form")]
         action["res_id"] = landed_cost.id
-        self.state = "posted"
         return action
+
+    def _prepare_vat_move_vals(self):
+        self.ensure_one()
+        tax = self.tax_id
+        refund = self.invoice_ids and self.invoice_ids[0].move_type == "in_refund"
+        repartition = (
+            tax.refund_repartition_line_ids
+            if refund
+            else tax.invoice_repartition_line_ids
+        )
+        tax_rep = repartition.filtered(lambda r: r.repartition_type == "tax")[:1]
+        base_rep = repartition.filtered(lambda r: r.repartition_type == "base")[:1]
+        vat_account = tax_rep.account_id
+        base_account = self.company_id.account_cash_basis_base_account_id or vat_account
+        credit_account = (
+            self.customs_vat_account_id
+            or self.customs_duty_product_id.product_tmpl_id.get_product_accounts()[
+                "expense"
+            ]
+        )
+        if not credit_account:
+            raise ValidationError(
+                self.env._(
+                    "Expense account is not set on product %s.",
+                    self.customs_duty_product_id.name,
+                )
+            )
+        amount = self.total_tax_value
+        base = self.total_base_tax_value
+        return {
+            "ref": self.env._("VAT paid at customs %s", self.name),
+            "journal_id": self.journal_id.id,
+            "move_type": "entry",
+            "date": self.date,
+            "line_ids": [
+                Command.create(
+                    {
+                        "name": self.env._("VAT paid at customs"),
+                        "account_id": vat_account.id,
+                        "balance": amount,
+                        "tax_tag_ids": [Command.set(tax_rep.tag_ids.ids)],
+                        "tax_base_amount": base,
+                    }
+                ),
+                Command.create(
+                    {
+                        "name": self.env._("VAT paid at customs expense"),
+                        "account_id": credit_account.id,
+                        "partner_id": self.customs_partner_id.id,
+                        "balance": -amount,
+                    }
+                ),
+                Command.create(
+                    {
+                        "name": self.env._("BASE paid at customs"),
+                        "account_id": base_account.id,
+                        "balance": base,
+                        "tax_tag_ids": [Command.set(base_rep.tag_ids.ids)],
+                    }
+                ),
+                Command.create(
+                    {
+                        "name": self.env._("BASE paid at customs expense"),
+                        "account_id": base_account.id,
+                        "balance": -base,
+                    }
+                ),
+            ],
+        }
 
     def _get_customs_credit_accounts(self):
         self.ensure_one()
@@ -610,6 +775,52 @@ class AccountInvoiceDVI(models.Model):
             | self.customs_commission_account_id
             | self.customs_vat_account_id
         )
+
+    def action_load_reception_lines(self):
+        """Lines for a DVI without invoices: one per product received on its
+        receptions, with the quantity received; the customs value is written
+        by hand from the customs declaration."""
+        for dvi in self:
+            if dvi.state != "draft":
+                continue
+            known = dvi.line_ids.product_id
+            quantities = {}
+            for move in dvi.picking_ids.move_ids.filtered(
+                lambda m, known=known: m.state != "cancel" and m.product_id not in known
+            ):
+                quantities.setdefault(move.product_id, 0.0)
+                quantities[move.product_id] += move.uom_id._compute_quantity(
+                    move.quantity or move.product_uom_qty, move.product_id.uom_id
+                )
+            dvi.line_ids = [
+                (
+                    0,
+                    0,
+                    {
+                        "product_id": product.id,
+                        "name": product.display_name,
+                        "product_uom_id": product.uom_id.id,
+                        "line_qty": qty,
+                    },
+                )
+                for product, qty in quantities.items()
+            ]
+
+    def _check_receptions_done(self):
+        """The DVI is booked as a landed cost on its receptions: they have to
+        be validated first, or the cost stays in draft with no transfer."""
+        self.ensure_one()
+        pending = self.picking_ids.filtered(lambda p: p.state != "done")
+        if not self.picking_ids or pending:
+            raise UserError(
+                self.env._(
+                    "The reception of the goods on DVI %(dvi)s is not processed "
+                    "yet. Validate the reception first, then post the DVI.\n"
+                    "Receptions not validated: %(pickings)s",
+                    dvi=self.name,
+                    pickings=", ".join(pending.mapped("name")) or "-",
+                )
+            )
 
     def _check_customs_partner(self):
         self.ensure_one()
@@ -633,14 +844,13 @@ class AccountInvoiceDVI(models.Model):
 
     def button_reverse(self):
         self.ensure_one()
-        if self.state != "posted":
+        if self.state not in ("posted", "vat_posted"):
             raise UserError(self.env._("Only Posted DVI can be reversed."))
-        for lc in self.landed_cost_ids:
-            if lc.account_move_id:
-                if lc.account_move_id.state == "posted":
-                    lc.account_move_id.button_draft()
-                if lc.account_move_id.state == "draft":
-                    lc.account_move_id.button_cancel()
+        self._l10n_ro_cancel_moves(self.vat_move_id | self.vat_price_difference_move_id)
+        if not self.landed_cost_ids:
+            self.state = "reversed"
+            return True
+        self._l10n_ro_cancel_moves(self.landed_cost_ids.account_move_id)
 
         values = self.prepare_dvi_landed_cost_values()
         values["l10n_ro_base_tax_value"] = -1 * values["l10n_ro_base_tax_value"]
@@ -655,14 +865,16 @@ class AccountInvoiceDVI(models.Model):
 
         action["views"] = [(False, "form")]
         action["res_id"] = landed_cost.id
-        if self.vat_price_difference_move_id:
-            if self.vat_price_difference_move_id.state == "posted":
-                self.vat_price_difference_move_id.button_draft()
-            if self.vat_price_difference_move_id.state == "draft":
-                self.vat_price_difference_move_id.button_cancel()
-
         self.state = "reversed"
         return action
+
+    def _l10n_ro_cancel_moves(self, moves):
+        """Cancel the given entries, resetting the posted ones first."""
+        for move in moves:
+            if move.state == "posted":
+                move.button_draft()
+            if move.state == "draft":
+                move.button_cancel()
 
     def prepare_dvi_landed_cost_values(self):
         values = self.prepare_dvi_landed_cost_vals()
@@ -686,14 +898,9 @@ class AccountInvoiceDVI(models.Model):
         return values
 
     def prepare_dvi_landed_cost_vals(self):
-        pickings = self.env["stock.picking"]
-
-        for line in self.line_ids:
-            pickings |= (
-                line.invoice_line_id.purchase_line_id.order_id.picking_ids.filtered(
-                    lambda p: p.state == "done"
-                )
-            )
+        pickings = self.picking_ids.filtered(lambda p: p.state == "done")
+        # the VAT is booked on its own entry (vat_move_id)
+        vat_apart = bool(self.vat_move_id)
         return {
             "date": self.date,
             "l10n_ro_cost_type": "dvi",
@@ -701,8 +908,8 @@ class AccountInvoiceDVI(models.Model):
             "cost_lines": [],
             "account_journal_id": self.journal_id.id,
             "l10n_ro_tax_id": self.tax_id.id,
-            "l10n_ro_base_tax_value": self.total_base_tax_value,
-            "l10n_ro_tax_value": self.total_tax_value,
+            "l10n_ro_base_tax_value": 0.0 if vat_apart else self.total_base_tax_value,
+            "l10n_ro_tax_value": 0.0 if vat_apart else self.total_tax_value,
             "l10n_ro_account_dvi_id": self.id,
             "l10n_ro_dvi_bill_ids": self.invoice_ids,
         }
@@ -753,10 +960,20 @@ class AccountDVILine(models.Model):
         readonly=True,
         check_company=True,
     )
-    name = fields.Text(related="invoice_line_id.name", readonly=True)
-    product_id = fields.Many2one(related="invoice_line_id.product_id", readonly=True)
+    name = fields.Text(compute="_compute_from_invoice_line", store=True, readonly=False)
+    product_id = fields.Many2one(
+        "product.product",
+        compute="_compute_from_invoice_line",
+        store=True,
+        readonly=False,
+        check_company=True,
+    )
     product_uom_id = fields.Many2one(
-        related="invoice_line_id.product_uom_id", readonly=True
+        "uom.uom", compute="_compute_from_invoice_line", store=True, readonly=False
+    )
+    customs_value = fields.Float(
+        help="Value declared in customs for the whole line, in the customs "
+        "currency. Used for lines without an invoice line.",
     )
     price_unit = fields.Float(related="invoice_line_id.price_unit", readonly=True)
     qty = fields.Float(related="invoice_line_id.quantity", readonly=True)
@@ -771,17 +988,38 @@ class AccountDVILine(models.Model):
     )
     line_qty = fields.Float(
         string="DVI Quantity",
-        default=1.0,
+        compute="_compute_line_qty",
+        store=True,
+        readonly=False,
         digits="Product Unit of Measure",
         help="The quantity declared in the DVI.",
     )
     base_amount = fields.Float(compute="_compute_base_vat_amount")
     vat_amount = fields.Float(string="VAT Amount", compute="_compute_base_vat_amount")
 
-    @api.depends("invoice_line_id.product_id")
+    @api.depends("invoice_line_id")
+    def _compute_from_invoice_line(self):
+        for line in self:
+            inv_line = line.invoice_line_id
+            if inv_line:
+                line.name = inv_line.name
+                line.product_id = inv_line.product_id
+                line.product_uom_id = inv_line.product_uom_id
+            elif not line.product_uom_id:
+                line.product_uom_id = line.product_id.uom_id
+
+    @api.depends("invoice_line_id.quantity", "dvi_id.qty_from_invoice")
+    def _compute_line_qty(self):
+        for line in self:
+            if line.invoice_line_id and line.dvi_id.qty_from_invoice:
+                line.line_qty = line.invoice_line_id.quantity
+            elif not line.line_qty:
+                line.line_qty = 1.0
+
+    @api.depends("product_id")
     def _compute_hs_code(self):
         for line in self:
-            tmpl = line.invoice_line_id.product_id.product_tmpl_id
+            tmpl = line.product_id.product_tmpl_id
             code = False
             if "intrastat_code_id" in tmpl._fields and tmpl.intrastat_code_id:
                 code = tmpl.intrastat_code_id.code
@@ -791,6 +1029,7 @@ class AccountDVILine(models.Model):
 
     @api.depends(
         "line_qty",
+        "customs_value",
         "invoice_line_id.balance",
         "invoice_line_id.amount_currency",
         "dvi_id.tax_id",
@@ -800,8 +1039,11 @@ class AccountDVILine(models.Model):
     def _compute_base_vat_amount(self):
         for line in self:
             base_amount = vat_amount = 0
-            if line.qty:
+            if not line.invoice_line_id:
+                base_amount = line._get_customs_amount()
+            elif line.qty:
                 base_amount = line.line_qty / line.qty * line._get_customs_amount()
+            if base_amount:
                 if line.currency_id:
                     base_amount = line.currency_id.round(base_amount)
                 tax_values = line.dvi_id.tax_id.compute_all(base_amount)
@@ -819,6 +1061,13 @@ class AccountDVILine(models.Model):
         self.ensure_one()
         inv_line = self.invoice_line_id
         dvi = self.dvi_id
+        if not inv_line:
+            foreign = (
+                dvi.customs_currency_id
+                and dvi.customs_currency_id != dvi.company_id.currency_id
+            )
+            rate = dvi.customs_currency_rate if foreign else 1.0
+            return self.customs_value * (rate or 1.0)
         if (
             dvi.customs_currency_rate
             and inv_line.currency_id

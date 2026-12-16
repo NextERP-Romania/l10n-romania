@@ -21,27 +21,49 @@
             <form>
                 <header>
                     <button
+                        string="Post VAT"
+                        invisible="state != 'draft' or not needs_cost_distribution"
+                        name="button_post_vat"
+                        type="object"
+                        groups="stock.group_stock_manager,account.group_account_user"
+                    />
+                    <button
                         string="Post"
-                        invisible="state != 'draft'"
+                        invisible="state not in ('draft', 'vat_posted')"
                         class="oe_highlight"
                         name="button_post"
                         type="object"
+                        groups="stock.group_stock_manager,account.group_account_user"
+                    />
+                    <button
+                        string="Load Lines from Receptions"
+                        name="action_load_reception_lines"
+                        type="object"
+                        invisible="state != 'draft' or invoice_ids or not picking_ids"
                     />
                     <button
                         string="Revert"
                         name="button_reverse"
                         type="object"
-                        invisible="state != 'posted'"
+                        invisible="state not in ('posted', 'vat_posted')"
+                        groups="stock.group_stock_manager,account.group_account_user"
                     />
                     <field
                         name="state"
                         widget="statusbar"
-                        statusbar_visible="draft,posted,reverted"
+                        statusbar_visible="draft,vat_posted,posted"
                     />
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <field name="landed_cost_ids" invisible="1" />
+                        <!-- Only the groups with stock.landed.cost access:
+                             for everyone else, reading this field makes the
+                             form fail with an AccessError. -->
+                        <field
+                            name="landed_cost_ids"
+                            invisible="1"
+                            groups="stock.group_stock_manager,account.group_account_user"
+                        />
                         <button
                             name="action_view_landed_costs"
                             string="Landed Costs"
@@ -49,6 +71,7 @@
                             icon="fa-bars"
                             type="object"
                             invisible="landed_cost_ids == []"
+                            groups="stock.group_stock_manager,account.group_account_user"
                         />
                     </div>
                     <div class="oe_title mb8" readonly="state != 'draft'">
@@ -61,6 +84,10 @@
                         <group>
                             <field name="date" readonly="state != 'draft'" />
                             <field name="tax_id" readonly="state != 'draft'" />
+                            <field
+                                name="qty_from_invoice"
+                                readonly="state != 'draft'"
+                            />
                             <field name="currency_id" />
                             <field name="company_id" readonly="state != 'draft'" />
                             <field name="journal_id" readonly="state != 'draft'" />
@@ -88,10 +115,17 @@
                                 name="vat_price_difference_move_id"
                                 invisible="vat_price_difference == 0.0"
                             />
+                            <field name="vat_move_id" invisible="not vat_move_id" />
+                            <field name="needs_cost_distribution" invisible="1" />
                         </group>
                         <group string="Invoices">
                             <field
                                 name="invoice_ids"
+                                widget="many2many_tags"
+                                readonly="state != 'draft'"
+                            />
+                            <field
+                                name="picking_ids"
                                 widget="many2many_tags"
                                 readonly="state != 'draft'"
                             />
@@ -143,19 +177,31 @@
                                 widget="one2many"
                                 readonly="state != 'draft'"
                             >
-                                <list create="false" edit="true" editable="bottom">
+                                <list edit="true" editable="bottom">
                                     <field name="dvi_id" column_invisible="1" />
                                     <field name="company_id" column_invisible="1" />
-                                    <field name="invoice_id" />
-                                    <field name="invoice_line_id" />
-                                    <field name="name" />
-                                    <field name="product_id" />
+                                    <field name="invoice_id" readonly="1" />
+                                    <field name="invoice_line_id" readonly="1" />
+                                    <field name="name" readonly="invoice_line_id" />
+                                    <field
+                                        name="product_id"
+                                        readonly="invoice_line_id"
+                                        required="not invoice_line_id"
+                                    />
                                     <field name="hs_code" />
                                     <field name="qty" />
-                                    <field name="product_uom_id" />
+                                    <field
+                                        name="product_uom_id"
+                                        readonly="invoice_line_id"
+                                    />
                                     <field name="price_unit" />
                                     <field name="price_subtotal" />
                                     <field name="line_qty" />
+                                    <field
+                                        name="customs_value"
+                                        readonly="invoice_line_id"
+                                        optional="show"
+                                    />
                                     <field name="base_amount" />
                                     <field name="vat_amount" />
                                 </list>
