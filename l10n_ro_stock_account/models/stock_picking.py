@@ -28,3 +28,19 @@ class StockPicking(models.Model):
             "view_mode": "list,form",
             "domain": [("id", "in", acc_lines.ids)],
         }
+
+    def _create_backorder(self, backorder_moves=None, from_manual_backorder=False):
+        # See StockMove._action_done (fifo): in its first pass, the pickings
+        # holding FIFO goods still to be done must not get a backorder yet.
+        # Only those: the other pickings validated together keep core behaviour.
+        skip_ids = self.env.context.get("l10n_ro_fifo_skip_backorder_picking_ids")
+        if not skip_ids:
+            return super()._create_backorder(
+                backorder_moves=backorder_moves,
+                from_manual_backorder=from_manual_backorder,
+            )
+        others = self.filtered(lambda picking: picking.id not in skip_ids)
+        return super(StockPicking, others)._create_backorder(
+            backorder_moves=backorder_moves,
+            from_manual_backorder=from_manual_backorder,
+        )

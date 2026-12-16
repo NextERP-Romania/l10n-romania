@@ -73,6 +73,25 @@ class StockMove(models.Model):
         string="Romania - Transfer Valuation Account",
     )
 
+    l10n_ro_unit_value = fields.Float(
+        string="Unit Value",
+        compute="_compute_l10n_ro_unit_value",
+        store=True,
+        digits="Product Price",
+        help="What one unit of the move stands at in the books, in the "
+        "currency of the company: the cost it came in at, additional costs "
+        "included, or the cost it went out at. Unlike the unit price, it "
+        "follows the valuation.",
+    )
+
+    @api.depends("value", "quantity", "uom_id", "product_id.uom_id")
+    def _compute_l10n_ro_unit_value(self):
+        for move in self:
+            qty = move.uom_id._compute_quantity(
+                move.quantity, move.product_id.uom_id, round=False
+            )
+            move.l10n_ro_unit_value = abs(move.value) / qty if qty else 0.0
+
     @api.depends("product_id", "account_move_id")
     def _compute_account(self):
         for move in self.filtered(lambda m: m.is_l10n_ro_record):
@@ -684,25 +703,64 @@ class StockMove(models.Model):
         price-included (it holds the VAT) or the line has a discount, and the
         418 left behind by the invoice would be exactly that difference.
 
-        The unit price is therefore taken from the line subtotal, and the moved
-        quantity is brought to the unit the line is sold in (a case of six, a
-        carton), since the move may count pieces.
+        The amount is computed with the invoice's own tax computation and
+        rounding for the quantity, and the moved quantity is brought to the
+        unit the line is sold in (a case of six, a carton), since the move may
+        count pieces.
         """
         self.ensure_one()
         line = self.sale_line_id
         qty = self.quantity
         if self.uom_id and line.product_uom_id and self.uom_id != line.product_uom_id:
             qty = self.uom_id._compute_quantity(qty, line.product_uom_id)
-        if line.product_uom_qty:
-            unit = line.price_subtotal / line.product_uom_qty
+        # Value the notice cumulatively: what the invoice would carry for all
+        # the quantity delivered on notice so far, less what the earlier
+        # notices already booked. Rounding each delivery on its own leaves the
+        # cents between the notices and the single invoice line on 418.
+        previous = self._l10n_ro_notice_previous_qty()
+        if self.l10n_ro_move_type == "delivery_notice_return":
+            before, after = previous, previous - qty
         else:
-            price = line.price_unit * (1 - (line.discount or 0.0) / 100.0)
-            unit = line.tax_ids.compute_all(
-                price, line.currency_id, 1.0, product=line.product_id
-            )["total_excluded"]
-        return line.currency_id._convert(
-            unit * qty, self.company_id.currency_id, self.company_id, self.date
+            before, after = previous, previous + qty
+        amount = abs(
+            self._l10n_ro_sale_untaxed_amount(line, after)
+            - self._l10n_ro_sale_untaxed_amount(line, before)
         )
+        return line.currency_id._convert(
+            amount, self.company_id.currency_id, self.company_id, self.date
+        )
+
+    def _l10n_ro_sale_untaxed_amount(self, line, qty):
+        """Untaxed, discounted amount of ``qty`` of the sale line, computed
+        and rounded the way an invoice line for that quantity is."""
+        if not qty:
+            return 0.0
+        AccountTax = self.env["account.tax"]
+        company = line.company_id or self.company_id
+        base_line = line._prepare_base_line_for_taxes_computation(quantity=qty)
+        AccountTax._add_tax_details_in_base_line(base_line, company)
+        AccountTax._round_base_lines_tax_details([base_line], company)
+        return base_line["tax_details"]["total_excluded_currency"]
+
+    def _l10n_ro_notice_previous_qty(self):
+        """Net quantity of the sale line already delivered on notice, in the
+        unit of the sale line, without this move."""
+        self.ensure_one()
+        line = self.sale_line_id
+        qty = 0.0
+        for move in line.move_ids.filtered(
+            lambda m: (
+                m != self
+                and m.state == "done"
+                and m.l10n_ro_move_type in ("delivery_notice", "delivery_notice_return")
+            )
+        ):
+            move_qty = move.uom_id._compute_quantity(move.quantity, line.product_uom_id)
+            if move.l10n_ro_move_type == "delivery_notice_return":
+                qty -= move_qty
+            else:
+                qty += move_qty
+        return qty
 
     def _get_l10n_ro_value(self, price_type):
         self.ensure_one()
@@ -801,7 +859,7 @@ class StockMove(models.Model):
                 "account_id": debit_acc.id,
                 "name": self.reference,
                 "product_id": self.product_id.id,
-                "purchase_line_id": self.purchase_line_id.id,
+                "l10n_ro_purchase_line_id": self.purchase_line_id.id,
                 "quantity": self.product_qty,
                 "debit": value,
                 "credit": 0,
@@ -811,7 +869,7 @@ class StockMove(models.Model):
                 "account_id": credit_acc.id,
                 "name": self.reference,
                 "product_id": self.product_id.id,
-                "purchase_line_id": self.purchase_line_id.id,
+                "l10n_ro_purchase_line_id": self.purchase_line_id.id,
                 "quantity": self.product_qty,
                 "debit": 0,
                 "credit": value,
