@@ -197,6 +197,24 @@ class TestStockAccountDate(TestROStockCommon):
             picking.l10n_ro_accounting_date = acc_date
             picking.button_validate()
 
+    def test_production_planned_ahead_is_booked_today(self):
+        # O productie se inregistreaza la data de sfarsit, sau azi daca
+        # sfarsitul e in viitor
+        if "raw_material_production_id" not in self.env["stock.move"]._fields:
+            self.skipTest("mrp is not installed")
+        now = fields.Datetime.now()
+        production = self.env["mrp.production"].new(
+            {
+                "date_start": now - timedelta(days=5),
+                "date_finished": now + timedelta(days=10),
+            }
+        )
+        move = self.env["stock.move"].new({"raw_material_production_id": production})
+        self.assertEqual(move.l10n_ro_get_move_date(), fields.Date.today())
+        ended = now - timedelta(days=2)
+        production.date_finished = ended
+        self.assertEqual(move.l10n_ro_get_move_date(), ended)
+
     def test_transfer_accounting_date_last_month(self):
         # Test restrictie transfer cu data contabila in luna anterioara
         self.make_purchase()
