@@ -55,6 +55,17 @@ To install this module, you need to:
 Changelog
 =========
 
+20.0.1.2.0 (2026-12-16)
+-----------------------
+
+- The goods receipt note (NIR) is in the currency of the company: its
+  values are those of the valuation, also for goods bought in another
+  currency (the currency and rate of the purchase stay in the header).
+- A **Final Unit Price** column: the unit price once the additional
+  costs (landed costs) are in.
+- NIR / aviz amounts and dates in the Romanian format, a NIR total row,
+  and the note prints for a stock user without landed cost rights.
+
 19.0.0.5.0 (2026-11-07)
 -----------------------
 

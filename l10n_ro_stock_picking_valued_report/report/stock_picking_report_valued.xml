@@ -15,30 +15,70 @@
              însoțire": rename the title (keeping the picking number) so it does
              not read "Notă de livrare" / "Mișcare internă". The NIR (incoming)
              keeps its standard title. -->
-        <xpath expr="//div[hasclass('page')]/h2/span[1]" position="attributes">
+        <!-- The core nodes are never replaced or wrapped: that would change the
+             tree of stock.report_delivery_document, and other modules inheriting
+             the same nodes would then match the RO node or nothing (e.g. the
+             "Customer" label shown twice on non-RO companies). The core node is
+             hidden for a RO company and the RO node is added next to it. The
+             condition is appended (add/separator) so that a t-if set on the
+             same node by another module is kept. -->
+        <xpath expr="//div[hasclass('page')]/h2" position="attributes">
             <attribute
-                name="t-out"
-            >('Aviz de însoțire a mărfii' if (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO' and o.picking_type_id.code in ('outgoing', 'internal')) else o.picking_type_id._get_code_report_name())</attribute>
+                name="t-if"
+                add="not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')"
+                separator=" and "
+            />
         </xpath>
-        <!-- Etichete adresă în română pe avizul RO -->
+        <xpath expr="//div[hasclass('page')]/h2" position="after">
+            <h2
+                t-if="o.is_l10n_ro_record and o.company_id.country_id.code == 'RO'"
+                style="margin-top: 15px;"
+                name="l10n_ro_title"
+            >
+                <span
+                    t-out="'Aviz de însoțire a mărfii' if o.picking_type_id.code in ('outgoing', 'internal') else o.picking_type_id._get_code_report_name()"
+                />
+                <span t-field="o.name" />
+            </h2>
+        </xpath>
+        <!-- Etichete adresă în română pe avizul RO; restul companiilor păstrează
+             <strong>-ul original din stock (termen traductibil). -->
         <xpath
             expr="//div[@name='outgoing_delivery_address']//strong"
-            position="replace"
+            position="attributes"
         >
-            <strong>
-                <t
-                    t-out="'Adresă de livrare' if (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO') else 'Delivery Address'"
-                />
-            </strong>
+            <attribute
+                name="t-if"
+                add="not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')"
+                separator=" and "
+            />
         </xpath>
-        <xpath expr="//div[@name='customer_address']//strong" position="replace">
-            <strong>
-                <t
-                    t-out="'Client' if (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO') else 'Customer'"
-                />
-            </strong>
+        <xpath expr="//div[@name='outgoing_delivery_address']//strong" position="after">
+            <strong
+                t-if="o.is_l10n_ro_record and o.company_id.country_id.code == 'RO'"
+            >Adresă de livrare</strong>
+        </xpath>
+        <xpath expr="//div[@name='customer_address']//strong" position="attributes">
+            <attribute
+                name="t-if"
+                add="not (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO')"
+                separator=" and "
+            />
+        </xpath>
+        <xpath expr="//div[@name='customer_address']//strong" position="after">
+            <strong
+                t-if="o.is_l10n_ro_record and o.company_id.country_id.code == 'RO'"
+            >Client</strong>
         </xpath>
 
+        <!-- The shipping date is a calendar date on a RO document: when it is
+             copied from the accounting date (midnight UTC) the time would read
+             02:00/03:00, so print only the date (in the user's timezone). -->
+        <xpath expr="//div[@t-field='o.date_done']" position="attributes">
+            <attribute
+                name="t-options"
+            >{'widget': 'date'} if (o.is_l10n_ro_record and o.company_id.country_id.code == 'RO') else {}</attribute>
+        </xpath>
         <xpath expr="//table[@name='stock_move_table']" position="attributes">
             <attribute
                 name="t-if"
@@ -59,7 +99,7 @@
         <xpath expr="//table[@name='stock_move_table']" position="before">
             <t t-if="o.l10n_ro_is_nir">
                 <t t-set="nir_lines" t-value="o._l10n_ro_nir_report_lines()" />
-                <t t-set="nir_num" t-value="lambda x: '{:,.2f}'.format(x or 0.0)" />
+                <t t-set="nir_num" t-value="o._l10n_ro_report_number" />
                 <!-- Smaller text and fixed Code / Description widths so the NIR
                      stays legible and consistent whether it has the depot
                      columns or the extra retail ones. -->
@@ -104,6 +144,9 @@
                             <th class="text-end" name="th_nir_charges">
                                 <strong>Additional Charges</strong>
                             </th>
+                            <th class="text-end" name="th_nir_price_final">
+                                <strong>Final Unit Price</strong>
+                            </th>
                             <th class="text-end" name="th_nir_subtotal">
                                 <strong>Subtotal</strong>
                             </th>
@@ -133,13 +176,16 @@
                                 <span t-out="nir_num(line['quantity'])" />
                             </td>
                             <td class="text-end" name="td_nir_price">
-                                <span t-out="'%.4f' % line['price_unit']" />
+                                <span t-out="nir_num(line['price_unit'], 4)" />
                             </td>
                             <td class="text-end" name="td_nir_purchase">
                                 <span t-out="nir_num(line['purchase_value'])" />
                             </td>
                             <td class="text-end" name="td_nir_charges">
                                 <span t-out="nir_num(line['additional_charges'])" />
+                            </td>
+                            <td class="text-end" name="td_nir_price_final">
+                                <span t-out="nir_num(line['price_unit_final'], 4)" />
                             </td>
                             <td class="text-end" name="td_nir_subtotal">
                                 <span t-out="nir_num(line['subtotal'])" />
@@ -151,17 +197,18 @@
                                 <span t-out="nir_num(line['total'])" />
                             </td>
                         </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr class="border-black o_total" name="nir_total_row">
+                        <!-- Last body row, not a tfoot: the PDF engine repeats a
+                             tfoot on every page. No quantity total: the lines
+                             mix different products and units of measure. -->
+                        <tr
+                            class="border-black o_total"
+                            name="nir_total_row"
+                            style="page-break-inside: avoid;"
+                        >
                             <td colspan="4" class="text-end">
                                 <strong>TOTAL NIR:</strong>
                             </td>
-                            <td class="text-end" name="tf_nir_qty">
-                                <strong
-                                    t-out="nir_num(sum(line['quantity'] for line in nir_lines))"
-                                />
-                            </td>
+                            <td name="tf_nir_qty" />
                             <td name="tf_nir_price" />
                             <td class="text-end" name="tf_nir_purchase">
                                 <strong
@@ -173,6 +220,7 @@
                                     t-out="nir_num(sum(line['additional_charges'] for line in nir_lines))"
                                 />
                             </td>
+                            <td name="tf_nir_price_final" />
                             <td class="text-end" name="tf_nir_subtotal">
                                 <strong
                                     t-out="nir_num(sum(line['subtotal'] for line in nir_lines))"
@@ -189,7 +237,7 @@
                                 />
                             </td>
                         </tr>
-                    </tfoot>
+                    </tbody>
                 </table>
                 <div name="nir_footer_values">
                     <t
@@ -226,7 +274,7 @@
                 t-if="o.is_l10n_ro_record and o.company_id.country_id.code == 'RO' and not o.l10n_ro_is_nir"
             >
                 <t t-set="aviz_lines" t-value="o._l10n_ro_aviz_report_lines()" />
-                <t t-set="aviz_num" t-value="lambda x: '{:,.2f}'.format(x or 0.0)" />
+                <t t-set="aviz_num" t-value="o._l10n_ro_report_number" />
                 <style>
                     table.l10n_ro_aviz_table{font-size:.70rem}
                     table.l10n_ro_aviz_table th[name=th_aviz_cod],
@@ -372,7 +420,7 @@
                                             </td>
                                             <td class="text-end">
                                                 <span
-                                                    t-out="round(o.l10n_ro_amount_total, 2)"
+                                                    t-out="o._l10n_ro_report_number(o.l10n_ro_amount_total)"
                                                 />
                                             </td>
                                         </tr>
@@ -429,12 +477,12 @@
                     <t t-if="o.l10n_ro_is_internal">
                         <td class="text-end">
                             <span
-                                t-out="'%.2f' % aggregated_lines[line]['l10n_ro_price_unit']"
+                                t-out="o._l10n_ro_report_number(aggregated_lines[line]['l10n_ro_price_unit'])"
                             />
                         </td>
                         <td class="text-endt">
                             <span
-                                t-out="'%.2f' % aggregated_lines[line]['l10n_ro_price_subtotal']"
+                                t-out="o._l10n_ro_report_number(aggregated_lines[line]['l10n_ro_price_subtotal'])"
                             />
                         </td>
                     </t>
@@ -449,27 +497,27 @@
                         </t>
                         <td class="text-end">
                             <span
-                                t-out="'%.2f' % aggregated_lines[line]['l10n_ro_price_unit']"
+                                t-out="o._l10n_ro_report_number(aggregated_lines[line]['l10n_ro_price_unit'])"
                             />
                         </td>
                         <td class="text-end">
                             <span
-                                t-out="'%.2f' % aggregated_lines[line]['l10n_ro_additional_charges']"
+                                t-out="o._l10n_ro_report_number(aggregated_lines[line]['l10n_ro_additional_charges'])"
                             />
                         </td>
                         <td class="text-end">
                             <span
-                                t-out="'%.2f' % aggregated_lines[line]['l10n_ro_price_subtotal']"
+                                t-out="o._l10n_ro_report_number(aggregated_lines[line]['l10n_ro_price_subtotal'])"
                             />
                         </td>
                         <td class="text-end">
                             <span
-                                t-out="'%.2f' % aggregated_lines[line]['l10n_ro_price_tax']"
+                                t-out="o._l10n_ro_report_number(aggregated_lines[line]['l10n_ro_price_tax'])"
                             />
                         </td>
                         <td class="text-end">
                             <span
-                                t-out="'%.2f' % aggregated_lines[line]['l10n_ro_price_total']"
+                                t-out="o._l10n_ro_report_number(aggregated_lines[line]['l10n_ro_price_total'])"
                             />
                         </td>
                     </t>
@@ -492,29 +540,41 @@
                         t-if="move_line.picking_id and move_line.picking_id.l10n_ro_is_internal"
                     >
                         <td class="text-end">
-                            <span t-out="'%.2f' % move_line.l10n_ro_price_unit" />
+                            <span
+                                t-out="move_line.picking_id._l10n_ro_report_number(move_line.l10n_ro_price_unit)"
+                            />
                         </td>
                         <td class="text-end">
-                            <span t-out="'%.2f' % move_line.l10n_ro_price_subtotal" />
+                            <span
+                                t-out="move_line.picking_id._l10n_ro_report_number(move_line.l10n_ro_price_subtotal)"
+                            />
                         </td>
                     </t>
                     <t t-elif="move_line.picking_id._l10n_ro_show_valued_columns()">
                         <td class="text-end">
-                            <span t-out="'%.2f' % move_line.l10n_ro_price_unit" />
-                        </td>
-                        <td class="text-end">
                             <span
-                                t-out="'%.2f' % move_line.l10n_ro_additional_charges"
+                                t-out="move_line.picking_id._l10n_ro_report_number(move_line.l10n_ro_price_unit)"
                             />
                         </td>
                         <td class="text-end">
-                            <span t-out="'%.2f' % move_line.l10n_ro_price_subtotal" />
+                            <span
+                                t-out="move_line.picking_id._l10n_ro_report_number(move_line.l10n_ro_additional_charges)"
+                            />
                         </td>
                         <td class="text-end">
-                            <span t-out="'%.2f' % move_line.l10n_ro_price_tax" />
+                            <span
+                                t-out="move_line.picking_id._l10n_ro_report_number(move_line.l10n_ro_price_subtotal)"
+                            />
                         </td>
                         <td class="text-end">
-                            <span t-out="'%.2f' % move_line.l10n_ro_price_total" />
+                            <span
+                                t-out="move_line.picking_id._l10n_ro_report_number(move_line.l10n_ro_price_tax)"
+                            />
+                        </td>
+                        <td class="text-end">
+                            <span
+                                t-out="move_line.picking_id._l10n_ro_report_number(move_line.l10n_ro_price_total)"
+                            />
                         </td>
                     </t>
                 </t>
