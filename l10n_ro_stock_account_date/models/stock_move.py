@@ -49,10 +49,13 @@ class StockMove(models.Model):
             elif self.is_inventory:
                 new_date = self.date
             elif "raw_material_production_id" in self._fields:
-                if self.raw_material_production_id:
-                    new_date = self.raw_material_production_id.date_start
-                elif self.production_id:
-                    new_date = self.production_id.date_start
+                production = self.raw_material_production_id or self.production_id
+                # a production is booked on the day it ends; an end still ahead
+                # is a plan, not the day the work was done: it is booked today
+                if production.date_finished and production.date_finished.date() <= now:
+                    new_date = production.date_finished
+                elif production:
+                    new_date = now
             if not new_date:
                 new_date = now
         return new_date
@@ -98,9 +101,11 @@ class StockMove(models.Model):
         if move_date > now:
             raise UserError(
                 self.env._(
-                    "Cannot validate stock move due to date restriction."
-                    " The date must be before %(last_posting_date)s",
-                    last_posting_date=last_posting_date,
+                    "Cannot validate stock move due to date restriction:"
+                    " %(move_date)s is in the future, the date must be"
+                    " %(today)s at the latest.",
+                    move_date=move_date,
+                    today=now,
                 )
             )
         lock = company._get_lock_date_violations(
