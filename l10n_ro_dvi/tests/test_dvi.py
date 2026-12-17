@@ -2,7 +2,8 @@
 # Copyright (C) 2022 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html)
 
-from odoo.exceptions import ValidationError
+from odoo import Command, fields
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
 
 from odoo.addons.l10n_ro_stock_account.tests.common import TestROStockCommon
@@ -100,8 +101,9 @@ class TestDVI(TestROStockCommon):
         lc = dvi.landed_cost_ids
         self.assertEqual(lc.l10n_ro_cost_type, "dvi")
         self.assertEqual(lc.l10n_ro_tax_id, dvi.tax_id)
-        self.assertEqual(lc.l10n_ro_base_tax_value, dvi.total_base_tax_value)
-        self.assertEqual(lc.l10n_ro_tax_value, dvi.total_tax_value)
+        # the VAT is booked on its own entry, not on the landed cost
+        self.assertFalse(lc.l10n_ro_tax_value)
+        self.assertEqual(dvi.vat_move_id.state, "posted")
         self.assertEqual(lc.l10n_ro_account_dvi_id, dvi)
         self.assertEqual(lc.l10n_ro_dvi_bill_ids, dvi.invoice_ids)
         lc.button_validate()
@@ -160,10 +162,8 @@ class TestDVI(TestROStockCommon):
         )
         self.assertEqual(revert_lc.l10n_ro_cost_type, "dvi")
         self.assertEqual(revert_lc.l10n_ro_tax_id, dvi.tax_id)
-        self.assertEqual(
-            revert_lc.l10n_ro_base_tax_value, -1 * dvi.total_base_tax_value
-        )
-        self.assertEqual(revert_lc.l10n_ro_tax_value, -1 * dvi.total_tax_value)
+        self.assertFalse(revert_lc.l10n_ro_tax_value)
+        self.assertEqual(dvi.vat_move_id.state, "cancel")
         self.assertEqual(revert_lc.l10n_ro_account_dvi_id, dvi)
         self.assertEqual(revert_lc.l10n_ro_dvi_bill_ids, dvi.invoice_ids)
         self.assertEqual(lc.account_move_id.state, "cancel")
@@ -217,8 +217,8 @@ class TestDVI(TestROStockCommon):
             }
         )
         tax_id = self._l10n_ro_tax()
-        # positive amount
         dvi = self._l10n_ro_vat_difference_form(10, self.vat_product_id)
+        dvi.invoice_ids.add(purchase.invoice_ids)
         dvi = dvi.save()
         dvi.button_post()
 
@@ -267,8 +267,8 @@ class TestDVI(TestROStockCommon):
         # self.create_po()
         # self.create_invoice()
         tax_id = self._l10n_ro_tax()
-        # negative amount
         dvi = self._l10n_ro_vat_difference_form(-10, self.vat_product_id)
+        dvi.invoice_ids.add(purchase.invoice_ids)
         dvi = dvi.save()
         dvi.button_post()
 
@@ -357,6 +357,7 @@ class TestDVI(TestROStockCommon):
         self.env.company.expense_account_id = False
         tax_id = self._l10n_ro_tax()
         dvi = self._l10n_ro_vat_difference_form(-10, self.vat_product_id)
+        dvi.invoice_ids.add(purchase.invoice_ids)
         dvi = dvi.save()
         with self.assertRaises(
             ValidationError,
@@ -380,6 +381,7 @@ class TestDVI(TestROStockCommon):
         dvi = self._l10n_ro_vat_difference_form(-10, self.vat_product_id)
         dvi.customs_duty_product_id.categ_id.property_account_expense_categ_id = False
         dvi.customs_duty_product_id.property_account_expense_id = False
+        dvi.invoice_ids.add(purchase.invoice_ids)
         dvi = dvi.save()
         # the price difference is credited on the customs VAT account of the
         # DVI; without it, it falls back to the product account
@@ -442,7 +444,7 @@ class TestDVI(TestROStockCommon):
             accounts[commission_product], commission_product.property_account_expense_id
         )
         lc.button_validate()
-        vat_counterpart = lc.account_move_id.line_ids.filtered(
+        vat_counterpart = dvi.vat_move_id.line_ids.filtered(
             lambda line: line.name == "VAT paid at customs expense"
         )
         self.assertEqual(vat_counterpart.account_id, vat_account)
@@ -544,7 +546,7 @@ class TestDVI(TestROStockCommon):
         dvi.button_post()
         lc = dvi.landed_cost_ids
         lc.button_validate()
-        lines_462 = lc.account_move_id.line_ids.filtered(
+        lines_462 = (lc.account_move_id | dvi.vat_move_id).line_ids.filtered(
             lambda line: line.account_id == account_462
         )
         self.assertTrue(lines_462)
@@ -572,3 +574,238 @@ class TestDVI(TestROStockCommon):
             line.line_qty = line.qty
         self.assertIn("22030001", dvi.hs_code_summary)
         self.assertNotIn("(no NC code)", dvi.hs_code_summary)
+
+    def test_dvi_requires_done_reception(self):
+        """A DVI posted before the reception would leave its landed cost in
+        draft with no transfer: posting is refused until the goods are in."""
+        # Invoiced on ordered quantities: the bill arrives before the goods.
+        self.product_fifo.purchase_method = "purchase"
+        po = self.env["purchase.order"].create(
+            {
+                "partner_id": self.supplier_1.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product_fifo.id,
+                            "product_qty": 5,
+                            "price_unit": 100,
+                        },
+                    )
+                ],
+            }
+        )
+        po.button_confirm()
+        po.action_create_invoice()
+        invoice = po.invoice_ids
+        invoice.invoice_date = invoice.date or fields.Date.today()
+        invoice.action_post()
+        dvi = Form(self.env["l10n.ro.account.dvi"])
+        dvi.name = "DVI before reception"
+        dvi.tax_id = self.tax_id[:1]
+        dvi.journal_id = self.journal_id
+        dvi.customs_duty_value = 100
+        dvi.invoice_ids.add(invoice)
+        dvi = dvi.save()
+        self.assertTrue(dvi.line_ids)
+        with self.assertRaisesRegex(UserError, "not processed yet"):
+            dvi.button_post()
+        self.assertEqual(dvi.state, "draft")
+        self.assertFalse(dvi.landed_cost_ids)
+
+        picking = po.picking_ids
+        picking.move_ids._set_quantity_done(5)
+        picking.move_ids.picked = True
+        picking.button_validate()
+        dvi.button_post()
+        self.assertEqual(dvi.state, "posted")
+        self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)
+
+    def test_dvi_on_another_reception(self):
+        """The goods declared in customs may come in on a reception other
+        than the one of the invoice: the DVI is booked on the one chosen."""
+        self.product_fifo.purchase_method = "purchase"
+
+        def order():
+            po = self.env["purchase.order"].create(
+                {
+                    "partner_id": self.supplier_1.id,
+                    "order_line": [
+                        (
+                            0,
+                            0,
+                            {
+                                "product_id": self.product_fifo.id,
+                                "product_qty": 5,
+                                "price_unit": 100,
+                            },
+                        )
+                    ],
+                }
+            )
+            po.button_confirm()
+            return po
+
+        invoiced, received = order(), order()
+        invoiced.action_create_invoice()
+        invoice = invoiced.invoice_ids
+        invoice.invoice_date = invoice.date or fields.Date.today()
+        invoice.action_post()
+        picking = received.picking_ids
+        picking.move_ids._set_quantity_done(5)
+        picking.move_ids.picked = True
+        picking.button_validate()
+
+        dvi = Form(self.env["l10n.ro.account.dvi"])
+        dvi.name = "DVI other reception"
+        dvi.tax_id = self.tax_id[:1]
+        dvi.journal_id = self.journal_id
+        dvi.customs_duty_value = 100
+        dvi.invoice_ids.add(invoice)
+        dvi = dvi.save()
+        self.assertEqual(dvi.picking_ids, invoiced.picking_ids)
+        dvi.picking_ids = picking
+        dvi.button_post()
+        self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)
+
+    def test_dvi_without_invoice_on_partner_reception(self):
+        """Goods processed for a foreign partner are not bought: the DVI has
+        no invoice, its lines come from the reception and the customs value
+        is written by hand."""
+        warehouse = self.env["stock.warehouse"].search(
+            [("company_id", "=", self.env.company.id)], limit=1
+        )
+        picking = self.env["stock.picking"].create(
+            {
+                "partner_id": self.supplier_1.id,
+                "picking_type_id": warehouse.in_type_id.id,
+                "location_id": self.env.ref("stock.stock_location_suppliers").id,
+                "location_dest_id": warehouse.lot_stock_id.id,
+                "move_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product_fifo.id,
+                            "product_uom_qty": 5,
+                            "location_id": self.env.ref(
+                                "stock.stock_location_suppliers"
+                            ).id,
+                            "location_dest_id": warehouse.lot_stock_id.id,
+                        },
+                    )
+                ],
+            }
+        )
+        picking.action_confirm()
+        picking.move_ids._set_quantity_done(5)
+        picking.move_ids.picked = True
+        picking.button_validate()
+
+        dvi = self.env["l10n.ro.account.dvi"].create(
+            {
+                "name": "DVI processing",
+                "tax_id": self.tax_id[:1].id,
+                "journal_id": self.journal_id.id,
+                "customs_duty_value": 100,
+                "picking_ids": [(6, 0, picking.ids)],
+            }
+        )
+        dvi.action_load_reception_lines()
+        self.assertEqual(dvi.line_ids.product_id, self.product_fifo)
+        self.assertEqual(dvi.line_ids.line_qty, 5)
+        dvi.line_ids.customs_value = 2000
+        self.assertAlmostEqual(dvi.line_ids.base_amount, 2000)
+        dvi.button_post()
+        self.assertEqual(dvi.state, "posted")
+        self.assertEqual(dvi.landed_cost_ids.picking_ids, picking)
+
+    def _invoice_before_reception(self, qty=5):
+        self.product_fifo.purchase_method = "purchase"
+        po = self.env["purchase.order"].create(
+            {
+                "partner_id": self.supplier_1.id,
+                "order_line": [
+                    Command.create(
+                        {
+                            "product_id": self.product_fifo.id,
+                            "product_qty": qty,
+                            "price_unit": 100.37,
+                        }
+                    )
+                ],
+            }
+        )
+        po.button_confirm()
+        po.action_create_invoice()
+        invoice = po.invoice_ids
+        invoice.invoice_date = invoice.date or fields.Date.today()
+        invoice.action_post()
+        return po, invoice
+
+    def _new_dvi(self, invoice, **vals):
+        return self.env["l10n.ro.account.dvi"].create(
+            {
+                "name": "DVI two steps",
+                "tax_id": self.tax_id[:1].id,
+                "journal_id": self.journal_id.id,
+                "invoice_ids": [Command.set(invoice.ids)],
+                **vals,
+            }
+        )
+
+    def test_dvi_quantity_from_invoice(self):
+        _po, invoice = self._invoice_before_reception(qty=7)
+        dvi = self._new_dvi(invoice)
+        self.assertEqual(dvi.line_ids.line_qty, 7)
+        dvi.qty_from_invoice = False
+        dvi.line_ids.line_qty = 3
+        self.assertEqual(dvi.line_ids.line_qty, 3)
+
+    def test_dvi_vat_rounded_to_units(self):
+        _po, invoice = self._invoice_before_reception()
+        dvi = self._new_dvi(invoice)
+        # 5 x 100.37 = 501.85, VAT 105.39 -> 105
+        self.assertEqual(dvi.total_tax_value, round(dvi.total_tax_value))
+        self.assertNotEqual(dvi.invoice_tax_value, dvi.total_tax_value)
+
+    def test_dvi_vat_only_posted_before_reception(self):
+        po, invoice = self._invoice_before_reception()
+        dvi = self._new_dvi(invoice)
+        self.assertFalse(dvi.needs_cost_distribution)
+        dvi.button_post()
+        self.assertEqual(dvi.state, "posted")
+        self.assertFalse(dvi.landed_cost_ids)
+        self.assertEqual(dvi.vat_move_id.state, "posted")
+        self.assertEqual(po.picking_ids.state, "assigned")
+        vat_line = dvi.vat_move_id.line_ids.filtered(
+            lambda line: line.name == "VAT paid at customs"
+        )
+        self.assertEqual(vat_line.debit, dvi.total_tax_value)
+        dvi.button_reverse()
+        self.assertEqual(dvi.state, "reversed")
+        self.assertEqual(dvi.vat_move_id.state, "cancel")
+
+    def test_dvi_vat_first_then_costs(self):
+        po, invoice = self._invoice_before_reception()
+        dvi = self._new_dvi(invoice, customs_commission_value=40)
+        dvi.button_post_vat()
+        self.assertEqual(dvi.state, "vat_posted")
+        self.assertEqual(dvi.vat_move_id.state, "posted")
+        with self.assertRaisesRegex(UserError, "not processed yet"):
+            dvi.button_post()
+        picking = po.picking_ids
+        picking.move_ids._set_quantity_done(5)
+        picking.move_ids.picked = True
+        picking.button_validate()
+        dvi.button_post()
+        self.assertEqual(dvi.state, "posted")
+        lc = dvi.landed_cost_ids
+        self.assertFalse(lc.l10n_ro_tax_value)
+        lc.button_validate()
+        self.assertFalse(
+            lc.account_move_id.line_ids.filtered(
+                lambda line: line.name == "VAT paid at customs"
+            )
+        )
