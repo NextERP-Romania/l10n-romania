@@ -200,6 +200,29 @@ Performance notes
 Changelog
 =========
 
+20.0.1.4.0
+----------
+
+- **Unit Value** on the stock move: what one unit stands at in the
+  books, in the company currency, following the valuation (landed costs
+  included). Shown in the move list and form to stock managers.
+- **A sale delivered on notice in several pickings leaves nothing on
+  418.** The notice value is cumulative and computed with the invoice
+  tax computation and rounding; notice returns reduce the cumulated
+  quantity.
+- The stock journal items of a reception keep their purchase line in
+  ``l10n_ro_purchase_line_id``, not in ``purchase_line_id``, which in
+  core marks the bill lines of an order line. Older entries are still
+  read from ``purchase_line_id``.
+- A transfer mixing per-location FIFO goods with other goods is done in
+  full: only the transfers holding FIFO goods wait for the second pass
+  to get their backorder; the other transfers validated together get it
+  as in core.
+- The FIFO value of a split delivery is written as superuser only where
+  it is computed; a context key no longer lifts the access check on the
+  manual value.
+- The picked lots are kept when one FIFO layer covers the whole move.
+
 20.0.1.3.1
 ----------
 
