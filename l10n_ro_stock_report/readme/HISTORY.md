@@ -1,3 +1,16 @@
+## 20.0.1.1.0
+
+- The movement rows show their invoice: the posted vendor bill of the
+  purchase line, or the customer invoice of the sale line, the move comes
+  from (dated closest to the move when the line is billed more than once).
+  The invoice number is used as the document.
+- Searching an open sheet by product is fast: the line table is analyzed
+  after the sheet is computed. Without fresh statistics the database looped
+  over the product search once per line (seconds to tens of seconds on a
+  large catalogue).
+- "Products with moves" filters the moves on their date column directly, so
+  the date index is used.
+
 ## 19.0.2.9.0
 
 - Fix the "Toate locațiile" (all-locations) storage sheet report: the printed
