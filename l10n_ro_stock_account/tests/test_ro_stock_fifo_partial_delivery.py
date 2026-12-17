@@ -58,8 +58,9 @@ class FifoPartialDeliveryCases:
             location=self.location.id, strict=True
         ).qty_available
 
-    def _make_delivery(self, ordered_qty):
+    def _make_delivery(self, ordered_qty, product=None):
         """A confirmed + reserved delivery for ``ordered_qty``."""
+        product = product or self.product_fifo
         picking = self.env["stock.picking"].create(
             {
                 "partner_id": self.customer_1.id,
@@ -69,9 +70,9 @@ class FifoPartialDeliveryCases:
                 "move_ids": [
                     Command.create(
                         {
-                            "product_id": self.product_fifo.id,
+                            "product_id": product.id,
                             "product_uom_qty": ordered_qty,
-                            "uom_id": self.product_fifo.uom_id.id,
+                            "uom_id": product.uom_id.id,
                             "location_id": self.location.id,
                             "location_dest_id": self.customer_location.id,
                         }
@@ -118,6 +119,31 @@ class FifoPartialDeliveryCases:
     # ------------------------------------------------------------------
     # Tests
     # ------------------------------------------------------------------
+    def test_validating_together_keeps_the_backorder_of_the_other_transfer(self):
+        """The first pass of the FIFO validation holds back the backorder of
+        the transfers with FIFO goods only: a transfer validated together
+        with them (list Validate, batch) still gets its own."""
+        self._two_layers()
+        self.env["stock.quant"]._update_available_quantity(
+            self.product_avg, self.location, 10
+        )
+        fifo_picking = self._make_delivery(15)
+        other_picking = self._make_delivery(10, product=self.product_avg)
+        fifo_picking.move_ids._set_quantity_done(12)
+        other_picking.move_ids._set_quantity_done(4)
+        (fifo_picking | other_picking).move_ids.picked = True
+
+        (fifo_picking | other_picking).with_context(
+            cancel_backorder=False
+        )._action_done()
+
+        other_backorder = self._backorder_of(other_picking)
+        self.assertEqual(len(other_backorder), 1)
+        self.assertEqual(other_backorder.move_ids.product_uom_qty, 6)
+        fifo_backorder = self._backorder_of(fifo_picking)
+        self.assertEqual(len(fifo_backorder), 1)
+        self.assertEqual(fifo_backorder.move_ids.product_uom_qty, 3)
+
     def test_partial_pick_ships_only_what_was_picked(self):
         """The regression itself: 15 ordered, only 5 picked, two layers on the
         stack. The 5 picked must go out - valued on the oldest layer - and the
@@ -259,4 +285,264 @@ class FifoPartialDeliveryCases:
         )
         self.assertAlmostEqual(
             self._qty_at_location(), 10.0, msg="The stock must be left untouched"
+        )
+
+    def test_mixed_fifo_and_other_goods_leave_together(self):
+        """A transfer carrying per-location FIFO goods and goods valued
+        otherwise (a bottle and its SGR deposit) is done in full: the first
+        of the two passes of ``_action_done`` used to move the FIFO goods to
+        a backorder before the second pass could do them."""
+        self._receive(10, 100, "mx_po1")
+        category = self.category_marfa_fifo.copy(
+            {"name": "Deposits", "property_cost_method": "standard"}
+        )
+        deposit = self.env["product.product"].create(
+            {
+                "name": "Deposit",
+                "is_storable": True,
+                "categ_id": category.id,
+                "standard_price": 0.5,
+            }
+        )
+        self.env["stock.quant"]._update_available_quantity(deposit, self.location, 10)
+        picking = self._make_delivery(4)
+        picking.write(
+            {
+                "move_ids": [
+                    Command.create(
+                        {
+                            "product_id": deposit.id,
+                            "product_uom_qty": 4,
+                            "uom_id": deposit.uom_id.id,
+                            "location_id": self.location.id,
+                            "location_dest_id": self.customer_location.id,
+                        }
+                    )
+                ]
+            }
+        )
+        picking.action_confirm()
+        picking.action_assign()
+        for move in picking.move_ids:
+            move.quantity = 4
+            move.picked = True
+        picking.button_validate()
+
+        self.assertEqual(picking.state, "done")
+        self.assertEqual(set(picking.move_ids.mapped("state")), {"done"})
+        self.assertFalse(
+            self.env["stock.picking"].search([("backorder_id", "=", picking.id)])
+        )
+
+    def test_fifo_split_keeps_the_picked_lots(self):
+        """The move split off for a FIFO layer ships the lots the operator
+        picked, not the lot the removal strategy would reserve again."""
+        product = self.env["product.product"].create(
+            {
+                "name": "FIFO lot product",
+                "is_storable": True,
+                "categ_id": self.category_marfa_fifo.id,
+                "tracking": "lot",
+            }
+        )
+        lot_a, lot_b = self.env["stock.lot"].create(
+            [
+                {"name": "SPLIT-LOT-A", "product_id": product.id},
+                {"name": "SPLIT-LOT-B", "product_id": product.id},
+            ]
+        )
+        supplier = self.env.ref("stock.stock_location_suppliers")
+        for lot in (lot_a, lot_b):
+            receipt = self.env["stock.picking"].create(
+                {
+                    "picking_type_id": self.location.warehouse_id.in_type_id.id,
+                    "location_id": supplier.id,
+                    "location_dest_id": self.location.id,
+                    "move_ids": [
+                        Command.create(
+                            {
+                                "product_id": product.id,
+                                "product_uom_qty": 5,
+                                "location_id": supplier.id,
+                                "location_dest_id": self.location.id,
+                            }
+                        )
+                    ],
+                }
+            )
+            receipt.action_confirm()
+            receipt.move_ids.move_line_ids.unlink()
+            receipt.move_ids.move_line_ids = [
+                Command.create(
+                    {
+                        "product_id": product.id,
+                        "lot_id": lot.id,
+                        "quantity": 5,
+                        "location_id": supplier.id,
+                        "location_dest_id": self.location.id,
+                    }
+                )
+            ]
+            receipt.move_ids.picked = True
+            receipt.button_validate()
+        picking = self.env["stock.picking"].create(
+            {
+                "partner_id": self.customer_1.id,
+                "picking_type_id": self.out_type.id,
+                "location_id": self.location.id,
+                "location_dest_id": self.customer_location.id,
+                "move_ids": [
+                    Command.create(
+                        {
+                            "product_id": product.id,
+                            "product_uom_qty": 6,
+                            "location_id": self.location.id,
+                            "location_dest_id": self.customer_location.id,
+                        }
+                    )
+                ],
+            }
+        )
+        picking.action_confirm()
+        move = picking.move_ids
+        move.move_line_ids.unlink()
+        # the operator ships the newer lot first: 5 of B, 1 of A
+        move.move_line_ids = [
+            Command.create(
+                {
+                    "product_id": product.id,
+                    "lot_id": lot.id,
+                    "quantity": qty,
+                    "location_id": self.location.id,
+                    "location_dest_id": self.customer_location.id,
+                }
+            )
+            for lot, qty in ((lot_b, 5), (lot_a, 1))
+        ]
+        move.picked = True
+        picking.button_validate()
+
+        done = picking.move_ids.filtered(lambda m: m.product_id == product)
+        self.assertEqual(len(done), 2, "two FIFO layers, two moves")
+        shipped = {}
+        for line in done.move_line_ids:
+            shipped[line.lot_id] = shipped.get(line.lot_id, 0) + line.quantity
+        self.assertEqual(shipped, {lot_b: 5, lot_a: 1})
+        quants = self.env["stock.quant"]._gather(product, self.location)
+        self.assertEqual(
+            {q.lot_id: q.quantity for q in quants if q.quantity},
+            {lot_a: 4},
+        )
+        self.assertEqual(sorted(done.mapped("quantity")), [1.0, 5.0])
+
+    def _receive_lots(self, product, lot_quantities, price):
+        """One receipt per lot, all at ``price``: one FIFO layer each."""
+        supplier = self.env.ref("stock.stock_location_suppliers")
+        lots = self.env["stock.lot"]
+        for name, qty in lot_quantities:
+            lot = self.env["stock.lot"].create({"name": name, "product_id": product.id})
+            lots |= lot
+            receipt = self.env["stock.picking"].create(
+                {
+                    "picking_type_id": self.location.warehouse_id.in_type_id.id,
+                    "location_id": supplier.id,
+                    "location_dest_id": self.location.id,
+                    "move_ids": [
+                        Command.create(
+                            {
+                                "product_id": product.id,
+                                "product_uom_qty": qty,
+                                "price_unit": price,
+                                "location_id": supplier.id,
+                                "location_dest_id": self.location.id,
+                            }
+                        )
+                    ],
+                }
+            )
+            receipt.action_confirm()
+            receipt.move_ids.move_line_ids.unlink()
+            receipt.move_ids.move_line_ids = [
+                Command.create(
+                    {
+                        "product_id": product.id,
+                        "lot_id": lot.id,
+                        "quantity": qty,
+                        "location_id": supplier.id,
+                        "location_dest_id": self.location.id,
+                    }
+                )
+            ]
+            receipt.move_ids.picked = True
+            receipt.button_validate()
+        return lots
+
+    def test_fifo_single_layer_keeps_the_picked_lots(self):
+        """An internal transfer to another warehouse taken from one FIFO layer
+        ships the lots the operator picked: 2 of the older lot and 1 of the
+        newer one must not become 3 of the older lot."""
+        product = self.env["product.product"].create(
+            {
+                "name": "FIFO lot single layer",
+                "is_storable": True,
+                "categ_id": self.category_marfa_fifo.id,
+                "tracking": "lot",
+            }
+        )
+        lot_old, lot_new = self._receive_lots(
+            product, (("ONE-LAYER-S214", 12), ("ONE-LAYER-S213", 6)), 50
+        )
+        destination = self.location1
+        picking = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.location.warehouse_id.int_type_id.id,
+                "location_id": self.location.id,
+                "location_dest_id": destination.id,
+                "move_ids": [
+                    Command.create(
+                        {
+                            "product_id": product.id,
+                            "product_uom_qty": 3,
+                            "location_id": self.location.id,
+                            "location_dest_id": destination.id,
+                        }
+                    )
+                ],
+            }
+        )
+        picking.action_confirm()
+        picking.action_assign()
+        move = picking.move_ids
+        move.move_line_ids.unlink()
+        move.move_line_ids = [
+            Command.create(
+                {
+                    "product_id": product.id,
+                    "lot_id": lot.id,
+                    "quantity": qty,
+                    "location_id": self.location.id,
+                    "location_dest_id": destination.id,
+                }
+            )
+            for lot, qty in ((lot_old, 2), (lot_new, 1))
+        ]
+        move.picked = True
+        picking.button_validate()
+
+        self.assertEqual(picking.state, "done")
+        done = picking.move_ids
+        self.assertEqual(len(done), 1, "one FIFO layer, no split")
+        shipped = {}
+        for line in done.move_line_ids:
+            shipped[line.lot_id] = shipped.get(line.lot_id, 0) + line.quantity
+        self.assertEqual(shipped, {lot_old: 2, lot_new: 1})
+        arrived = self.env["stock.quant"]._gather(product, destination)
+        self.assertEqual(
+            {q.lot_id: q.quantity for q in arrived if q.quantity},
+            {lot_old: 2, lot_new: 1},
+        )
+        left = self.env["stock.quant"]._gather(product, self.location)
+        self.assertEqual(
+            {q.lot_id: q.quantity for q in left if q.quantity},
+            {lot_old: 10, lot_new: 5},
         )

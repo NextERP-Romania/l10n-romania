@@ -564,6 +564,30 @@ Inventory Valuation reports drop from O(N) queries to O(distinct
 </div>
 </div>
 <div class="section" id="section-1">
+<h2>20.0.1.4.0</h2>
+<ul class="simple">
+<li><strong>Unit Value</strong> on the stock move: what one unit stands at in the
+books, in the company currency, following the valuation (landed costs
+included). Shown in the move list and form to stock managers.</li>
+<li><strong>A sale delivered on notice in several pickings leaves nothing on
+418.</strong> The notice value is cumulative and computed with the invoice
+tax computation and rounding; notice returns reduce the cumulated
+quantity.</li>
+<li>The stock journal items of a reception keep their purchase line in
+<tt class="docutils literal">l10n_ro_purchase_line_id</tt>, not in <tt class="docutils literal">purchase_line_id</tt>, which in
+core marks the bill lines of an order line. Older entries are still
+read from <tt class="docutils literal">purchase_line_id</tt>.</li>
+<li>A transfer mixing per-location FIFO goods with other goods is done in
+full: only the transfers holding FIFO goods wait for the second pass
+to get their backorder; the other transfers validated together get it
+as in core.</li>
+<li>The FIFO value of a split delivery is written as superuser only where
+it is computed; a context key no longer lifts the access check on the
+manual value.</li>
+<li>The picked lots are kept when one FIFO layer covers the whole move.</li>
+</ul>
+</div>
+<div class="section" id="section-2">
 <h2>20.0.1.3.1</h2>
 <ul class="simple">
 <li><strong>Moves split inside the core validation get their Romanian extra
@@ -578,7 +602,7 @@ the goods between the two 371 accounts instead of being dropped as 371
 = 371.</li>
 </ul>
 </div>
-<div class="section" id="section-2">
+<div class="section" id="section-3">
 <h2>20.0.1.2.0</h2>
 <ul class="simple">
 <li><strong>The negative stock compensation posts on the accounts of the move it
@@ -589,7 +613,7 @@ move’s Romanian type, in red when the move was overvalued, and takes
 <tt class="docutils literal">force_period_date</tt> as its date.</li>
 </ul>
 </div>
-<div class="section" id="section-3">
+<div class="section" id="section-4">
 <h2>19.0.1.11.0</h2>
 <ul class="simple">
 <li>Fix an internal transfer expensing the goods instead of handing them
@@ -644,7 +668,7 @@ extra one the button opened nothing at all. Both sets are listed now,
 covered by a test on a usage giving.</li>
 </ul>
 </div>
-<div class="section" id="section-4">
+<div class="section" id="section-5">
 <h2>19.0.1.8.0</h2>
 <ul class="simple">
 <li>Fix dropship moves retroactively repricing unrelated real stock of the
@@ -670,7 +694,7 @@ stock strictly from its own <tt class="docutils literal">total_value</tt>/<tt cl
 of which a dropship move ever touches.</li>
 </ul>
 </div>
-<div class="section" id="section-5">
+<div class="section" id="section-6">
 <h2>19.0.1.7.0</h2>
 <ul class="simple">
 <li>Fix missing stock valuation entries for dropshipped stock moves. A
@@ -701,7 +725,7 @@ deliberate regularisation entry if the accumulated balance is to be
 cleared.</li>
 </ul>
 </div>
-<div class="section" id="section-6">
+<div class="section" id="section-7">
 <h2>19.0.1.5.0</h2>
 <ul class="simple">
 <li>Keep the standard valuation for an internal transfer whose source
@@ -714,7 +738,7 @@ of credited, so the transfer deepened its negative balance instead of
 relieving it.</li>
 </ul>
 </div>
-<div class="section" id="section-7">
+<div class="section" id="section-8">
 <h2>19.0.1.3.0</h2>
 <ul class="simple">
 <li>Value an internal transfer at the cost the source warehouse actually
@@ -744,7 +768,7 @@ different mechanism: on this series the valuation layer is gone and
 the value lives on the move.</li>
 </ul>
 </div>
-<div class="section" id="section-8">
+<div class="section" id="section-9">
 <h2>19.0.1.1.1</h2>
 <ul class="simple">
 <li>Fix silent over-delivery in <tt class="docutils literal">stock_move._split_for_fifo_assignment</tt>:
@@ -769,7 +793,7 @@ instead of silently completing the transfer if the amount accounted
 for by the split still doesn’t match.</li>
 </ul>
 </div>
-<div class="section" id="section-9">
+<div class="section" id="section-10">
 <h2>19.0.1.0.0</h2>
 <ul class="simple">
 <li>Recognise the exchange rate difference on the 408 pivot (<em>Furnizori -
@@ -802,7 +826,7 @@ difference, whose liability arises at the invoice date - is taken at
 the invoice rate.</li>
 </ul>
 </div>
-<div class="section" id="section-10">
+<div class="section" id="section-11">
 <h2>19.0.0.26.1</h2>
 <ul class="simple">
 <li>Expose the <tt class="docutils literal">stock.move.l10n_ro_move_type</tt> selection as the module
@@ -811,7 +835,7 @@ duplicating the list. Up to 18.0 the same list was available as
 <tt class="docutils literal">VALUED_TYPE</tt> on <tt class="docutils literal">stock.valuation.layer</tt>. No functional change.</li>
 </ul>
 </div>
-<div class="section" id="section-11">
+<div class="section" id="section-12">
 <h2>19.0.0.25.1</h2>
 <ul class="simple">
 <li>Fix <tt class="docutils literal">IndexError: list index out of range</tt> in
@@ -826,7 +850,7 @@ the quantities are compared with the UoM rounding instead of raw
 floats.</li>
 </ul>
 </div>
-<div class="section" id="section-12">
+<div class="section" id="section-13">
 <h2>19.0.0.19.1</h2>
 <ul class="simple">
 <li>Fix
