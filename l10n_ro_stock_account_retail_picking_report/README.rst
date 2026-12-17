@@ -66,6 +66,13 @@ picking report are present.
 Changelog
 =========
 
+20.0.1.2.0 (2026-12-16)
+-----------------------
+
+- The shop reception prints on an A4 landscape paper format of its own,
+  so its retail columns fit; the depot NIR and the aviz keep the
+  company's format.
+
 19.0.1.2.0 (2026-11-07)
 -----------------------
 
