@@ -110,8 +110,10 @@ class TestL10nRoPosRefund(CommonPosTest):
         )
         return order
 
-    def _refund(self, order, payment_method=None, generate_pdf=False):
+    def _refund(self, order, payment_method=None, generate_pdf=False, employee=None):
         refund = self.env["pos.order"].browse(order.refund()["res_id"])
+        if employee:
+            refund.employee_id = employee
         context = {
             "active_ids": refund.ids,
             "active_id": refund.id,
@@ -178,6 +180,20 @@ class TestL10nRoPosRefund(CommonPosTest):
         self.assertEqual(disposal.partner_id, self.customer)
         self.assertEqual(disposal.amount, -10.0, "Cash out of the till")
         self.assertEqual(refund.payment_ids.l10n_ro_payment_disposal_id, disposal)
+        self.assertTrue(
+            disposal.is_l10n_ro_payment_disposal,
+            "The cash line is flagged as a payment disposal, so it is numbered "
+            "from the cash-out sequence",
+        )
+
+    def test_the_payment_disposal_names_the_cashier(self):
+        if "employee_id" not in self.env["account.bank.statement.line"]._fields:
+            self.skipTest("pos_hr is not installed")
+        cashier = (
+            self.env["hr.employee"].sudo().create({"name": "Refund Badge Cashier"})
+        )
+        refund = self._refund(self._sale(self.customer), employee=cashier)
+        self.assertEqual(refund.l10n_ro_payment_disposal_id.employee_id, cashier)
 
     def test_the_payment_disposal_settles_the_credit_note(self):
         refund = self._refund(self._sale(self.customer))
@@ -284,6 +300,18 @@ class TestL10nRoPosRefund(CommonPosTest):
             refund.l10n_ro_payment_disposal_id.ids,
         )
 
+    def test_the_return_reception_is_offered_to_the_pos(self):
+        refund = self._refund(self._sale(self.customer))
+        receptions = refund._l10n_ro_return_receptions()
+        self.assertTrue(receptions)
+        action = refund.l10n_ro_get_return_reception_report()
+        self.assertEqual(action["type"], "ir.actions.report")
+        self.assertEqual(action["context"]["active_ids"], receptions.ids)
+
+    def test_a_sale_offers_no_return_reception(self):
+        sale = self._sale(self.customer)
+        self.assertFalse(sale.l10n_ro_get_return_reception_report())
+
     def test_a_refund_without_a_disposal_offers_no_report(self):
         refund = self._refund(
             self._sale(self.customer), payment_method=self.bank_payment_method
@@ -352,3 +380,11 @@ class TestL10nRoPosRefund(CommonPosTest):
         closing_moves = session.sale_move_ids | session.refund_move_ids
         self.assertTrue(closing_moves)
         self.assertEqual(set(closing_moves.mapped("state")), {"posted"})
+
+    def test_cash_in_out_is_a_payment_disposal(self):
+        session = self._session()
+        session.try_cash_in_out("out", 5.0, "advance", False)
+        session.try_cash_in_out("in", 3.0, "return", False)
+        lines = session.bank_statement_line_ids
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(all(lines.mapped("is_l10n_ro_payment_disposal")))
