@@ -5,7 +5,7 @@
 
 import logging
 
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from .common import TestStockPickingValued
 
@@ -97,6 +97,74 @@ class TestNirReport(TestStockPickingValued):
         self.assertAlmostEqual(line["packages"], 20.0, places=2)
         self.assertAlmostEqual(line["weight"], 10.0, places=2)
 
+    def _receive_purchase(self, qty, price, currency):
+        order = self.env["purchase.order"].create(
+            {
+                "partner_id": self.supplier_1.id,
+                "currency_id": currency.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product.id,
+                            "product_qty": qty,
+                            "price_unit": price,
+                            "tax_ids": [(5, 0, 0)],
+                        },
+                    )
+                ],
+            }
+        )
+        order.button_confirm()
+        picking = order.picking_ids
+        for move in picking.move_ids:
+            move._set_quantity_done(qty)
+            move.picked = True
+        picking.button_validate()
+        return picking
+
+    def test_nir_of_a_foreign_purchase_is_in_company_currency(self):
+        company = self.env.company
+        picking = self._receive_purchase(10, 4.0, self.eur)
+        expected = self.eur._convert(
+            4.0, company.currency_id, company, picking.date_done or picking.date
+        )
+        line = picking._l10n_ro_nir_report_lines()[0]
+        self.assertEqual(line["currency"], company.currency_id)
+        self.assertAlmostEqual(line["price_unit"], expected, places=2)
+        self.assertAlmostEqual(line["purchase_value"], expected * 10, places=2)
+
+    def test_nir_final_price_takes_the_additional_costs(self):
+        picking = self._receive_purchase(10, 2.0, self.env.company.currency_id)
+        line = picking._l10n_ro_nir_report_lines()[0]
+        self.assertAlmostEqual(line["price_unit_final"], 2.0, places=2)
+        cost = self.env["stock.landed.cost"].create(
+            {
+                "picking_ids": [(6, 0, picking.ids)],
+                "account_journal_id": self.stock_journal.id,
+                "cost_lines": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.landed_cost.id,
+                            "name": "Transport",
+                            "split_method": "by_quantity",
+                            "price_unit": 5.0,
+                        },
+                    )
+                ],
+            }
+        )
+        cost.compute_landed_cost()
+        cost.button_validate()
+        picking.move_ids.invalidate_recordset()
+        picking.move_line_ids.invalidate_recordset()
+        line = picking._l10n_ro_nir_report_lines()[0]
+        self.assertAlmostEqual(line["price_unit"], 2.0, places=2)
+        self.assertAlmostEqual(line["price_unit_final"], 2.5, places=2)
+
     def test_nir_renders_in_shared_slip(self):
         """The NIR prints through the shared delivery slip, with a single
         clean title and the twelve-column table."""
@@ -121,6 +189,37 @@ class TestNirReport(TestStockPickingValued):
         self.assertIn("th_nir_purchase", html)
         self.assertIn("th_nir_charges", html)
         self.assertIn("TOTAL NIR", html)
+
+    def _render_slip(self, picking):
+        report = self.env["ir.actions.report"]._render_qweb_html(
+            "stock.report_deliveryslip", picking.ids
+        )
+        return report[0].decode() if isinstance(report[0], bytes) else report[0]
+
+    def test_nir_total_row_and_ro_number_format(self):
+        """TOTAL NIR is the last body row (a tfoot is repeated on every PDF
+        page), carries no quantity total and amounts follow the Romanian
+        number format."""
+        picking = self._receive(1000, 1.01667)
+        html = self._render_slip(picking)
+        table = html[html.index('name="l10n_ro_nir_table"') :]
+        table = table[: table.index("</table>")]
+        self.assertNotIn("<tfoot", table)
+        self.assertIn("TOTAL NIR", table[table.index("<tbody") :])
+        qty_cell = table[table.index('name="tf_nir_qty"') :]
+        self.assertTrue(qty_cell.split(">", 1)[1].lstrip().startswith("</td>"))
+        self.assertIn("1.016,67", table)
+        self.assertNotIn("1,016.67", table)
+
+    def test_slip_date_done_without_time(self):
+        """A shipping date copied from an accounting date (midnight UTC)
+        prints as a date, not as 30.11.2026 02:00."""
+        self.env.user.tz = "Europe/Bucharest"
+        picking = self._receive(10, 1.0)
+        picking.date_done = "2026-11-30 00:00:00"
+        html = self._render_slip(picking)
+        self.assertIn("30.11.2026", html)
+        self.assertNotIn("02:00", html)
 
     def test_nir_forces_romanian(self):
         picking = self._receive(10, 1.0)
@@ -172,3 +271,24 @@ class TestNirReport(TestStockPickingValued):
         """A reception from a supplier is a NIR whatever the operation type."""
         picking = self._move_in(self.supplier_location, self.warehouse.int_type_id)
         self.assertTrue(picking.l10n_ro_is_nir)
+
+    def test_nir_printed_by_stock_user(self):
+        """A stock user who does not manage inventory (a cashier, a shop
+        manager) prints the valued NIR: the values and landed costs are
+        read for the report only."""
+        picking = self._receive(10, 2.0)
+        user = new_test_user(
+            self.env,
+            login="ro_nir_printer",
+            groups="stock.group_stock_user",
+            company_id=self.env.company.id,
+        )
+        self.assertFalse(user.has_group("stock.group_stock_manager"))
+        picking.invalidate_recordset()
+        picking.move_line_ids.invalidate_recordset()
+        html, _type = (
+            self.env["ir.actions.report"]
+            .with_user(user)
+            ._render_qweb_html("stock.report_deliveryslip", picking.ids)
+        )
+        self.assertIn(picking.name.encode(), html)
