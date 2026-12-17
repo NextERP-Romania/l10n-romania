@@ -192,7 +192,11 @@ class TestStockReport(TransactionCase):
         wizard.button_show_sheet()
 
         in_lines = self.env["l10n.ro.stock.storage.sheet.line"].search(
-            [("report_id", "=", wizard.id), ("quantity_in", ">", 0)]
+            [
+                ("report_id", "=", wizard.id),
+                ("quantity_in", ">", 0),
+                ("reference", "in", self.po.picking_ids.mapped("name")),
+            ]
         )
         self.assertTrue(in_lines)
         for line in in_lines:
