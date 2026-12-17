@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_l10n_ro_asset_report_wizard" model="ir.ui.view">
+        <field name="name">l10n.ro.asset.report.wizard.form</field>
+        <field name="model">l10n.ro.asset.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="date_from" />
+                        <field name="date_to" />
+                    </group>
+                    <group>
+                        <field name="profile_ids" widget="many2many_tags" />
+                        <field name="company_id" groups="base.group_multi_company" />
+                    </group>
+                </group>
+                <footer>
+                    <button
+                        name="action_print"
+                        type="object"
+                        string="Print"
+                        class="btn-primary"
+                    />
+                    <button special="cancel" string="Cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_ro_asset_report_wizard" model="ir.actions.act_window">
+        <field name="name">Fixed Assets Statement</field>
+        <field name="res_model">l10n.ro.asset.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_l10n_ro_asset_report"
+        name="Fixed Assets Statement (Romania)"
+        action="action_l10n_ro_asset_report_wizard"
+        parent="account.menu_finance_reports"
+        groups="account.group_account_readonly"
+        sequence="60"
+    />
+</odoo>
