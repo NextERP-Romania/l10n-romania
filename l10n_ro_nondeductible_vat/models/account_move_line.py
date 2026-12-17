@@ -1,139 +1,64 @@
-# Copyright (C) 2021 Dakai Soft SRL
-# Copyright (C) 2021 NextERP Romania
+# Copyright (C) 2026 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-
-from odoo import api, fields, models
-from odoo.exceptions import ValidationError
-from odoo.tools.sql import column_exists, create_column
+from odoo import api, models
 
 
 class AccountMoveLine(models.Model):
-    _name = "account.move.line"
-    _inherit = ("account.move.line", "l10n.ro.mixin")
+    _inherit = "account.move.line"
 
-    l10n_ro_nondeductible_percent = fields.Selection(
-        [("0", "Deductible"), ("50", "50% Nondeductible"), ("100", "Nondeductible")],
-        string="Romania - Non Deductible Percent",
-        compute="_compute_l10n_ro_nondeductible_amount",
-        inverse="_inverse_l10n_ro_nondeductible_amount",
-        store=True,
-        readonly=False,
-    )
-    l10n_ro_non_deductible_line_id = fields.Many2one(
-        "account.move.line",
-        copy=False,
-        string="Romania - Non Deductible Line",
-        ondelete="set null",
-        index=True,
-    )
-    display_type = fields.Selection(
-        selection_add=[("non_deductible_tax_ro", "Romania - Non Deductible Tax")],
-        ondelete={"non_deductible_tax_ro": "cascade"},
-    )
+    def _nondeductible_self_invoice_vat_account(self):
+        """In Romania the VAT collected by a self-invoice is an expense with
+        other non deductible taxes (6352)."""
+        if self.company_id.l10n_ro_accounting:
+            account = self.company_id._l10n_ro_nd_account("6352")
+            if account:
+                return account
+        return super()._nondeductible_self_invoice_vat_account()
 
-    def _auto_init(self):
-        if not column_exists(
-            self.env.cr, "account_move_line", "l10n_ro_nondeductible_percent"
-        ):
-            create_column(
-                self.env.cr,
-                "account_move_line",
-                "l10n_ro_nondeductible_percent",
-                "varchar",
-            )
-        return super()._auto_init()
-
-    @api.depends("deductible_percentage")
-    def _compute_l10n_ro_nondeductible_amount(self):
-        for line in self:
-            ded_perc = round(100 * (1 - line.deductible_percentage))
-            if ded_perc in (50, 100):
-                line.l10n_ro_nondeductible_percent = str(ded_perc)
-            else:
-                line.l10n_ro_nondeductible_percent = "0"
-
-    @api.onchange("l10n_ro_nondeductible_percent")
-    def _inverse_l10n_ro_nondeductible_amount(self):
-        for line in self:
-            if line.l10n_ro_nondeductible_percent:
-                line.deductible_percentage = (
-                    100 - int(line.l10n_ro_nondeductible_percent)
-                ) / 100
-
-    def _compute_is_storno(self):
-        res = super()._compute_is_storno()
-        nd_ro_lines = self.filtered(
-            lambda move_line: (
-                move_line.company_id.l10n_ro_accounting
-                and move_line.display_type == "non_deductible_product"
-                and move_line.name != self.env._("private part")
-            )
+    def _nondeductible_applies(self):
+        """The non deductible VAT booked with a payment of a bill with VAT on
+        payment is an expense of that payment (see
+        ``account.partial.reconcile``)."""
+        self.ensure_one()
+        return super()._nondeductible_applies() or bool(
+            self.display_type == "product"
+            and self.move_id.tax_cash_basis_origin_move_id
         )
-        nd_ro_lines.is_storno = True
-        return res
 
-    @api.constrains("deductible_percentage")
-    def _constrains_deductible_percentage(self):
-        ro_move_lines = self.filtered(
-            lambda line: line.move_id.company_id.l10n_ro_accounting
-        )
-        res = False
-        if self - ro_move_lines:
-            res = super(
-                AccountMoveLine, self - ro_move_lines
-            )._constrains_deductible_percentage()
-        for line in ro_move_lines:
-            if line.deductible_percentage not in (0, 0.5, 1):
-                raise ValidationError(
-                    self.env._("The deductibility must be a value between 0 and 100.")
-                )
-            if line.move_id.is_sale_document() and line.deductible_percentage != 1:
-                raise ValidationError(
-                    self.env._(
-                        "Sales document doesn't allow for deductibility of "
-                        "product/services."
-                    )
-                )
-            # We need to check this validation since when setting up
-            # deductible_percentage, the stock move is not linked with
-            # the account move, this is done after.
-            if (
-                line.move_id.stock_move_ids
+    def _l10n_ro_vat_parts(self, situation, base, taxes, company):
+        """A bill line books no non deductible VAT for its VAT on payment
+        taxes: that VAT is not deducted until the bill is paid, and the
+        non deductible part of each payment is booked with its cash basis
+        entry (``account.partial.reconcile``)."""
+        if self:
+            taxes = taxes.filtered(lambda t: t.tax_exigibility != "on_payment")
+        return super()._l10n_ro_vat_parts(situation, base, taxes, company)
+
+    @api.model
+    def _l10n_ro_saft_tax_map(self, line_ids):
+        """``{(line id, tax id): non deductible tax}`` of the base lines among
+        ``line_ids`` with a situation giving a non deductible VAT percent:
+        the tax mapped by the fiscal position of the situation (e.g. 21% to
+        21% ND 50%). The D406 reports their VAT with the SAF-T code of the
+        non deductible tax; the bill, its adjustment entry and the D300 are
+        not changed. Read by the D406 of the Romanian enterprise
+        localization."""
+        result = {}
+        lines = self.browse(line_ids).filtered(
+            lambda line: (
+                line.nondeductible_situation_id
+                and not line.tax_repartition_line_id
                 and line.tax_ids
-                and hasattr(line.move_id.stock_move_ids, "l10n_ro_move_type")
-            ):
-                l10n_ro_move_type = line.move_id.stock_move_ids.l10n_ro_move_type
-                types_allow_ndeductibility = [
-                    "minus_inventory",
-                    "consumption",
-                    "consumption_return",
-                    "usage_giving",
-                    "usage_giving_return",
-                ]
-
-                if l10n_ro_move_type not in types_allow_ndeductibility:
-                    raise ValidationError(
-                        self.env._(
-                            "Only stock moves of type %(types)s allow for "
-                            "non-deductibility of product/services.",
-                            types=", ".join(types_allow_ndeductibility),
-                        )
-                    )
-        return res
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        lines = super().create(vals_list)
-        to_remove_lines = self.env["account.move.line"]
-        for line in lines.filtered(lambda aml: aml.company_id.l10n_ro_accounting):
-            # Remove the lines marked to be removed from stock non deductible
-            tax_rep_line = line.tax_repartition_line_id
-            if (
-                self.env.context.get("l10n_ro_exclude_from_stock")
-                and tax_rep_line.l10n_ro_exclude_from_stock
-            ):
-                to_remove_lines |= line
-        lines -= to_remove_lines
-        to_remove_lines.with_context(dynamic_unlink=True).sudo().unlink()
-        return lines
+            )
+        )
+        for line in lines:
+            situation = line.nondeductible_situation_id
+            position = situation.fiscal_position_id
+            if not (position and situation._l10n_ro_vat_mode()):
+                continue
+            for tax in line.tax_ids:
+                nd_tax = position.map_tax(tax)
+                if len(nd_tax) == 1 and nd_tax != tax:
+                    result[line.id, tax.id] = nd_tax
+        return result
