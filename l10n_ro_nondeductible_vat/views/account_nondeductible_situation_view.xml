@@ -9,14 +9,18 @@
             ref="account_nondeductible_base.account_nondeductible_situation_view_form"
         />
         <field name="arch" type="xml">
-            <field name="adjust_vat" position="after">
+            <field name="vat_treatment" position="after">
                 <field
                     name="vat_nondeductible_percent"
-                    invisible="self_invoice or not adjust_vat"
+                    invisible="vat_treatment != 'nondeductible'"
                 />
                 <field
                     name="vat_account_id"
-                    invisible="self_invoice or not adjust_vat or not vat_nondeductible_percent"
+                    invisible="vat_treatment != 'nondeductible' or not vat_nondeductible_percent"
+                />
+                <field
+                    name="vat_on_expense_account"
+                    invisible="vat_treatment != 'nondeductible' or not vat_nondeductible_percent or vat_account_id"
                 />
             </field>
         </field>

@@ -43,6 +43,39 @@ UOM_JOIN_SQL = """
                     left join uom_uom smu on smu.id = sm.product_uom
                     left join uom_uom pu on pu.id = pt.uom_id"""
 
+# Up to 18.0 the invoice of a movement came from the valuation layer
+# (svl.l10n_ro_invoice_id). Odoo 19 has no layer, so the invoice is read from
+# the order line the move comes from: the posted vendor bill of its purchase
+# line, or the posted customer invoice of its sale line. An order line billed
+# in several invoices (partial receptions) gives the invoice dated closest to
+# the move. The two lookups stay separate so each one uses its own index.
+INVOICE_JOIN_SQL = """
+            LEFT JOIN LATERAL (
+                SELECT am.id, am.name
+                FROM account_move_line aml
+                    JOIN account_move am ON am.id = aml.move_id
+                WHERE sm.purchase_line_id IS NOT NULL
+                    AND aml.purchase_line_id = sm.purchase_line_id
+                    AND am.state = 'posted'
+                    AND am.move_type IN ('in_invoice', 'in_refund')
+                ORDER BY abs(am.date - sm.date::date), am.id DESC
+                LIMIT 1
+            ) inv_p ON true
+            LEFT JOIN LATERAL (
+                SELECT am.id, am.name
+                FROM sale_order_line_invoice_rel rel
+                    JOIN account_move_line aml ON aml.id = rel.invoice_line_id
+                    JOIN account_move am ON am.id = aml.move_id
+                WHERE sm.sale_line_id IS NOT NULL
+                    AND rel.order_line_id = sm.sale_line_id
+                    AND am.state = 'posted'
+                    AND am.move_type IN ('out_invoice', 'out_refund')
+                ORDER BY abs(am.date - sm.date::date), am.id DESC
+                LIMIT 1
+            ) inv_s ON true"""
+INVOICE_ID_SQL = "COALESCE(inv_p.id, inv_s.id)"
+INVOICE_NAME_SQL = "COALESCE(inv_p.name, inv_s.name)"
+
 _logger = logging.getLogger(__name__)
 
 
@@ -174,8 +207,8 @@ class StorageSheet(models.TransientModel):
                         sm.company_id = %(company)s AND
                       (sm.location_id in %(locations)s OR
                       sm.location_dest_id in %(locations)s) AND
-                      date_trunc('day',sm.date) >= %(date_from)s  AND
-                      date_trunc('day',sm.date) <= %(date_to)s
+                      sm.date >= %(date_from)s::date AND
+                      sm.date < %(date_to)s::date + 1
                 GROUP BY  product_id
                         """
         else:
@@ -187,8 +220,8 @@ class StorageSheet(models.TransientModel):
                         sm.company_id = %(company)s AND
                       (sm.location_id in %(locations)s OR
                       sm.location_dest_id in %(locations)s) AND
-                      date_trunc('day',sm.date) >= %(date_from)s  AND
-                      date_trunc('day',sm.date) <= %(date_to)s
+                      sm.date >= %(date_from)s::date AND
+                      sm.date < %(date_to)s::date + 1
                 GROUP BY  product_id
                         """
         params = {
@@ -316,6 +349,11 @@ class StorageSheet(models.TransientModel):
             self.env.cr.execute(query_out, params=params)
             # res = self.env.cr.dictfetchall()
             # self.line_product_ids.create(res)
+        # The lines were just inserted, so the table statistics still say the
+        # sheet is (nearly) empty. Searching the sheet by product then plans a
+        # nested loop that runs the product name search once per line: tens of
+        # seconds on a large catalogue instead of milliseconds.
+        self.env.cr.execute("ANALYZE l10n_ro_stock_storage_sheet_line")
         _logger.debug("end select ")
 
     def _get_lot_fields(self):
@@ -470,13 +508,13 @@ class StorageSheet(models.TransientModel):
             END as unit_price_in,
             COALESCE(sm.l10n_ro_transfer_account_id,
                      sm.l10n_ro_account_id) as account_id,
-            NULL::int as invoice_id,
+            {INVOICE_ID_SQL} as invoice_id,
             sm.date as date_time,
             date_trunc('day', sm.date at time zone 'utc' at time zone %(tz)s) as date,
             sm.reference,
             %(location)s as location_id,
             sp.partner_id,
-            sm.reference as document,
+            COALESCE({INVOICE_NAME_SQL}, sm.reference) as document,
             {VALUED_TYPE_SQL} as valued_type,
             pt.categ_id as categ_id
             {select}
@@ -487,6 +525,7 @@ class StorageSheet(models.TransientModel):
             LEFT JOIN uom_uom smu ON smu.id = sm.product_uom
             LEFT JOIN uom_uom pu ON pu.id = pt.uom_id
             LEFT JOIN stock_picking sp ON sm.picking_id = sp.id
+            {INVOICE_JOIN_SQL}
             {join}
 
         WHERE
@@ -502,6 +541,7 @@ class StorageSheet(models.TransientModel):
                 sp.partner_id, sm.l10n_ro_account_id,
                 sm.l10n_ro_transfer_account_id,
                 {VALUED_TYPE_SQL},
+                inv_p.id, inv_p.name, inv_s.id, inv_s.name,
                 pt.categ_id {group}
         """
         return sql
@@ -528,13 +568,13 @@ class StorageSheet(models.TransientModel):
             END as unit_price_out,
             COALESCE(sm.l10n_ro_account_id,
                      sm.l10n_ro_transfer_account_id) as account_id,
-            NULL::int as invoice_id,
+            {INVOICE_ID_SQL} as invoice_id,
             sm.date as date_time,
             date_trunc('day', sm.date at time zone 'utc' at time zone %(tz)s) as date,
             sm.reference as reference,
             %(location)s as location_id,
             sp.partner_id,
-            sm.reference as document,
+            COALESCE({INVOICE_NAME_SQL}, sm.reference) as document,
             {VALUED_TYPE_SQL} as valued_type,
             pt.categ_id as categ_id
             {select}
@@ -545,6 +585,7 @@ class StorageSheet(models.TransientModel):
             LEFT JOIN uom_uom smu ON smu.id = sm.product_uom
             LEFT JOIN uom_uom pu ON pu.id = pt.uom_id
             LEFT JOIN stock_picking sp ON sm.picking_id = sp.id
+            {INVOICE_JOIN_SQL}
             {join}
 
         WHERE
@@ -559,6 +600,7 @@ class StorageSheet(models.TransientModel):
         GROUP BY sm.product_id, sm.date, sm.reference,
                 sp.partner_id, sm.l10n_ro_account_id,  sm.l10n_ro_transfer_account_id,
                 {VALUED_TYPE_SQL},
+                inv_p.id, inv_p.name, inv_s.id, inv_s.name,
                 pt.categ_id {group}
         """
         return sql

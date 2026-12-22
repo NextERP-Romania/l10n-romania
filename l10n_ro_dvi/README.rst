@@ -85,26 +85,24 @@ and VAT per code, to check them against the DVI.
 Changelog
 =========
 
-19.0.0.12.3 (2026-12-10)
+19.0.0.14.0 (2026-12-15)
 ------------------------
 
-- A DVI can no longer be posted before the reception of its goods. Its
-  landed cost would stay in draft with no transfer and never reach the
-  reception; posting now stops with a message to validate the reception
-  first.
+- The DVI quantity of each line starts from its invoice line ("Quantity
+  from Invoice", checked by default); uncheck it to write it by hand.
+- The VAT paid in customs is booked on its own entry and can be posted
+  before the reception. A DVI with VAT only needs no reception; with
+  duty or commission, "Post VAT" books the VAT first and "Post"
+  distributes the costs on the receptions once they are validated.
+- The customs VAT is rounded to whole units of currency.
 
-19.0.0.10.0 (2026-11-23)
+19.0.0.13.0 (2026-12-10)
 ------------------------
 
-- The DVI carries its own accounts for the customs duty, the customs
-  commission and the VAT paid at customs. They start from the customs
-  duty and commission products and can be changed on each DVI.
-- The customs duty and commission products are created with the first
-  446x and 447x account: the search for them never matched before, so
-  the duty and the VAT paid at customs landed on the expense account of
-  the product category (607).
-- A DVI can be created in code or by import: the defaults are ids, not
-  records.
+- A DVI can be made without invoices, for goods that are not bought
+  (processing for a foreign partner): its lines are loaded from the
+  chosen receptions and the customs value is written by hand on each
+  line.
 
 Bug Tracker
 ===========

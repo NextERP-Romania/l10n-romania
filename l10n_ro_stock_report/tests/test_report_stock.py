@@ -166,7 +166,7 @@ class TestStockReport(TransactionCase):
         invoice = self.env["account.move"].browse(action["res_id"])
         invoice.invoice_date = fields.Date.today()
         invoice.action_post()
-        # _logger.info("Factura introdusa")
+        return invoice
 
     def test_report_storage_sheet(self):
         self.create_po()
@@ -181,6 +181,27 @@ class TestStockReport(TransactionCase):
             [("report_id", "=", wizard.id)], limit=1
         )
         self.assertTrue(line)
+
+    def test_report_reception_line_has_its_bill(self):
+        self.create_po()
+        invoice = self.create_invoice()
+
+        wizard = Form(self.env["l10n.ro.stock.storage.sheet"])
+        wizard.location_id = self.location
+        wizard = wizard.save()
+        wizard.button_show_sheet()
+
+        in_lines = self.env["l10n.ro.stock.storage.sheet.line"].search(
+            [
+                ("report_id", "=", wizard.id),
+                ("quantity_in", ">", 0),
+                ("reference", "in", self.po.picking_ids.mapped("name")),
+            ]
+        )
+        self.assertTrue(in_lines)
+        for line in in_lines:
+            self.assertEqual(line.invoice_id, invoice)
+            self.assertEqual(line.document, invoice.name)
 
     def test_get_products_with_move(self):
         stock_move_obj = self.env["stock.move"]

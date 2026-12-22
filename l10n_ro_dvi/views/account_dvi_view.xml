@@ -21,8 +21,15 @@
             <form>
                 <header>
                     <button
+                        string="Post VAT"
+                        invisible="state != 'draft' or not needs_cost_distribution"
+                        name="button_post_vat"
+                        type="object"
+                        groups="stock.group_stock_manager,account.group_account_user"
+                    />
+                    <button
                         string="Post"
-                        invisible="state != 'draft'"
+                        invisible="state not in ('draft', 'vat_posted')"
                         class="oe_highlight"
                         name="button_post"
                         type="object"
@@ -38,13 +45,13 @@
                         string="Revert"
                         name="button_reverse"
                         type="object"
-                        invisible="state != 'posted'"
+                        invisible="state not in ('posted', 'vat_posted')"
                         groups="stock.group_stock_manager,account.group_account_user"
                     />
                     <field
                         name="state"
                         widget="statusbar"
-                        statusbar_visible="draft,posted,reverted"
+                        statusbar_visible="draft,vat_posted,posted"
                     />
                 </header>
                 <sheet>
@@ -77,6 +84,10 @@
                         <group>
                             <field name="date" readonly="state != 'draft'" />
                             <field name="tax_id" readonly="state != 'draft'" />
+                            <field
+                                name="qty_from_invoice"
+                                readonly="state != 'draft'"
+                            />
                             <field name="currency_id" />
                             <field name="company_id" readonly="state != 'draft'" />
                             <field name="journal_id" readonly="state != 'draft'" />
@@ -104,6 +115,8 @@
                                 name="vat_price_difference_move_id"
                                 invisible="vat_price_difference == 0.0"
                             />
+                            <field name="vat_move_id" invisible="not vat_move_id" />
+                            <field name="needs_cost_distribution" invisible="1" />
                         </group>
                         <group string="Invoices">
                             <field

@@ -30,6 +30,15 @@ class AccountNondeductibleSituation(models.Model):
         "else the non deductible VAT account of the company.",
     )
 
+    vat_on_expense_account = fields.Boolean(
+        string="Non Deductible VAT On The Expense Account",
+        default=True,
+        help="Book the non deductible VAT on the non deductible account set "
+        "on the expense account (e.g. 602202 for 6022), like the expense. "
+        "Unticked: on the non deductible VAT account of the situation, else "
+        "of the company (e.g. 635).",
+    )
+
     @api.constrains("vat_nondeductible_percent")
     def _check_vat_nondeductible(self):
         for situation in self:
@@ -47,22 +56,46 @@ class AccountNondeductibleSituation(models.Model):
         situation (not by the non deductible taxes of the tax mapping)."""
         self.ensure_one()
         return bool(
-            self.adjust_vat
-            and not self.self_invoice
+            self.vat_treatment == "nondeductible"
             and float_compare(self.vat_nondeductible_percent, 0, precision_digits=2) > 0
         )
 
     def _l10n_ro_vat_account(self, account):
         """Account of the non deductible VAT of an expense on ``account``:
         the account of the situation, else the non deductible account of
-        ``account``, else the non deductible VAT account of the company."""
+        ``account`` (when the situation books the VAT there), else the non
+        deductible VAT account of the company."""
         self.ensure_one()
         company = self.company_id
         return (
             self.vat_account_id
-            or account.l10n_ro_nondeductible_account_id
+            or (
+                self.vat_on_expense_account and account.l10n_ro_nondeductible_account_id
+            )
             or company.l10n_ro_nondeductible_vat_account_id
             or company._l10n_ro_nd_vat_expense_account()
+        )
+
+    def _map_expense_account(self, account):
+        """The non deductible expense goes to the account of the account
+        mapping of the fiscal position, else to the non deductible account
+        set on the expense account (e.g. 6022 to 602202)."""
+        dest = super()._map_expense_account(account)
+        if (
+            dest == account
+            and self.move_expense_account
+            and self.company_id.l10n_ro_accounting
+            and account.l10n_ro_nondeductible_account_id
+        ):
+            return account.l10n_ro_nondeductible_account_id
+        return dest
+
+    def get_unmapped_accounts(self, accounts):
+        """An account with a non deductible account of its own is mapped."""
+        return (
+            super()
+            .get_unmapped_accounts(accounts)
+            .filtered(lambda a: not a.l10n_ro_nondeductible_account_id)
         )
 
     def get_unmapped_taxes(self, taxes):

@@ -1,6 +1,7 @@
 # Copyright (C) 2026 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
 from .common import TestROStockCommon
@@ -62,3 +63,13 @@ class TestWarehouseUserAccess(TestROStockCommon):
             1300.0,
             self.product_fifo.categ_id.property_stock_valuation_account_id,
         )
+
+    def test_a_context_key_does_not_let_a_warehouse_user_set_a_value(self):
+        """The FIFO value is written as superuser by the code that computes
+        it, not on a context key any RPC caller could send."""
+        self._receive(self.product_fifo, self.location1, 4.0, 100.0)
+        moves = self._transfer(self.product_fifo, self.location1, self.location, 4.0)
+        with self.assertRaises(AccessError):
+            moves[:1].with_user(self.stock_user).with_context(
+                l10n_ro_fifo_value=True
+            ).write({"value_manual": 1.0})
