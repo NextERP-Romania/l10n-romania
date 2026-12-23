@@ -51,24 +51,29 @@ Romanian layer of the non deductible situations of the
 
 The bill keeps the regular tax (21%, 11%...). The situation gives the
 non deductible share of its VAT (*Non Deductible VAT (%)*); the
-adjustment entry takes that share out of the deductible VAT (4426, row
-24 of the D300) and books it, with the non deductible grid
-(``24_2 - VAT``, row 24.2), on:
+adjustment entry books that share of the base back with the regular tax
+and again with the same tax marked non deductible. The marked base and
+its VAT go from row 24 of the D300 to row 24.2 (the non deductible grids
+set on the deductible grids of the tax report), the VAT out of 4426
+onto:
 
 1. the account of the situation, if set (e.g. 635);
-2. else the non deductible account of the account of the line (e.g. 602
-   to 602202);
-3. else the non deductible VAT account of the company (Accounting
-   settings, 635 by default).
+2. else the non deductible VAT account of the company (Accounting
+   settings, 635 by default);
+3. or, when the situation splits it (*Expense And Non Deductible VAT
+   Account*), the non deductible share of the expense of that VAT on the
+   non deductible account of the account of the line (e.g. 602 to
+   602202) and the rest on the account above.
 
-The base stays on row 24: only the non deductible VAT is reported on row
-24.2. The non deductible grids come with the tax report of the Romanian
-enterprise localization; without it the lines have no grid.
+For the purchase of a fixed asset, the non deductible VAT can be added
+to the value of the asset instead (option on the bill line), e.g. half
+of the VAT of a car with mixed use.
 
-The non deductible taxes of the chart (``tva_ned_*``) are neither used
-nor changed; a situation without a VAT percent still uses the non
-deductible taxes of the tax mapping of its fiscal position (former
-setup).
+The SAF-T file (D406) reports the marked line with the non deductible
+code of the regular tax (e.g. 391104 for 21% with 50% deductible, 351104
+when nothing is deductible). No non deductible taxes are needed; a
+situation without a VAT percent still uses the non deductible taxes of
+the tax mapping of its fiscal position (former setup).
 
 The setup runs on install, with the Romanian chart of accounts and on
 upgrade; it is idempotent: it adds the missing situations. Posted
@@ -92,15 +97,13 @@ Usage
    (or reversed when its period is locked); confirming the bill again
    books a new one.
 
-Set the non deductible VAT account on the situation, on the expense
-accounts (*Non Deductible Account*) or in the Accounting settings. The
-same situations are chosen on the transfers or the counted quantities.
+Set the non deductible VAT account on the situation or in the Accounting
+settings, the non deductible accounts on the expense accounts (*Non
+Deductible Account*). The same situations are chosen on the transfers or
+the counted quantities.
 
-The situations with 50% or 100% non deductible VAT have a fiscal
-position mapping the regular purchase taxes to the non deductible ones
-(e.g. 21% to 21% ND 50%). The bill keeps the regular tax; the SAF-T file
-(D406) reports the VAT of the line with the code of the non deductible
-tax.
+With VAT on payment the non deductible share follows the payments: each
+payment books its adjustment entry on its date.
 
 Bug Tracker
 ===========

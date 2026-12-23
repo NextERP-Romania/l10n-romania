@@ -19,8 +19,8 @@
                     invisible="vat_treatment != 'nondeductible' or not vat_nondeductible_percent"
                 />
                 <field
-                    name="vat_on_expense_account"
-                    invisible="vat_treatment != 'nondeductible' or not vat_nondeductible_percent or vat_account_id"
+                    name="vat_account_mode"
+                    invisible="vat_treatment != 'nondeductible' or not vat_nondeductible_percent"
                 />
             </field>
         </field>
