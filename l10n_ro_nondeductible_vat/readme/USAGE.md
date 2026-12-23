@@ -7,11 +7,10 @@
    reversed when its period is locked); confirming the bill again books a new
    one.
 
-Set the non deductible VAT account on the situation, on the expense accounts
-(*Non Deductible Account*) or in the Accounting settings. The same situations
-are chosen on the transfers or the counted quantities.
+Set the non deductible VAT account on the situation or in the Accounting
+settings, the non deductible accounts on the expense accounts (*Non
+Deductible Account*). The same situations are chosen on the transfers or the
+counted quantities.
 
-The situations with 50% or 100% non deductible VAT have a fiscal position
-mapping the regular purchase taxes to the non deductible ones (e.g. 21% to
-21% ND 50%). The bill keeps the regular tax; the SAF-T file (D406) reports
-the VAT of the line with the code of the non deductible tax.
+With VAT on payment the non deductible share follows the payments: each
+payment books its adjustment entry on its date.

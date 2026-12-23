@@ -16,3 +16,16 @@ class AccountAccount(models.Model):
         "map the account) and books there the non deductible VAT (when the "
         "situation has no VAT account of its own).",
     )
+
+
+class AccountAccountTag(models.Model):
+    _inherit = "account.account.tag"
+
+    l10n_ro_nondeductible_tag_id = fields.Many2one(
+        "account.account.tag",
+        string="Non Deductible Tag",
+        domain="[('applicability', '=', 'taxes'), ('country_id', '=', country_id)]",
+        help="D300 grid of the non deductible share booked by a non "
+        "deductible situation, e.g. 24_2 - VAT for 24 - VAT and 24_2 - TAX "
+        "BASE for 24 - TAX BASE.",
+    )
