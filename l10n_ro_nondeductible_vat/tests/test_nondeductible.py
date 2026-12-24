@@ -486,8 +486,10 @@ class TestNondeductibleRO(TestROStockCommon):
         position = self.env["account.fiscal.position"].create(
             {"name": "ND 50 legacy", "company_id": self.company.id}
         )
+        # archived by the setup: the legacy mode takes it back
         self.tva_ned_21_50.write(
             {
+                "active": True,
                 "original_tax_ids": [Command.set(self.tvad_21.ids)],
                 "fiscal_position_ids": [Command.set(position.ids)],
             }
