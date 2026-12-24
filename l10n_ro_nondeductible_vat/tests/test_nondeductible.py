@@ -145,7 +145,7 @@ class TestNondeductibleRO(TestROStockCommon):
         self.assertAlmostEqual(self._tag_balance(adjustment, own), 105)
 
     def test_migration_without_nondeductible_taxes(self):
-        """19.0.2.0.13: the copies of the non deductible taxes are archived
+        """19.0.2.0.14: the copies of the non deductible taxes are archived
         and the situations leave the fiscal positions of 50% and 100%."""
         copy = self.tva_ned_21_50.copy({"name": "21% ND 100% (copy)"})
         self.company._l10n_ro_nd_set(copy, "tva_ned_21_100")
@@ -154,8 +154,9 @@ class TestNondeductibleRO(TestROStockCommon):
         )
         self.company._l10n_ro_nd_set(position, "position_100")
         self.protocol.fiscal_position_id = position
-        self._run_migration("19.0.2.0.13")
+        self._run_migration("19.0.2.0.14")
         self.assertFalse(copy.active)
+        self.assertFalse(self.tva_ned_21_50.active)
         self.assertFalse(position.active)
         self.assertFalse(self.protocol.fiscal_position_id)
         adjustment = self._bill(self.protocol).nondeductible_move_ids
@@ -638,6 +639,7 @@ class TestNondeductibleRO(TestROStockCommon):
             lambda r: r.repartition_type == "tax"
         )
         self.assertFalse(tax_lines.tag_ids & self.tag_24_2)
+        self.assertFalse(self.tva_ned_21_50.active)
         # The copy and the position are archived, the situation gets its
         # VAT percent again.
         self.assertFalse(copy.active)

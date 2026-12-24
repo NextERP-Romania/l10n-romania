@@ -199,9 +199,10 @@ class ResCompany(models.Model):
     def _l10n_ro_nd_revert_taxes(self):
         """Undo the non deductible taxes and their fiscal positions: the
         situations book the non deductible VAT with the regular taxes. The
-        non deductible grids leave the ``tva_ned_*`` taxes of the chart, the
-        copies made by this module (``tva_ned_<rate>_100``, the VAT on
-        payment ``tva_ic_ned_*``) are archived, the situations leave the
+        non deductible grids leave the ``tva_ned_*`` taxes, which are all
+        archived: the ``tva_ned_<rate>_50`` taxes of the chart, the copies
+        made by this module (``tva_ned_<rate>_100``, the VAT on payment
+        ``tva_ic_ned_*``). The situations leave the
         fiscal positions of 50% and 100% and those are archived. Posted
         entries are not changed."""
         for company in self:
@@ -221,6 +222,7 @@ class ResCompany(models.Model):
                 )
                 if nd_tags:
                     line.tag_ids -= nd_tags
+            taxes.active = False
             positions = company._l10n_ro_nd_get(
                 "account.fiscal.position", "position_50"
             ) | company._l10n_ro_nd_get("account.fiscal.position", "position_100")
@@ -412,6 +414,16 @@ class ResCompany(models.Model):
             journal._l10n_ro_ensure_numbering_decision()
         return True
 
+    def _l10n_ro_nd_archive_chart_taxes(self):
+        """Archive the ``tva_ned_<rate>_50`` taxes of the chart: the
+        situations book the non deductible VAT with the regular taxes. Those
+        a fiscal position still maps (the legacy mode of a situation) stay."""
+        self.ensure_one()
+        taxes = self.env["account.tax"]
+        for rate in RATES:
+            taxes |= self._l10n_ro_nd_ref(f"tva_ned_{rate}_50")
+        taxes.filtered(lambda t: t.active and not t.fiscal_position_ids).active = False
+
     def _l10n_ro_nondeductible_setup(self):
         """Romanian non deductible situations, the self-invoice taxes and
         their fiscal position, the adjustment and self-invoice journals.
@@ -431,6 +443,7 @@ class ResCompany(models.Model):
             active_test=False
         )
         for company in self.filtered("chart_template"):
+            company._l10n_ro_nd_archive_chart_taxes()
             self_invoice = self.env["account.tax"]
             for rate in RATES:
                 regular = company._l10n_ro_nd_ref(f"tvad_{rate}")
