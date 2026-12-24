@@ -417,12 +417,20 @@ class ResCompany(models.Model):
     def _l10n_ro_nd_archive_chart_taxes(self):
         """Archive the ``tva_ned_<rate>_50`` taxes of the chart: the
         situations book the non deductible VAT with the regular taxes. Those
-        a fiscal position still maps (the legacy mode of a situation) stay."""
+        the fiscal position of a situation still maps (its legacy mode)
+        stay."""
         self.ensure_one()
         taxes = self.env["account.tax"]
         for rate in RATES:
             taxes |= self._l10n_ro_nd_ref(f"tva_ned_{rate}_50")
-        taxes.filtered(lambda t: t.active and not t.fiscal_position_ids).active = False
+        legacy = (
+            self.env["account.nondeductible.situation"]
+            .search([("company_id", "=", self.id)])
+            .fiscal_position_id
+        )
+        taxes.filtered(
+            lambda t: t.active and not (t.fiscal_position_ids & legacy)
+        ).active = False
 
     def _l10n_ro_nondeductible_setup(self):
         """Romanian non deductible situations, the self-invoice taxes and
@@ -443,7 +451,6 @@ class ResCompany(models.Model):
             active_test=False
         )
         for company in self.filtered("chart_template"):
-            company._l10n_ro_nd_archive_chart_taxes()
             self_invoice = self.env["account.tax"]
             for rate in RATES:
                 regular = company._l10n_ro_nd_ref(f"tvad_{rate}")
@@ -527,5 +534,6 @@ class ResCompany(models.Model):
                         self_invoice_account_id=company._l10n_ro_nd_account("7588").id,
                     )
                 company._l10n_ro_nd_set(situation_obj.create(values), xmlid)
+            company._l10n_ro_nd_archive_chart_taxes()
         self._l10n_ro_nd_translate_situations()
         return True
