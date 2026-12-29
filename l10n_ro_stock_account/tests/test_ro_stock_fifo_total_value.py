@@ -35,8 +35,13 @@ class FifoTotalValueCases:
                 ("location_id.usage", "=", "internal"),
             ]
         )
+        # The delivery from the stock takes its oldest layer, the one moved
+        # to the sublocation, and leaves from there: the stock keeps the
+        # second receipt.
         self.assertAlmostEqual(sum(quants.mapped("quantity")), 10.0)
-        self.assertAlmostEqual(sum(quants.mapped("value")), 100.0)
+        sub_quants = quants.filtered(lambda q: q.location_id == self.location_sub_1)
+        self.assertAlmostEqual(sum(sub_quants.mapped("quantity")), 0.0)
+        self.assertAlmostEqual(sum(quants.mapped("value")), 200.0)
         product = self.product_fifo.with_company(self.env.company)
         product.invalidate_recordset(["total_value"])
-        self.assertAlmostEqual(product.total_value, 100.0)
+        self.assertAlmostEqual(product.total_value, 200.0)
