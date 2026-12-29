@@ -18,6 +18,18 @@ class ProductProduct(models.Model):
             and self.valuation == "real_time"
         )
 
+    def _compute_bom_price(self, bom, boms_to_recompute=False, byproduct_bom=False):
+        """Add the production overhead of the category of the product the
+        BoM makes, as on the manufacturing order: a semi-finished product
+        brings its own."""
+        price = super()._compute_bom_price(
+            bom, boms_to_recompute=boms_to_recompute, byproduct_bom=byproduct_bom
+        )
+        percent = bom and bom.product_tmpl_id.categ_id.l10n_ro_overhead_percent
+        if price and percent and self.env.company.l10n_ro_accounting:
+            price *= 1 + percent / 100
+        return price
+
     def _l10n_ro_stock_journal(self):
         self.ensure_one()
         return (

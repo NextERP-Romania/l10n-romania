@@ -17,6 +17,15 @@ work orders finished after the change; finished work orders keep the rate
 they were valued at. Each finished work order shows the overhead it absorbed,
 to compare with the actual overhead at month end.
 
+Instead of an hourly rate, the overhead can be a percentage set on the
+product category (*Production Overhead (%)*, for example on the finished
+products). When a manufacturing order is done, that percentage of the
+components consumed plus the work center cost is added to the cost of the
+finished product, and the order shows the overhead it added. "Compute Price
+from BoM" adds it too, so a standard price includes the same overhead; a
+semi-finished product brings the percentage of its own category. Use either
+the percentage or the overhead rate of the work centers, not both.
+
 For finished products valued at standard price (Romanian companies):
 
 - When a manufacturing order is done, the difference between its actual cost

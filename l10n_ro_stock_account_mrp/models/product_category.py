@@ -1,11 +1,21 @@
 # Copyright (C) 2026 NextERP Romania
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo import models
+from odoo import fields, models
 
 
 class ProductCategory(models.Model):
     _inherit = "product.category"
+
+    l10n_ro_overhead_percent = fields.Float(
+        string="Production Overhead (%)",
+        digits=(16, 2),
+        help="Overhead added to the cost of the products of this category "
+        "made on a manufacturing order: this percentage of the components "
+        "consumed plus the work center cost. It is also added by "
+        '"Compute Price from BoM". Leave the overhead rate of the work '
+        "centers at 0 when you use it, or the overhead is counted twice.",
+    )
 
     def _l10n_ro_get_price_difference_account(self, warehouse=None):
         """348x of the warehouse, else of the category (the price difference
