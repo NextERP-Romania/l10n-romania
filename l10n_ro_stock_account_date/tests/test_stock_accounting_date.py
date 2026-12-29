@@ -179,7 +179,7 @@ class TestStockAccountDate(TestROStockCommon):
             }
         )
         move = self.env["stock.move"].new({"raw_material_production_id": production})
-        self.assertEqual(move.l10n_ro_get_move_date(), fields.Date.today())
+        self.assertEqual(move.l10n_ro_get_move_date().date(), fields.Date.today())
         ended = now - timedelta(days=2)
         production.date_finished = ended
         self.assertEqual(move.l10n_ro_get_move_date(), ended)

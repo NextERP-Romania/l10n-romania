@@ -21,6 +21,10 @@ class StockMove(models.Model):
             moves_todo |= super(StockMove, self - ro_moves)._action_done(
                 cancel_backorder=cancel_backorder
             )
+        # Compute "now" once so all moves without an explicit date fall into
+        # the same group (Datetime.now() changes between calls). Passed via
+        # context to keep the signature that other modules override.
+        ro_moves = ro_moves.with_context(l10n_ro_move_date_now=fields.Datetime.now())
         for moves_date, move_ids in groupby(
             ro_moves, key=lambda move: move.l10n_ro_get_move_date()
         ):
@@ -42,7 +46,9 @@ class StockMove(models.Model):
     def l10n_ro_get_move_date(self):
         self.ensure_one()
         new_date = self.env.context.get("force_period_date")
-        now = fields.Date.today()
+        # Keep the time: stock.move.date is a Datetime, a bare date would be
+        # stored as 00:00 UTC (e.g. 01:00 in the user's timezone).
+        now = self.env.context.get("l10n_ro_move_date_now") or fields.Datetime.now()
         if not new_date:
             if self.picking_id.l10n_ro_accounting_date:
                 new_date = self.picking_id.l10n_ro_accounting_date
@@ -52,8 +58,9 @@ class StockMove(models.Model):
                 production = self.raw_material_production_id or self.production_id
                 # a production is booked on the day it ends; an end still ahead
                 # is a plan, not the day the work was done: it is booked today
-                if production.date_finished and production.date_finished.date() <= now:
-                    new_date = production.date_finished
+                finished = production.date_finished
+                if finished and finished.date() <= now.date():
+                    new_date = finished
                 elif production:
                     new_date = now
             if not new_date:

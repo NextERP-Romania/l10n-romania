@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright (C) 2026 NextERP Romania
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account_nondeductible_invoice.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='invoice_line_ids']//field[@name='nondeductible_situation_id']"
+                position="after"
+            >
+                <field
+                    name="l10n_ro_nd_vat_to_asset"
+                    column_invisible="parent.move_type not in ('in_invoice', 'in_refund', 'in_receipt')"
+                    invisible="not nondeductible_situation_id"
+                    string="ND VAT In Asset"
+                    optional="hide"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -27,9 +27,22 @@ class AccountPartialReconcile(models.Model):
 class AccountMove(models.Model):
     _inherit = "account.move"
 
+    def _nondeductible_storno_line_vals(self, line):
+        """The storno rebuild keeps the non deductible mark and situation."""
+        vals = super()._nondeductible_storno_line_vals(line)
+        if line.l10n_ro_nd_vat_percent:
+            vals["l10n_ro_nd_vat_percent"] = line.l10n_ro_nd_vat_percent
+        if line.nondeductible_situation_id:
+            vals["nondeductible_situation_id"] = line.nondeductible_situation_id.id
+        return vals
+
     def _l10n_ro_nd_cash_basis_lines(self):
         """``{situation: [line values]}`` of the non deductible VAT of the
-        cash basis entry ``self``."""
+        cash basis entry ``self``: the non deductible percent of the base
+        paid of each bill line in a situation, booked back with its VAT on
+        payment tax and again with the same tax marked non deductible. The entry
+        has no payable, so its VAT is exigible at once: 4426 (row 24) back,
+        the non deductible VAT (row 24.2), each with its SAF-T code."""
         self.ensure_one()
         origin = self.tax_cash_basis_origin_move_id
         result = defaultdict(list)
@@ -51,9 +64,8 @@ class AccountMove(models.Model):
                 and line.tax_repartition_line_id.use_in_tax_closing
             )
         ):
-            rep = vat_line.tax_repartition_line_id
-            tax = rep.tax_id
-            if tax.tax_exigibility != "on_payment":
+            tax = vat_line.tax_repartition_line_id.tax_id
+            if tax.tax_exigibility != "on_payment" or not tax.amount:
                 continue
             # Base of the tax on the bill, and of its lines in a situation.
             taxed = origin.invoice_line_ids.filtered(
@@ -62,43 +74,75 @@ class AccountMove(models.Model):
             total = sum(abs(line.balance) for line in taxed)
             if currency.is_zero(total):
                 continue
-            nd_tags = company._l10n_ro_nd_tag(rep.tag_ids)
+            # Base paid by this payment.
+            paid = vat_line.balance * 100 / tax.amount
             for line in base_lines & taxed:
                 situation = line.nondeductible_situation_id
-                amount = currency.round(
-                    vat_line.balance
+                if not situation._l10n_ro_taxes(tax):
+                    continue
+                share = currency.round(
+                    paid
                     * abs(line.balance)
                     / total
                     * situation.vat_nondeductible_percent
                     / 100
                 )
-                if currency.is_zero(amount):
+                if currency.is_zero(share):
                     continue
                 common = {
                     "name": line.name,
                     "partner_id": origin.commercial_partner_id.id,
                     "product_id": line.product_id.id,
-                    "tax_ids": [Command.clear()],
                 }
-                result[situation] += [
-                    dict(
-                        common,
-                        account_id=rep.account_id.id,
-                        balance=-amount,
-                        tax_tag_ids=[Command.set(vat_line.tax_tag_ids.ids)],
-                    ),
-                    dict(
-                        common,
-                        account_id=situation._l10n_ro_vat_account(line.account_id).id,
-                        balance=amount,
-                        tax_tag_ids=[Command.set(nd_tags.ids)],
-                        # The non deductible VAT is an expense of the
-                        # payment: its non deductible part for the profit
-                        # tax is reported in the period of the payment.
-                        nondeductible_situation_id=situation.id,
-                    ),
-                ]
+                result[situation] += self._l10n_ro_nd_taxed_lines(
+                    situation, tax, -share, line.account_id, common
+                ) + self._l10n_ro_nd_taxed_lines(
+                    situation,
+                    tax,
+                    share,
+                    line.account_id,
+                    # The non deductible VAT is an expense of the payment:
+                    # its non deductible part for the profit tax is reported
+                    # in the period of the payment.
+                    dict(common, nondeductible_situation_id=situation.id),
+                    nondeductible=True,
+                )
         return result
+
+    def _l10n_ro_nd_taxed_lines(
+        self, situation, tax, base, account, common, nondeductible=False
+    ):
+        """Base line of ``base`` on ``account`` with ``tax`` and its tax
+        lines, computed here: the entry is created while reconciling, where
+        the tax lines are not synchronised. The VAT is exigible with the
+        payment, so the tax lines go to the final account of their tax (not
+        the transition account), the VAT of the base marked ``nondeductible``
+        to the account(s) of the situation. ``common`` (the situation) goes
+        on the base line."""
+        vals = [
+            dict(
+                common,
+                account_id=account.id,
+                balance=base,
+                tax_ids=[Command.set(tax.ids)],
+                # The grids of the repartition lines: a VAT on payment tax
+                # gives none in ``compute_all`` (they go on its cash basis
+                # entry), and this entry is exigible.
+                # The grids of the repartition lines: a VAT on payment tax
+                # gives none in ``compute_all`` (they go on its cash basis
+                # entry), and this entry is exigible.
+                tax_tag_ids=[
+                    Command.set(situation._l10n_ro_base_tags(tax, nondeductible).ids)
+                ],
+                l10n_ro_nd_vat_percent=(
+                    situation.vat_nondeductible_percent if nondeductible else 0.0
+                ),
+            )
+        ]
+        common = {k: v for k, v in common.items() if k != "nondeductible_situation_id"}
+        return vals + situation._l10n_ro_tax_line_vals(
+            tax, base, account, common, nondeductible=nondeductible
+        )
 
     def _l10n_ro_nd_cash_basis_book(self):
         """Book the non deductible VAT of the cash basis entry ``self``."""
@@ -112,12 +156,19 @@ class AccountMove(models.Model):
                 "date": self.date,
                 "ref": self.env._("Non deductible - %(ref)s", ref=origin.name or ""),
                 "partner_id": origin.commercial_partner_id.id,
+            }
+            # Linked to the cash basis entry once its tax lines are computed:
+            # the taxes of a cash basis entry are not synchronised.
+            link_vals = {
                 "tax_cash_basis_rec_id": self.tax_cash_basis_rec_id.id,
                 "tax_cash_basis_origin_move_id": origin.id,
             }
+            # Created out of the reconciliation context, which skips the
+            # computation of the tax lines.
             move = (
                 self.env["account.move"]
                 .sudo()
+                .with_context(skip_invoice_sync=True)
                 .create(
                     dict(move_vals, line_ids=[Command.create(vals) for vals in lines])
                 )
@@ -130,10 +181,6 @@ class AccountMove(models.Model):
                     else -1
                 )
                 move = move._nondeductible_storno(move_vals, direction)
-                # The storno rebuild keeps only the accounting values.
-                vat_accounts = {vals["account_id"] for vals in lines[::2]}
-                move.line_ids.filtered(
-                    lambda ml, a=vat_accounts: ml.account_id.id not in a
-                ).nondeductible_situation_id = situation
+            move.with_context(skip_invoice_sync=True).write(link_vals)
             if self.state == "posted":
                 move._post()

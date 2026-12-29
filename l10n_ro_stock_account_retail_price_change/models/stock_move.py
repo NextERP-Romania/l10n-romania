@@ -80,12 +80,15 @@ class StockMove(models.Model):
         being received: the goods are not in yet, and posting revalues only
         the stock the markup ledger holds.
         """
-        move = self.with_env(env)
+        # read the move on the caller's cursor: a reception being validated
+        # is not committed, so the separate cursor does not see it
+        product = self.product_id.with_env(env)
+        reference = self.picking_id.name or self.reference or ""
         on_hand = sum(
             env["stock.quant"]
             .search(
                 [
-                    ("product_id", "=", move.product_id.id),
+                    ("product_id", "=", product.id),
                     ("location_id", "child_of", location.id),
                 ]
             )
@@ -95,7 +98,7 @@ class StockMove(models.Model):
             warehouse.with_env(env),
             [
                 {
-                    "product_id": move.product_id.id,
+                    "product_id": product.id,
                     "location_id": location.id,
                     "quantity": on_hand,
                     "new_price_with_vat": price,
@@ -106,8 +109,8 @@ class StockMove(models.Model):
             body=env._(
                 "%(product)s: shelf price below cost on reception "
                 "%(picking)s, proposed %(price).2f.",
-                product=move.product_id.display_name,
-                picking=move.picking_id.name or move.reference or "",
+                product=product.display_name,
+                picking=reference,
                 price=price,
             )
         )
