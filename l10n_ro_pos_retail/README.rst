@@ -46,6 +46,11 @@ rather than 371 has its sales land there too.
 Only fields left empty are filled, on creation and when this module is
 installed, so a till deliberately run on another price list keeps it.
 
+The session's journal items also list the entry that discharges the
+markup and the deferred VAT of what the till sold. That entry is booked
+on each stock move next to the cost of the goods, and without this
+module the session would show only the cost.
+
 A note for the migration to 20.0
 --------------------------------
 
@@ -70,6 +75,15 @@ then has nothing left to bridge and can be dropped.
 
 .. contents::
    :local:
+
+Changelog
+=========
+
+19.0.1.0.1
+----------
+
+- The session's journal items include the markup and deferred VAT
+  discharge of the goods sold.
 
 Bug Tracker
 ===========
