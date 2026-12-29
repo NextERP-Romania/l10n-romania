@@ -23,9 +23,12 @@
             <t t-set="data" t-value="report_data[o.id]" />
             <t t-set="cur" t-value="o.company_id.currency_id" />
             <div class="page" style="font-size: 10pt;">
-                <h4 class="text-center">Retail Management Report</h4>
-                <p class="text-center mb-1">
+                <h4 class="text-center">Management Report</h4>
+                <p class="text-center mb-1" t-if="o.valuation == 'retail'">
                     Form 14-3-14 - stock kept at shelf price, VAT included
+                </p>
+                <p class="text-center mb-1" t-else="">
+                    Stock kept at cost, from the value of the stock moves
                 </p>
                 <table class="table table-sm table-borderless mb-2">
                     <tr>
@@ -122,6 +125,12 @@
                             </td>
                             <td>
                                 <span t-out="line['partner']" />
+                                <small t-if="line.get('sales')" class="d-block">
+                                    Sales value (VAT incl.): <span
+                                    t-out="line['sales']"
+                                    t-options="{'widget': 'monetary', 'display_currency': cur}"
+                                />
+                                </small>
                             </td>
                             <td />
                             <td class="text-end">
@@ -164,7 +173,11 @@
                         <thead>
                             <tr>
                                 <th>Account</th>
-                                <th class="text-end">Retail ledger</th>
+                                <th
+                                    class="text-end"
+                                    t-if="o.valuation == 'retail'"
+                                >Retail ledger</th>
+                                <th class="text-end" t-else="">Stock moves</th>
                                 <th class="text-end">General ledger</th>
                                 <th class="text-end">Difference</th>
                             </tr>
@@ -177,7 +190,7 @@
                                         t-if="rec['shared']"
                                         class="d-block text-muted"
                                     >
-                                        shared with other shops: compared for all of them
+                                        shared with other locations: compared for all of them
                                     </small>
                                 </td>
                                 <td class="text-end">
