@@ -1,3 +1,9 @@
+## 19.0.1.4.0
+
+- Production overhead as a percentage on the product category: added to the
+  cost of the finished product on the manufacturing order (components plus
+  work center cost) and by "Compute Price from BoM".
+
 ## 19.0.1.3.0
 
 - The hourly cost of a work center is the sum of an operating cost and an

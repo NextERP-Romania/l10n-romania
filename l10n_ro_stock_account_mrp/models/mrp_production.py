@@ -20,6 +20,16 @@ class MrpProduction(models.Model):
     l10n_ro_wip_move_ids = fields.One2many(
         "account.move", "l10n_ro_wip_production_id", string="Work in Progress"
     )
+    l10n_ro_overhead_cost = fields.Monetary(
+        string="Production Overhead",
+        currency_field="company_currency_id",
+        copy=False,
+        readonly=True,
+        help="Overhead added to the cost of the finished product: the "
+        "overhead percentage of its category applied to the components "
+        "consumed plus the work center cost.",
+    )
+    company_currency_id = fields.Many2one(related="company_id.currency_id")
 
     # ------------------------------------------------------------------
     # 348 - actual cost against standard price
@@ -29,9 +39,14 @@ class MrpProduction(models.Model):
         self.ensure_one()
         return self.location_dest_id.warehouse_id or self.picking_type_id.warehouse_id
 
+    def _l10n_ro_overhead_percent(self):
+        self.ensure_one()
+        return self.product_id.categ_id.l10n_ro_overhead_percent
+
     def _cal_price(self, consumed_moves):
-        """Keep the actual cost of a finished product valued at standard
-        price; mrp_account computes it only for FIFO and average."""
+        """Add the production overhead of the category to the finished
+        product, and keep the actual cost of a finished product valued at
+        standard price; mrp_account computes it only for FIFO and average."""
         work_center_cost = sum(wo._cal_cost() for wo in self.workorder_ids)
         res = super()._cal_price(consumed_moves)
         if not self.company_id.l10n_ro_accounting:
@@ -41,7 +56,6 @@ class MrpProduction(models.Model):
                 m.product_id == self.product_id
                 and m.state not in ("done", "cancel")
                 and m.product_uom.compare(m.quantity, 0) > 0
-                and m.product_id.cost_method == "standard"
             )
         )
         if not finished_moves:
@@ -50,23 +64,35 @@ class MrpProduction(models.Model):
             move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id)
             for move in finished_moves
         )
+        byproduct_moves = self.move_byproduct_ids.filtered(
+            lambda m: (
+                m.state not in ("done", "cancel")
+                and m.product_uom.compare(m.quantity, 0) > 0
+            )
+        )
+        byproduct_share = sum(byproduct_moves.mapped("cost_share"))
+        percent = self._l10n_ro_overhead_percent()
+        if finished_moves.product_id.cost_method != "standard":
+            if percent and quantity:
+                overhead = (
+                    (sum(consumed_moves.mapped("value")) + work_center_cost)
+                    * percent
+                    / 100
+                )
+                self._l10n_ro_add_overhead(
+                    overhead, finished_moves, quantity, byproduct_moves
+                )
+            return res
         # Components taken out before the close (early consumption) belong to
         # the cost as well, once: a backorder must not charge them again.
         charged = (
             consumed_moves | self.move_raw_ids.filtered(lambda m: m.state == "done")
         ).filtered(lambda m: not m.l10n_ro_cost_charged)
         charged.l10n_ro_cost_charged = True
-        total_cost = (
-            sum(charged.mapped("value")) + work_center_cost + self.extra_cost * quantity
-        )
-        byproduct_share = sum(
-            self.move_byproduct_ids.filtered(
-                lambda m: (
-                    m.state not in ("done", "cancel")
-                    and m.product_uom.compare(m.quantity, 0) > 0
-                )
-            ).mapped("cost_share")
-        )
+        base_cost = sum(charged.mapped("value")) + work_center_cost
+        overhead = base_cost * percent / 100
+        self.l10n_ro_overhead_cost += overhead
+        total_cost = base_cost + overhead + self.extra_cost * quantity
         total_cost *= float_round(1 - byproduct_share / 100, precision_rounding=0.0001)
         for move in finished_moves:
             qty = move.product_uom._compute_quantity(
@@ -74,6 +100,24 @@ class MrpProduction(models.Model):
             )
             move.l10n_ro_production_cost = total_cost * qty / quantity
         return res
+
+    def _l10n_ro_add_overhead(self, overhead, finished_moves, quantity, byproducts):
+        """Spread the overhead over the unit prices mrp_account has set, in
+        the same shares as the rest of the cost."""
+        self.ensure_one()
+        self.l10n_ro_overhead_cost += overhead
+        byproduct_share = 0
+        for byproduct in byproducts:
+            byproduct_share += byproduct.cost_share
+            if byproduct.product_id.cost_method not in ("fifo", "average"):
+                continue
+            qty = byproduct.product_uom._compute_quantity(
+                byproduct.quantity, byproduct.product_id.uom_id
+            )
+            if qty:
+                byproduct.price_unit += overhead * byproduct.cost_share / 100 / qty
+        share = float_round(1 - byproduct_share / 100, precision_rounding=0.0001)
+        finished_moves.price_unit += overhead * share / quantity
 
     def _post_inventory(self, cancel_backorder=False):
         todo = self.move_finished_ids.filtered(lambda m: m.state != "done")
