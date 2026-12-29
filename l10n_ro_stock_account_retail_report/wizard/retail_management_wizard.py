@@ -7,11 +7,15 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
-# Every figure of the report is read from the retail markup ledger of
-# `l10n_ro_stock_account_retail`, so the report says what is on 371/378/4428
-# and does not recompute anything from today's pricelist. Price change
-# minutes are ledger rows too (origin "price_change"), which is why the
+# A shop kept at shelf price reads every figure from the retail markup
+# ledger of `l10n_ro_stock_account_retail`, so the report says what is on
+# 371/378/4428 and does not recompute anything from today's pricelist. Price
+# change minutes are ledger rows too (origin "price_change"), which is why the
 # price change module is not needed here.
+#
+# A shop kept at cost has no such ledger: its report is read from the value
+# of the stock moves that entered or left its locations, which is what its
+# stock accounts carry. The paper is the same, the figures are at cost.
 REPORT = "l10n_ro_stock_account_retail_report.action_report_retail_management"
 
 ENTRY_KINDS = (
@@ -41,6 +45,21 @@ class StockRetailManagementWizard(models.TransientModel):
     )
     date_from = fields.Date(required=True, default=fields.Date.context_today)
     date_to = fields.Date(required=True, default=fields.Date.context_today)
+    valuation = fields.Selection(
+        [("retail", "Shelf price"), ("cost", "Cost")],
+        compute="_compute_valuation",
+        help="A shop with retail locations is reported at shelf price, VAT "
+        "included, from the retail markup ledger; any other shop at cost, "
+        "from the value of its stock moves.",
+    )
+
+    @api.depends("warehouse_id", "company_id")
+    def _compute_valuation(self):
+        for wizard in self:
+            retail = wizard.warehouse_id and self._retail_locations(
+                wizard.company_id, wizard.warehouse_id
+            )
+            wizard.valuation = "retail" if retail else "cost"
 
     @api.constrains("date_from", "date_to")
     def _check_dates(self):
@@ -159,6 +178,8 @@ class StockRetailManagementWizard(models.TransientModel):
     def _report_data(self):
         """Everything the paper prints, computed once."""
         self.ensure_one()
+        if self.valuation == "cost":
+            return self._cost_report_data()
         currency = self.company_id.currency_id
         opening = 0.0
         documents = {}
@@ -309,4 +330,257 @@ class StockRetailManagementWizard(models.TransientModel):
                         "difference": currency.round(balance - ledger),
                     }
                 )
+        return rows
+
+    # ------------------------------------------------------------------
+    # Shops kept at cost
+    # ------------------------------------------------------------------
+    def _shop_locations(self):
+        """The internal locations of the shop: its stock, whatever the shelf."""
+        return (
+            self.env["stock.location"]
+            .sudo()
+            .search(
+                [
+                    ("usage", "=", "internal"),
+                    ("warehouse_id", "=", self.warehouse_id.id),
+                    ("company_id", "=", self.company_id.id),
+                ]
+            )
+        )
+
+    def _tz(self):
+        return self.env.user.tz or self.company_id.partner_id.tz or "UTC"
+
+    def _cost_lines(self):
+        """The stock moves that entered or left the shop up to the end date.
+
+        A move between two locations of the shop changes nothing on its
+        stock and is left out. Each row carries its value signed the way it
+        moves the shop's stock: plus on the way in, minus on the way out.
+        """
+        locations = self._shop_locations()
+        if not locations:
+            return []
+        self.env["stock.move"].flush_model()
+        picking = self.env["stock.picking"]
+        pos_session = (
+            SQL("sp.pos_session_id")
+            if "pos_session_id" in picking._fields
+            else SQL("NULL")
+        )
+        pos_order = (
+            SQL("sp.pos_order_id") if "pos_order_id" in picking._fields else SQL("NULL")
+        )
+        self.env.cr.execute(
+            SQL(
+                """
+            SELECT x.*,
+                   CASE WHEN x.incoming THEN x.move_value ELSE -x.move_value END
+                       AS retail_value,
+                   CASE WHEN x.incoming THEN x.qty ELSE -x.qty END AS quantity
+              FROM (
+                SELECT (sm.date AT TIME ZONE 'UTC' AT TIME ZONE %s)::date AS date,
+                       'move' AS origin_type, sm.reference,
+                       COALESCE(sm.value, 0) AS move_value,
+                       COALESCE(sm.quantity, 0) AS qty,
+                       sm.location_dest_id = ANY(%s) AS incoming,
+                       sp.id AS picking_id, sp.name AS picking_name,
+                       spt.code AS picking_code, %s AS pos_session_id,
+                       %s AS pos_order_id,
+                       rp.name AS partner_name, src.usage AS src_usage,
+                       dst.usage AS dst_usage
+                  FROM stock_move sm
+                  LEFT JOIN stock_picking sp ON sp.id = sm.picking_id
+                  LEFT JOIN stock_picking_type spt ON spt.id = sp.picking_type_id
+                  LEFT JOIN res_partner rp ON rp.id = sp.partner_id
+                  JOIN stock_location src ON src.id = sm.location_id
+                  JOIN stock_location dst ON dst.id = sm.location_dest_id
+                 WHERE sm.state = 'done'
+                   AND sm.company_id = %s
+                   AND (sm.date AT TIME ZONE 'UTC' AT TIME ZONE %s)::date <= %s
+                   AND (sm.location_dest_id = ANY(%s)) != (sm.location_id = ANY(%s))
+              ) x
+             ORDER BY x.date, x.picking_name, x.reference
+                """,
+                self._tz(),
+                locations.ids,
+                pos_session,
+                pos_order,
+                self.company_id.id,
+                self._tz(),
+                self.date_to,
+                locations.ids,
+                locations.ids,
+            )
+        )
+        return self.env.cr.dictfetchall()
+
+    def _pos_sales_value(self, order_ids):
+        """What the till took for the orders, VAT included: the figure of the
+        Z report the storekeeper compares the exits with."""
+        if not order_ids or "pos.order" not in self.env:
+            return 0.0
+        orders = self.env["pos.order"].sudo().browse(order_ids)
+        return sum(orders.mapped("amount_total"))
+
+    def _cost_report_data(self):
+        """The paper of a shop kept at cost, from its stock moves."""
+        currency = self.company_id.currency_id
+        opening = 0.0
+        documents = {}
+        for row in self._cost_lines():
+            if row["date"] < self.date_from:
+                opening += row["retail_value"]
+                continue
+            kind, key, label = self._classify(row)
+            doc = documents.setdefault(
+                key,
+                {
+                    "kind": kind,
+                    "date": row["date"],
+                    "document": label,
+                    "partner": row["partner_name"] or "",
+                    "amount": 0.0,
+                    "pos_orders": set(),
+                },
+            )
+            doc["date"] = max(doc["date"], row["date"])
+            doc["amount"] += row["retail_value"]
+            if row["pos_order_id"]:
+                doc["pos_orders"].add(row["pos_order_id"])
+
+        labels = self._kind_labels()
+        entries, exits = [], []
+        for doc in sorted(documents.values(), key=lambda d: (d["date"], d["document"])):
+            orders = doc.pop("pos_orders")
+            if currency.is_zero(doc["amount"]):
+                continue
+            doc["label"] = labels[doc["kind"]]
+            if doc["kind"] == "pos_sale":
+                doc["sales"] = currency.round(self._pos_sales_value(list(orders)))
+            if doc["kind"] in ENTRY_KINDS:
+                entries.append(doc)
+            else:
+                doc["amount"] = -doc["amount"]
+                exits.append(doc)
+        total_in = sum(d["amount"] for d in entries)
+        total_out = sum(d["amount"] for d in exits)
+        closing = opening + total_in - total_out
+        return {
+            "opening": currency.round(opening),
+            "entries": entries,
+            "exits": exits,
+            "total_in": currency.round(total_in),
+            "total_out": currency.round(total_out),
+            "closing": currency.round(closing),
+            "ledger_closing": currency.round(closing),
+            "reconciliation": self._cost_reconciliation(),
+        }
+
+    def _cost_reconciliation(self):
+        """The shop's stock accounts against the general ledger.
+
+        Each move is booked on the valuation account the localization wrote
+        on it: the account of the destination on the way in, of the source on
+        the way out. The stock of every internal location is summed per
+        account, so an account shared with other shops is compared for all
+        of them, and the row says so.
+        """
+        company = self.company_id
+        shop = self._shop_locations()
+        if not shop:
+            return []
+        self.env.cr.execute(
+            SQL(
+                """
+            SELECT account_id, SUM(amount) AS ledger, SUM(shop_amount) AS shop,
+                   BOOL_OR(NOT in_shop AND amount != 0) AS shared
+              FROM (
+                SELECT COALESCE(sm.l10n_ro_transfer_account_id,
+                                sm.l10n_ro_account_id) AS account_id,
+                       sm.value AS amount,
+                       CASE WHEN sm.location_dest_id = ANY(%s)
+                            THEN sm.value ELSE 0 END AS shop_amount,
+                       sm.location_dest_id = ANY(%s) AS in_shop
+                  FROM stock_move sm
+                  JOIN stock_location dst ON dst.id = sm.location_dest_id
+                 WHERE sm.state = 'done' AND sm.company_id = %s
+                   AND dst.usage = 'internal'
+                   AND (sm.date AT TIME ZONE 'UTC' AT TIME ZONE %s)::date <= %s
+                UNION ALL
+                SELECT sm.l10n_ro_account_id, -sm.value,
+                       CASE WHEN sm.location_id = ANY(%s)
+                            THEN -sm.value ELSE 0 END,
+                       sm.location_id = ANY(%s)
+                  FROM stock_move sm
+                  JOIN stock_location src ON src.id = sm.location_id
+                 WHERE sm.state = 'done' AND sm.company_id = %s
+                   AND src.usage = 'internal'
+                   AND (sm.date AT TIME ZONE 'UTC' AT TIME ZONE %s)::date <= %s
+              ) x
+             WHERE account_id IS NOT NULL
+             GROUP BY account_id
+                """,
+                shop.ids,
+                shop.ids,
+                company.id,
+                self._tz(),
+                self.date_to,
+                shop.ids,
+                shop.ids,
+                company.id,
+                self._tz(),
+                self.date_to,
+            )
+        )
+        currency = company.currency_id
+        rows = []
+        for row in self.env.cr.dictfetchall():
+            account = self.env["account.account"].sudo().browse(row["account_id"])
+            # an account the shop never touched is not the shop's
+            self.env.cr.execute(
+                SQL(
+                    """
+                SELECT 1 FROM stock_move
+                 WHERE state = 'done' AND company_id = %s
+                   AND ((location_dest_id = ANY(%s)
+                         AND COALESCE(l10n_ro_transfer_account_id,
+                                      l10n_ro_account_id) = %s)
+                        OR (location_id = ANY(%s) AND l10n_ro_account_id = %s))
+                 LIMIT 1
+                    """,
+                    company.id,
+                    shop.ids,
+                    account.id,
+                    shop.ids,
+                    account.id,
+                )
+            )
+            if not self.env.cr.fetchone():
+                continue
+            balance = sum(
+                self.env["account.move.line"]
+                .sudo()
+                .search(
+                    [
+                        ("account_id", "=", account.id),
+                        ("company_id", "=", company.id),
+                        ("parent_state", "=", "posted"),
+                        ("date", "<=", self.date_to),
+                    ]
+                )
+                .mapped("balance")
+            )
+            ledger = row["ledger"] if row["shared"] else row["shop"]
+            rows.append(
+                {
+                    "code": account.code,
+                    "account": account.display_name,
+                    "shared": bool(row["shared"]),
+                    "ledger": currency.round(ledger or 0.0),
+                    "balance": currency.round(balance),
+                    "difference": currency.round(balance - (ledger or 0.0)),
+                }
+            )
         return rows

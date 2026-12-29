@@ -192,3 +192,100 @@ class TestRetailManagementReport(TestRetailCommon):
         self.assertFalse(
             [row for row in rows if deposit_account.code in row["account"]]
         )
+
+
+@tagged("post_install", "-at_install")
+class TestCostManagementReport(TestRetailCommon):
+    """A shop kept at cost prints the same paper, from its stock moves."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Wizard = cls.env["l10n.ro.stock.retail.management.wizard"]
+        cls.depot = cls.env["stock.warehouse"].create(
+            {"name": "Magazin la cost", "code": "MCO"}
+        )
+        cls.depot_loc = cls.depot.lot_stock_id
+
+    def _wizard(self, date_from, date_to):
+        return self.Wizard.create(
+            {
+                "warehouse_id": self.depot.id,
+                "date_from": date_from,
+                "date_to": date_to,
+            }
+        )
+
+    def _stock_value(self):
+        quants = self.env["stock.quant"].search(
+            [("location_id", "child_of", self.depot.view_location_id.id)]
+        )
+        return sum(quants.mapped("value"))
+
+    def test_a_shop_without_retail_locations_is_reported_at_cost(self):
+        today = fields.Date.context_today(self.Wizard)
+        self.assertEqual(self._wizard(today, today).valuation, "cost")
+        self.assertEqual(
+            self.Wizard.create(
+                {
+                    "warehouse_id": self.warehouse_mag1.id,
+                    "date_from": today,
+                    "date_to": today,
+                }
+            ).valuation,
+            "retail",
+        )
+
+    def test_entries_and_exits_at_cost(self):
+        self._set_initial_stock(self.depot_loc, self.product_retail, 10)
+        self._do_purchase_receipt(self.depot, self.product_retail, 5, 60.0)
+        self._do_sale_delivery(self.depot, self.product_retail, 3, 100.0)
+        self._do_transfer(self.depot_loc, self.loc_mag1, self.product_retail, 2)
+        today = fields.Date.context_today(self.Wizard)
+        data = self._wizard(today, today)._report_data()
+
+        self.assertEqual(data["opening"], 0.0)
+        self.assertEqual(
+            {d["kind"] for d in data["entries"]}, {"inventory_gain", "reception"}
+        )
+        self.assertEqual(
+            {d["kind"] for d in data["exits"]}, {"delivery", "transfer_out"}
+        )
+        reception = next(d for d in data["entries"] if d["kind"] == "reception")
+        self.assertAlmostEqual(reception["amount"], 300.0, places=2)
+        self.assertAlmostEqual(
+            data["closing"], data["total_in"] - data["total_out"], places=2
+        )
+        # what is left on the shelf, at the cost it stands at
+        self.assertAlmostEqual(data["closing"], self._stock_value(), places=2)
+        self.assertTrue(data["reconciliation"])
+
+    def test_the_next_day_opens_with_the_closing_balance(self):
+        self._set_initial_stock(self.depot_loc, self.product_retail, 4)
+        today = fields.Date.context_today(self.Wizard)
+        closing = self._wizard(today, today)._report_data()["closing"]
+        tomorrow = fields.Date.add(today, days=1)
+        data = self._wizard(tomorrow, tomorrow)._report_data()
+        self.assertEqual(data["opening"], closing)
+        self.assertFalse(data["entries"] or data["exits"])
+
+    def test_a_move_inside_the_shop_changes_nothing(self):
+        self._set_initial_stock(self.depot_loc, self.product_retail, 4)
+        shelf = self.env["stock.location"].create(
+            {"name": "Raft", "location_id": self.depot_loc.id, "usage": "internal"}
+        )
+        self._do_transfer(self.depot_loc, shelf, self.product_retail, 1)
+        today = fields.Date.context_today(self.Wizard)
+        data = self._wizard(today, today)._report_data()
+        self.assertEqual([d["kind"] for d in data["entries"]], ["inventory_gain"])
+        self.assertFalse(data["exits"])
+
+    def test_cost_pdf_renders(self):
+        self._set_initial_stock(self.depot_loc, self.product_retail, 2)
+        today = fields.Date.context_today(self.Wizard)
+        wizard = self._wizard(today, today)
+        pdf, _type = self.env["ir.actions.report"]._render_qweb_pdf(
+            "l10n_ro_stock_account_retail_report.action_report_retail_management",
+            wizard.ids,
+        )
+        self.assertTrue(pdf)
