@@ -56,6 +56,77 @@ class AccountBankStatement(models.Model):
             statement = self.sudo().create({"journal_id": journal.id, "date": date})
         return statement
 
+    # -- balances of the register ------------------------------------------
+
+    def _l10n_ro_follows_its_lines(self):
+        """The ending balance is the computed one, nobody declared another."""
+        self.ensure_one()
+        return not self.currency_id.compare_amounts(
+            self.balance_end_real, self.balance_end
+        )
+
+    @api.model
+    def _l10n_ro_register_snapshot(self, days):
+        """Registers about to change, and which of them follow their lines.
+
+        ``days`` are (statement or journal, date) pairs: the registers of
+        the journal from that day on are the ones a change of the day
+        reaches, as each hands its balance over to the next one.
+        """
+        starts = {}
+        for record, date in days:
+            journal = record.journal_id if record._name == self._name else record
+            date = fields.Date.to_date(date)
+            if not (
+                date
+                and journal.type == "cash"
+                and journal.l10n_ro_auto_statement
+                and journal.company_id._check_is_l10n_ro_record()
+            ):
+                continue
+            starts[journal] = min(starts.get(journal, date), date)
+        snapshot = {}
+        for journal, start in starts.items():
+            registers = self.search(
+                [("journal_id", "=", journal.id), ("date", ">=", start)]
+            )
+            snapshot[journal] = (
+                start,
+                {
+                    register.id: register._l10n_ro_follows_its_lines()
+                    for register in registers
+                },
+            )
+        return snapshot
+
+    @api.model
+    def _l10n_ro_refresh_registers(self, snapshot):
+        """Carry the balances over from one register to the next.
+
+        Odoo works the opening balance of a statement out of the ending
+        balance of the one before only when the statement is created, and
+        the ending balance at the same time: a register opened for its first
+        payment ends with 0 and hands 0 over to the next day. Here each
+        register takes its opening balance from the one before and, unless
+        someone declared another one, ends with the balance of its lines.
+        """
+        for journal, (start, following) in snapshot.items():
+            registers = self.search(
+                [
+                    ("journal_id", "=", journal.id),
+                    ("date", ">=", start),
+                    ("line_ids", "!=", False),
+                ]
+            ).sorted(lambda register: (register.first_line_index or "", register.id))
+            for register in registers:
+                declared = register.balance_end_real
+                register._compute_balance_start()
+                register.balance_end_real = (
+                    register.balance_end
+                    if following.get(register.id, True)
+                    else declared
+                )
+
 
 class AccountBankStatementLine(models.Model):
     _name = "account.bank.statement.line"
@@ -110,6 +181,58 @@ class AccountBankStatementLine(models.Model):
         return self.env["account.payment"].search(
             [("l10n_ro_statement_line_id", "=", self.id)], limit=1
         )
+
+    def _l10n_ro_register_days(self):
+        return [(line.statement_id or line.journal_id, line.date) for line in self] + [
+            (line.statement_id, line.statement_id.date)
+            for line in self
+            if line.statement_id
+        ]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        statement_obj = self.env["account.bank.statement"]
+        days = []
+        for vals in vals_list:
+            if not vals.get("statement_id"):
+                # a line joining no register is put in one when it is posted,
+                # and that goes through write
+                continue
+            # the journal and the date of an empty register are not known
+            # yet: they are the ones of its lines
+            statement = statement_obj.browse(vals["statement_id"])
+            journal = self.env["account.journal"].browse(vals.get("journal_id"))
+            days.append((journal or statement, vals.get("date") or statement.date))
+        snapshot = statement_obj._l10n_ro_register_snapshot(days)
+        lines = super().create(vals_list)
+        if snapshot:
+            statement_obj._l10n_ro_refresh_registers(snapshot)
+        return lines
+
+    def write(self, vals):
+        if not ({"statement_id", "amount", "date"} & set(vals)):
+            return super().write(vals)
+        statement_obj = self.env["account.bank.statement"]
+        statement = statement_obj.browse(vals.get("statement_id"))
+        snapshot = statement_obj._l10n_ro_register_snapshot(
+            self._l10n_ro_register_days()
+            + [(statement, statement.date)]
+            + [(line.journal_id, vals.get("date")) for line in self if vals.get("date")]
+        )
+        res = super().write(vals)
+        if snapshot:
+            statement_obj._l10n_ro_refresh_registers(snapshot)
+        return res
+
+    def unlink(self):
+        statement_obj = self.env["account.bank.statement"]
+        snapshot = statement_obj._l10n_ro_register_snapshot(
+            self._l10n_ro_register_days()
+        )
+        res = super().unlink()
+        if snapshot:
+            statement_obj._l10n_ro_refresh_registers(snapshot)
+        return res
 
     def _synchronize_to_moves(self, changed_fields):
         # A line standing for a payment is written by the payment itself. The

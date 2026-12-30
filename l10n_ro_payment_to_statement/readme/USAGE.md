@@ -21,6 +21,11 @@ the register of its day too.
 
 ## The balance of the register
 
-The module computes the balance of the register from its lines. The
-*Ending Balance* is left to whoever counts the money: the module never
-writes it.
+Each register starts from the ending balance of the register before it, and
+ends with that opening balance plus the lines of the day. A payment posted,
+cancelled or moved to another day reaches the registers of the days after
+it too.
+
+The *Ending Balance* follows the lines as long as nobody declares another
+one. Once it is changed by hand, to the money counted, it is kept, and the
+register of the next day starts from it.
