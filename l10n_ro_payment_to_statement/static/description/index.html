@@ -548,9 +548,13 @@ the register of its day too.</p>
 </div>
 <div class="section" id="the-balance-of-the-register">
 <h3><a class="toc-backref" href="#toc-entry-8">The balance of the register</a></h3>
-<p>The module computes the balance of the register from its lines. The
-<em>Ending Balance</em> is left to whoever counts the money: the module never
-writes it.</p>
+<p>Each register starts from the ending balance of the register before it,
+and ends with that opening balance plus the lines of the day. A payment
+posted, cancelled or moved to another day reaches the registers of the
+days after it too.</p>
+<p>The <em>Ending Balance</em> follows the lines as long as nobody declares
+another one. Once it is changed by hand, to the money counted, it is
+kept, and the register of the next day starts from it.</p>
 </div>
 </div>
 <div class="section" id="bug-tracker">

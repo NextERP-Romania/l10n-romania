@@ -123,6 +123,66 @@ class TestCashRegister(TestPaymenttoStatement):
             statement.balance_end_real, 999.0, "the declared balance was overwritten"
         )
 
+    def test_the_ending_balance_follows_the_payments(self):
+        self._set_payment_account(self.cash_journal, self.transit_account)
+        payment = self._post_payment()
+        self._post_payment(amount=50.0)
+        statement = payment.l10n_ro_statement_id
+
+        self.assertEqual(statement.balance_end, 150.0)
+        self.assertEqual(statement.balance_end_real, 150.0)
+        self.assertTrue(statement.is_complete)
+
+    def test_the_balance_is_carried_over_to_the_next_day(self):
+        self._set_payment_account(self.cash_journal, self.transit_account)
+        first_day = self._post_payment().l10n_ro_statement_id
+        next_day = self._post_payment(
+            amount=30.0, date="2024-01-16", payment_type="outbound"
+        ).l10n_ro_statement_id
+
+        self.assertEqual(next_day.balance_start, 100.0)
+        self.assertEqual(next_day.balance_end, 70.0)
+        self.assertEqual(next_day.balance_end_real, 70.0)
+        self.assertTrue(
+            next_day.is_valid, "the register does not follow the day before"
+        )
+        self.assertEqual(first_day.balance_end_real, 100.0)
+
+    def test_a_payment_of_an_earlier_day_reaches_the_days_after(self):
+        self._set_payment_account(self.cash_journal, self.transit_account)
+        self._post_payment()
+        next_day = self._post_payment(date="2024-01-16").l10n_ro_statement_id
+        self.assertEqual(next_day.balance_end_real, 200.0)
+
+        self._post_payment(amount=50.0)
+
+        self.assertEqual(next_day.balance_start, 150.0)
+        self.assertEqual(next_day.balance_end_real, 250.0)
+
+    def test_a_cancelled_payment_leaves_the_days_after(self):
+        self._set_payment_account(self.cash_journal, self.transit_account)
+        cancelled = self._post_payment()
+        self._post_payment(amount=50.0)
+        next_day = self._post_payment(date="2024-01-16").l10n_ro_statement_id
+        self.assertEqual(next_day.balance_start, 150.0)
+
+        cancelled.action_cancel()
+
+        self.assertEqual(next_day.balance_start, 50.0)
+        self.assertEqual(next_day.balance_end_real, 150.0)
+
+    def test_the_declared_balance_is_carried_over(self):
+        """The day after starts from the money counted, not from the computed one."""
+        self._set_payment_account(self.cash_journal, self.transit_account)
+        first_day = self._post_payment().l10n_ro_statement_id
+        first_day.balance_end_real = 90.0
+
+        next_day = self._post_payment(date="2024-01-16").l10n_ro_statement_id
+
+        self.assertEqual(first_day.balance_end_real, 90.0)
+        self.assertEqual(next_day.balance_start, 90.0)
+        self.assertEqual(next_day.balance_end_real, 190.0)
+
     def test_changing_the_amount_reaches_the_register(self):
         """One entry for both, so the register follows the payment by itself."""
         self._set_payment_account(self.cash_journal, self.transit_account)
