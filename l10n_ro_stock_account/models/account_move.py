@@ -78,15 +78,15 @@ class AccountMove(models.Model):
 
     def _compute_is_storno(self):
         # EXTENDS 'account' for Romania
-        # Stock moves with 'return' type or plus_inventory are considered storno
+        # Stock moves with 'return' type are considered storno. An inventory
+        # surplus is an entry into stock, booked straight (3xx debit), not
+        # the reversal of a shortage.
         res = super()._compute_is_storno()
         for move in self:
             if move.is_l10n_ro_record:
                 stock_moves = move.line_ids._get_stock_moves()
                 if stock_moves and all(
-                    "return" in (m.l10n_ro_move_type or "")
-                    or m.l10n_ro_move_type == "plus_inventory"
-                    for m in stock_moves
+                    "return" in (m.l10n_ro_move_type or "") for m in stock_moves
                 ):
                     move.is_storno = True
         return res
