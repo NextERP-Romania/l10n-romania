@@ -590,7 +590,7 @@ class StockMove(models.Model):
             "delivery_return": [("expense", "stock_valuation", "value", -1)],
             "delivery_notice": [("expense", "stock_valuation", "value", 1)],
             "delivery_notice_return": [("expense", "stock_valuation", "value", -1)],
-            "plus_inventory": [("expense", "stock_valuation", "value", -1)],
+            "plus_inventory": [("stock_valuation", "expense", "value", 1)],
             "minus_inventory": [("expense", "stock_valuation", "value", 1)],
             "consumption": [("expense", "stock_valuation", "value", 1)],
             "consumption_return": [("expense", "stock_valuation", "value", -1)],
