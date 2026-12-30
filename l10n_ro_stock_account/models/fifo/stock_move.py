@@ -51,12 +51,14 @@ class StockMove(models.Model):
     )
 
     def _compute_remaining_qty(self):
-        res = super()._compute_remaining_qty()
         ro_fifo_moves = self.filtered(
             lambda move: move.company_id.fifo_per_location
             and move.product_id.cost_method == "fifo"
             and not move.product_id.lot_valuated
         )
+        # Core walks one company-wide stack per product; these moves are
+        # given their location's stack below instead.
+        res = super(StockMove, self - ro_fifo_moves)._compute_remaining_qty()
         if not ro_fifo_moves:
             return res
         # Share a request-scoped cache across the batch (e.g. list view
@@ -71,16 +73,21 @@ class StockMove(models.Model):
         # Prefetch the location-related fields used inside the loop in one
         # round-trip; avoids one DB hit per move.
         ro_fifo_moves.fetch(["location_dest_id", "product_id"])
-        for move in ro_fifo_moves:
-            move.remaining_qty = 0
-            if move.location_dest_id._should_be_valued():
-                location = move.location_dest_id
-                remaining_by_product = move.product_id.with_company(
-                    move.company_id
-                )._get_remaining_moves_ro(location=location)
-                move.remaining_qty = remaining_by_product.get(move.product_id, {}).get(
-                    move, 0
-                )
+        ro_fifo_moves.remaining_qty = 0
+        # One stack per (company, product, location), not one per move: the
+        # moves of a stack are computed together (their prefetch).
+        for (company, product, location), moves in ro_fifo_moves.grouped(
+            lambda m: (m.company_id, m.product_id, m.location_dest_id)
+        ).items():
+            if not location._should_be_valued():
+                continue
+            remaining_qty_by_move = (
+                product.with_company(company)
+                ._get_remaining_moves_ro(location=location)
+                .get(product, {})
+            )
+            for move in moves:
+                move.remaining_qty = remaining_qty_by_move.get(move, 0)
         return res
 
     def search_remaining_qty(self, operator, value):

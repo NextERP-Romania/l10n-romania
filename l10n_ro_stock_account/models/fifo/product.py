@@ -2,9 +2,11 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 import logging
+from collections import defaultdict
 
 from odoo import fields, models
 from odoo.fields import Domain
+from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
 
@@ -12,6 +14,10 @@ _logger = logging.getLogger(__name__)
 class ProductProduct(models.Model):
     _name = "product.product"
     _inherit = ["product.product", "l10n.ro.mixin"]
+
+    # Incoming moves read per (product, location) by the batch stack walk;
+    # a deeper stack is left to the one-pair walk of _run_fifo_get_stack.
+    _l10n_ro_fifo_prime_depth = 100
 
     def _compute_value(self):
         """Compute totals of multiple svl related values"""
@@ -118,7 +124,7 @@ class ProductProduct(models.Model):
         """Returns the total value for the next outgoing product base on the
         qty give as argument."""
         fifo_list = self._run_fifo_layers(
-            quantity, lot=lot, at_date=at_date, location=location
+            quantity, lot=lot, at_date=at_date, location=location, describe=False
         )
         total_value = sum(item["value"] for item in fifo_list)
         return total_value
@@ -150,11 +156,17 @@ class ProductProduct(models.Model):
             quantity, lot=lot, at_date=at_date, location=location
         )
 
-    def _run_fifo_layers(self, quantity, lot=None, at_date=None, location=None):
+    def _run_fifo_layers(
+        self, quantity, lot=None, at_date=None, location=None, describe=True
+    ):
         """Returns the list of quantity/value slices (dicts with ``move_id``,
         ``quantity``, ``value`` and ``description``) consumed to satisfy the
         given outgoing ``quantity``. Used by ``_run_fifo_value`` and by the
         outgoing move split (RO ``fifo_per_location`` flow).
+
+        ``describe=False`` leaves the move slices without a description: the
+        name of every move in the stack costs more than the walk itself when
+        only the value is wanted (a stock list valuing thousands of quants).
 
         Despite the ``layers`` in the name, these are slices of the incoming
         ``stock.move`` records making up the location stack: 19.0 values the
@@ -201,7 +213,7 @@ class ProductProduct(models.Model):
                 "move_id": move.id,
                 "quantity": move.remaining_qty,
                 "value": move.remaining_value,
-                "description": move.display_name,
+                "description": move.display_name if describe else False,
             }
             if at_date:
                 move_values = move._get_value_data(at_date=at_date)
@@ -223,7 +235,7 @@ class ProductProduct(models.Model):
                         "move_id": move.id,
                         "quantity": reserved_qty,
                         "value": move_value * reserved_qty / rem_qty,
-                        "description": move.display_name,
+                        "description": move.display_name if describe else False,
                     }
                 )
                 quantity -= reserved_qty
@@ -379,3 +391,125 @@ class ProductProduct(models.Model):
         if cache is not None and cache_key is not None:
             cache[cache_key] = result
         return result
+
+    def _l10n_ro_prime_fifo_stacks(self, pairs):
+        """Put in the ``fifo_stack_cache`` of the context the location stacks
+        of many ``(product_id, location_id)`` pairs, without lot or date: the
+        stacks ``_run_fifo_get_stack`` builds one pair at a time, three
+        queries per pair, read here once for all the pairs.
+
+        A pair whose stack goes deeper than the moves read here stays out of
+        the cache, and ``_run_fifo_get_stack`` walks it as before."""
+        cache = self.env.context.get("fifo_stack_cache")
+        company = self.env.company
+        if cache is None or not company.fifo_per_location:
+            return
+        products = self.browse(list({product_id for product_id, __ in pairs}))
+        products = products.filtered(
+            lambda p: p.cost_method == "fifo" and not p.lot_valuated
+        )
+        pairs = {
+            pair
+            for pair in pairs
+            if pair[0] in products.ids and (*pair, None, None) not in cache
+        }
+        if not pairs:
+            return
+        product_ids_by_location_id = defaultdict(list)
+        for product_id, location_id in pairs:
+            product_ids_by_location_id[location_id].append(product_id)
+        locations = self.env["stock.location"].browse(list(product_ids_by_location_id))
+
+        # Stack size: the quantity at the location itself, like the one-pair
+        # walk reads it (strict, so not counting the sublocations).
+        qty_by_pair = {}
+        for location in locations:
+            location_products = self.browse(
+                product_ids_by_location_id[location.id]
+            ).with_context(location=location.ids, strict=True, to_date=None)
+            for product in location_products:
+                qty_by_pair[(product.id, location.id)] = product.qty_available
+
+        # The last incoming moves of every pair, newest first. The moves are
+        # searched through the ORM so the record rules apply as in the
+        # one-pair walk; only the cut at the depth is plain SQL.
+        Move = self.env["stock.move"]
+        Move.flush_model()
+        depth = self._l10n_ro_fifo_prime_depth
+        move_ids = []
+        for external, group_locations in locations.grouped(
+            lambda loc: bool(loc.is_valued_external)
+        ).items():
+            query = Move._search(
+                [
+                    ("product_id", "in", products.ids),
+                    ("company_id", "=", company.id),
+                    ("state", "=", "done"),
+                    ("location_dest_id", "in", group_locations.ids),
+                    ("is_out" if external else "is_in", "=", True),
+                ]
+            )
+            self.env.cr.execute(
+                SQL(
+                    """
+                    SELECT id FROM (
+                        SELECT id, product_id, location_dest_id,
+                               row_number() OVER (
+                                   PARTITION BY product_id, location_dest_id
+                                   ORDER BY date DESC, id DESC
+                               ) AS depth
+                          FROM stock_move
+                         WHERE id IN %(move_ids)s
+                    ) moves
+                    WHERE depth <= %(depth)s
+                    ORDER BY product_id, location_dest_id, depth
+                    """,
+                    move_ids=query.subselect(),
+                    depth=depth,
+                )
+            )
+            move_ids += [row[0] for row in self.env.cr.fetchall()]
+        moves = Move.browse(move_ids)
+        # what _get_valued_qty reads, for all the moves at once
+        moves.fetch(["product_id", "location_dest_id", "state", "is_in", "is_out"])
+        moves.move_line_ids.fetch(
+            [
+                "quantity_product_uom",
+                "picked",
+                "owner_id",
+                "location_id",
+                "location_dest_id",
+                "lot_id",
+            ]
+        )
+        moves_by_pair = defaultdict(list)
+        for move in moves:
+            moves_by_pair[(move.product_id.id, move.location_dest_id.id)].append(move)
+
+        # Go down each stack like _run_fifo_get_stack does.
+        for pair in pairs:
+            product = self.browse(pair[0])
+            stack_size = qty_by_pair.get(pair, 0)
+            fifo_stack = []
+            remaining_qty_on_first_stack_move = 0
+            pair_moves = moves_by_pair.get(pair, [])
+            if product.uom_id.compare(stack_size, 0) > 0:
+                for move in pair_moves:
+                    in_qty = move._get_valued_qty()
+                    if product.uom_id.compare(in_qty, 0) > 0:
+                        fifo_stack.append(move)
+                        remaining_qty_on_first_stack_move = min(in_qty, stack_size)
+                        stack_size -= in_qty
+                    if product.uom_id.compare(stack_size, 0) <= 0:
+                        break
+                if (
+                    product.uom_id.compare(stack_size, 0) > 0
+                    and len(pair_moves) >= depth
+                ):
+                    # deeper than the moves read: leave it to the one-pair walk
+                    continue
+            fifo_stack.reverse()
+            cache[(*pair, None, None)] = (
+                fifo_stack,
+                remaining_qty_on_first_stack_move,
+            )

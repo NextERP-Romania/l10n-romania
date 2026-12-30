@@ -1,6 +1,8 @@
 # Copyright (C) 2026 NextERP Romania SRL
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+from unittest.mock import patch
+
 
 class FifoTotalValueCases:
     def _l10n_ro_move_now(self, src, dest, qty):
@@ -40,3 +42,93 @@ class FifoTotalValueCases:
         product = self.product_fifo.with_company(self.env.company)
         product.invalidate_recordset(["total_value"])
         self.assertAlmostEqual(product.total_value, 100.0)
+
+    def _l10n_ro_stock_quants(self):
+        return self.env["stock.quant"].search(
+            [
+                ("product_id", "=", self.product_fifo.id),
+                ("location_id.usage", "=", "internal"),
+            ]
+        )
+
+    def _l10n_ro_one_pair_values(self, quants):
+        """The value of each quant from its own stack walk, without the
+        batch: no shared cache, so nothing comes from the batch walk."""
+        return {
+            quant.id: quant.product_id.with_company(quant.company_id)._run_fifo_value(
+                quant.quantity, location=quant.location_id
+            )
+            for quant in quants
+        }
+
+    def _l10n_ro_layered_stock(self):
+        """Three layers in the stock location, part of them moved to a
+        sublocation and part delivered: the stacks of both locations start
+        in the middle of a layer."""
+        customers = self.env.ref("stock.stock_location_customers")
+        self._receive(10, 10, "bv_po1")
+        self._receive(10, 20, "bv_po2")
+        self._receive(10, 30, "bv_po3")
+        self._l10n_ro_move_now(self.location, self.location_sub_1, 15)
+        self._l10n_ro_move_now(self.location, customers, 5)
+
+    def test_fifo_quant_value_batch_matches_one_pair_walk(self):
+        """The quants valued together, from the stacks walked in one batch,
+        are worth what each quant's own stack walk gives."""
+        self._l10n_ro_layered_stock()
+        quants = self._l10n_ro_stock_quants()
+        self.assertEqual(len(quants.location_id), 2)
+        expected = self._l10n_ro_one_pair_values(quants)
+        quants.invalidate_recordset(["value"])
+        self.env["stock.move"].invalidate_model(["remaining_qty", "remaining_value"])
+        for quant in quants:
+            self.assertAlmostEqual(quant.value, expected[quant.id])
+        value_by_location = {q.location_id: q.value for q in quants}
+        # the transfer took 10 at 10 and 5 at 20, the delivery the other 5 at
+        # 20: the stock location keeps the last layer
+        self.assertAlmostEqual(value_by_location[self.location], 300.0)
+        self.assertAlmostEqual(value_by_location[self.location_sub_1], 200.0)
+
+    def test_fifo_quant_value_batch_deep_stack_falls_back(self):
+        """A stack deeper than the moves the batch reads is left out of the
+        cache, and the quant is valued by its own stack walk."""
+        self._l10n_ro_layered_stock()
+        quants = self._l10n_ro_stock_quants()
+        expected = self._l10n_ro_one_pair_values(quants)
+        Product = type(self.env["product.product"])
+        with patch.object(Product, "_l10n_ro_fifo_prime_depth", 1):
+            cache = {}
+            self.env["product.product"].with_context(
+                fifo_stack_cache=cache
+            )._l10n_ro_prime_fifo_stacks(
+                {(q.product_id.id, q.location_id.id) for q in quants}
+            )
+            # each location's stock came in with a single move
+            self.assertIn((self.product_fifo.id, self.location.id, None, None), cache)
+            quants.invalidate_recordset(["value"])
+            self.env["stock.move"].invalidate_model(
+                ["remaining_qty", "remaining_value"]
+            )
+            for quant in quants:
+                self.assertAlmostEqual(quant.value, expected[quant.id])
+        # the stock location's stock now comes from three receptions
+        self._receive(5, 40, "bv_po4")
+        self._receive(5, 50, "bv_po5")
+        quants = self._l10n_ro_stock_quants()
+        expected = self._l10n_ro_one_pair_values(quants)
+        with patch.object(Product, "_l10n_ro_fifo_prime_depth", 1):
+            cache = {}
+            self.env["product.product"].with_context(
+                fifo_stack_cache=cache
+            )._l10n_ro_prime_fifo_stacks(
+                {(q.product_id.id, q.location_id.id) for q in quants}
+            )
+            self.assertNotIn(
+                (self.product_fifo.id, self.location.id, None, None), cache
+            )
+            quants.invalidate_recordset(["value"])
+            self.env["stock.move"].invalidate_model(
+                ["remaining_qty", "remaining_value"]
+            )
+            for quant in quants:
+                self.assertAlmostEqual(quant.value, expected[quant.id])
