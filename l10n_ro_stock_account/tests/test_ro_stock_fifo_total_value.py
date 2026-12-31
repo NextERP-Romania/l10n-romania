@@ -132,3 +132,37 @@ class FifoTotalValueCases:
             )
             for quant in quants:
                 self.assertAlmostEqual(quant.value, expected[quant.id])
+
+    def _l10n_ro_moves_with_remaining(self):
+        moves = self.env["stock.move"].search(
+            [("product_id", "=", self.product_fifo.id), ("state", "=", "done")]
+        )
+        moves.invalidate_recordset(["remaining_qty"])
+        return moves.filtered(lambda m: m.remaining_qty > 0)
+
+    def test_fifo_remaining_search_matches_the_computed_quantity(self):
+        """The Remaining filter returns the moves whose remaining quantity,
+        read from their location's stack, is not zero: the last layer of the
+        stock location and the transfer to the sublocation (split per layer
+        it took)."""
+        self._l10n_ro_layered_stock()
+        expected = self._l10n_ro_moves_with_remaining()
+        self.assertEqual(
+            set(expected.location_dest_id), {self.location, self.location_sub_1}
+        )
+        self.assertAlmostEqual(sum(expected.mapped("remaining_qty")), 25.0)
+        found = self.env["stock.move"].search(
+            [("product_id", "=", self.product_fifo.id), ("remaining_qty", "=", True)]
+        )
+        self.assertEqual(found, expected)
+
+    def test_fifo_remaining_search_keeps_archived_products(self):
+        """An archived product still in stock keeps its moves in the
+        Remaining filter."""
+        self._l10n_ro_layered_stock()
+        expected = self._l10n_ro_moves_with_remaining()
+        self.product_fifo.active = False
+        found = self.env["stock.move"].search(
+            [("product_id", "=", self.product_fifo.id), ("remaining_qty", "=", True)]
+        )
+        self.assertEqual(found, expected)

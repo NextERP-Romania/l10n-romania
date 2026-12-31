@@ -74,6 +74,18 @@ class StockMove(models.Model):
         # round-trip; avoids one DB hit per move.
         ro_fifo_moves.fetch(["location_dest_id", "product_id"])
         ro_fifo_moves.remaining_qty = 0
+        # Walk the stacks of all the (product, location) pairs at once: a
+        # list of moves with the remaining columns holds many of them.
+        for company, company_moves in ro_fifo_moves.grouped("company_id").items():
+            ro_fifo_moves.env["product.product"].with_company(
+                company
+            )._l10n_ro_prime_fifo_stacks(
+                {
+                    (move.product_id.id, move.location_dest_id.id)
+                    for move in company_moves
+                    if move.location_dest_id._should_be_valued()
+                }
+            )
         # One stack per (company, product, location), not one per move: the
         # moves of a stack are computed together (their prefetch).
         for (company, product, location), moves in ro_fifo_moves.grouped(
@@ -91,10 +103,16 @@ class StockMove(models.Model):
         return res
 
     def search_remaining_qty(self, operator, value):
-        """For companies with ``fifo_per_location``, iterate per location so
-        the search result matches the per-location ``remaining_qty`` computed
-        by ``_compute_remaining_qty``. Falls back to the base behavior for
-        companies that use company-wide FIFO."""
+        """For companies with ``fifo_per_location``, the moves that make up
+        the location stacks, so the search result matches the per-location
+        ``remaining_qty`` computed by ``_compute_remaining_qty``. Falls back
+        to the base behavior for companies that use company-wide FIFO.
+
+        The stacks are those of the (product, location) pairs holding stock,
+        read from the quants and walked in one batch: going through every
+        valued location for every product in stock ran a stack lookup for
+        each pair, most of them empty, and the archived products in stock
+        were left out."""
         if operator != "=" or not isinstance(value, bool) or value is not True:
             return super().search_remaining_qty(operator, value)
         ro_companies = self.env.companies.filtered("fifo_per_location")
@@ -102,16 +120,15 @@ class StockMove(models.Model):
             return super().search_remaining_qty(operator, value)
         # Non-RO companies: keep base behavior on those
         other_companies = self.env.companies - ro_companies
-        move_ids = []
+        move_ids = set()
         if other_companies:
             base_domain = super(
                 StockMove, self.with_context(allowed_company_ids=other_companies.ids)
             ).search_remaining_qty(operator, value)
             # base returns [('id', 'in', ids)]
             if base_domain and isinstance(base_domain[0], tuple):
-                move_ids += list(base_domain[0][2])
+                move_ids.update(base_domain[0][2])
 
-        # RO companies: iterate locations × products
         products = (
             "default_product_id" in self.env.context
             and self.env["product.product"].browse(
@@ -119,25 +136,42 @@ class StockMove(models.Model):
             )
             or self.env["product.product"]
         )
+        Quant = self.env["stock.quant"].with_context(active_test=False)
         for company in ro_companies:
-            company_products = products
-            if not company_products:
-                company_products = self.env["product.product"].search(
-                    [("is_storable", "=", True), ("qty_available", ">", 0)]
-                )
-            locations = self.env["stock.location"].search(
-                [
-                    ("is_valued_internal", "=", True),
-                    ("company_id", "=", company.id),
-                ]
+            domain = [
+                ("company_id", "=", company.id),
+                ("location_id.is_valued_internal", "=", True),
+                ("product_id.is_storable", "=", True),
+            ]
+            if products:
+                domain.append(("product_id", "in", products.ids))
+            Product = (
+                self.env["product.product"]
+                .with_company(company)
+                .with_context(fifo_stack_cache={})
             )
-            for location in locations:
-                remaining = company_products.with_company(
-                    company
-                )._get_remaining_moves_ro(location=location)
-                for qty_by_move in remaining.values():
-                    move_ids.extend(m.id for m in qty_by_move)
-        return [("id", "in", list(set(move_ids)))]
+            ro_pairs = set()
+            other_products = Product
+            for product, location, quantity in Quant._read_group(
+                domain, ["product_id", "location_id"], ["quantity:sum"]
+            ):
+                if product.uom_id.compare(quantity, 0) <= 0:
+                    continue
+                if product.cost_method == "fifo" and not product.lot_valuated:
+                    ro_pairs.add((product.id, location.id))
+                else:
+                    other_products |= product
+            Product._l10n_ro_prime_fifo_stacks(ro_pairs)
+            for product_id, location_id in ro_pairs:
+                fifo_stack, __ = Product.browse(product_id)._run_fifo_get_stack(
+                    location=self.env["stock.location"].browse(location_id)
+                )
+                move_ids.update(move.id for move in fifo_stack)
+            # The other products of the company keep core's company-wide
+            # stack, as _compute_remaining_qty does.
+            for qty_by_move in other_products._get_remaining_moves().values():
+                move_ids.update(move.id for move in qty_by_move)
+        return [("id", "in", list(move_ids))]
 
     @api.depends("value", "quantity", "product_id.stock_move_ids.value")
     def _compute_remaining_value(self):
