@@ -65,6 +65,71 @@ class AccountBankStatement(models.Model):
             self.balance_end_real, self.balance_end
         )
 
+    def _l10n_ro_never_declared(self):
+        """The ending balance is one odoo worked out, nobody declared it.
+
+        Odoo sets the ending balance of a statement once, when it is
+        created: to 0 for a register opened empty, or to the balance after
+        the line it was made with -- a refund or a bank deposit opening the
+        register of the day from the till. The lines coming later leave it
+        there. An ending balance that is the computed one, 0, or the balance
+        after one of the first lines of the register is such a leftover; one
+        that is none of those was typed by somebody, the money counted.
+        """
+        self.ensure_one()
+        currency = self.currency_id
+        if self._l10n_ro_follows_its_lines() or currency.is_zero(self.balance_end_real):
+            return True
+        balance = self.balance_start
+        lines = self.line_ids.filtered(lambda line: line.state == "posted")
+        for line in lines.sorted("internal_index"):
+            balance += line.amount
+            if not currency.compare_amounts(balance, self.balance_end_real):
+                return True
+        return False
+
+    @api.model
+    def _l10n_ro_repair_registers(self):
+        """Carry the balances over in the cash registers kept so far.
+
+        Return the registers whose balances changed.
+        """
+        changed = self.browse()
+        journals = self.env["account.journal"].search(
+            [("type", "=", "cash"), ("l10n_ro_auto_statement", "=", True)]
+        )
+        for journal in journals:
+            if not journal.company_id._check_is_l10n_ro_record():
+                continue
+            registers = self.search(
+                [
+                    ("journal_id", "=", journal.id),
+                    ("line_ids", "!=", False),
+                    ("date", "!=", False),
+                ]
+            )
+            if not registers:
+                continue
+            before = {
+                register.id: (register.balance_start, register.balance_end_real)
+                for register in registers
+            }
+            following = {
+                register.id: register._l10n_ro_never_declared()
+                for register in registers
+            }
+            self._l10n_ro_refresh_registers(
+                {journal: (min(registers.mapped("date")), following)}
+            )
+            changed |= registers.filtered(
+                lambda register, before=before: (
+                    register.balance_start,
+                    register.balance_end_real,
+                )
+                != before[register.id]
+            )
+        return changed
+
     @api.model
     def _l10n_ro_register_snapshot(self, days):
         """Registers about to change, and which of them follow their lines.
