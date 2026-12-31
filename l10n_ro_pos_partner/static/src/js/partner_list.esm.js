@@ -1,8 +1,60 @@
+import {useEffect, useState} from "@odoo/owl";
 import {PartnerList} from "@point_of_sale/app/screens/partner_list/partner_list";
 import {_t} from "@web/core/l10n/translation";
 import {patch} from "@web/core/utils/patch";
 
 patch(PartnerList.prototype, {
+    setup() {
+        super.setup(...arguments);
+        // The query last sent to the server, once its answer is in.
+        this.l10nRoServerSearch = useState({query: null});
+        // The till holds only part of the customers. When none of them
+        // matches, ask the server at once: a cashier who sees "no customer"
+        // does not think of pressing Enter.
+        useEffect(
+            (query) => {
+                this.l10nRoSearchServerWhenNoneHere(query);
+            },
+            () => [this.state.query]
+        );
+    },
+
+    get l10nRoTrimmedQuery() {
+        return (this.state.query || "").trim();
+    },
+
+    async l10nRoSearchServerWhenNoneHere(query) {
+        const trimmed = (query || "").trim();
+        if (trimmed.length < 3 || this.l10nRoServerSearch.query === trimmed) {
+            return;
+        }
+        if (
+            this.getPartners(this.state.initialPartners).length ||
+            this.getPartners(this.state.loadedPartners).length
+        ) {
+            return;
+        }
+        await this.searchPartner();
+    },
+
+    async searchPartner() {
+        const query = this.l10nRoTrimmedQuery;
+        const result = await super.searchPartner(...arguments);
+        this.l10nRoServerSearch.query = query;
+        return result;
+    },
+
+    /**
+     * ANAF is offered for a CUI that neither the till nor the server knows:
+     * a company already on file must be picked, not created twice.
+     */
+    get l10nRoOfferAnaf() {
+        return Boolean(
+            this.l10nRoVatSearchQuery &&
+                this.l10nRoServerSearch.query === this.l10nRoTrimmedQuery
+        );
+    },
+
     /**
      * The CUI behind the current search, or false when the cashier is not
      * looking for one.
@@ -11,6 +63,9 @@ patch(PartnerList.prototype, {
      * `RO` prefix depending on whether the company pays VAT -- the customer
      * reading it off an invoice will not know which of the two the shop has
      * on file, so accept both.
+     *
+     * A CUI never starts with 0, and a Romanian phone number always does:
+     * "0712 345 678" is a customer's phone, not a company to fetch.
      */
     get l10nRoVatSearchQuery() {
         const query = (this.state.query || "").replace(/\s+/g, "").toUpperCase();
@@ -18,7 +73,7 @@ patch(PartnerList.prototype, {
             return false;
         }
         const cui = query.startsWith("RO") ? query.slice(2) : query;
-        return /^\d{2,10}$/.test(cui) ? cui : false;
+        return /^[1-9]\d{1,9}$/.test(cui) ? cui : false;
     },
 
     /**
