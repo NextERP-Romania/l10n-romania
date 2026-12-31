@@ -3,7 +3,7 @@
 {
     "name": "Romania - Point of Sale Partner",
     "summary": "Search a customer by CUI in the Point of Sale and create it from ANAF",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Localization",
     "countries": ["ro"],
     "license": "AGPL-3",
@@ -16,6 +16,9 @@
     "assets": {
         "point_of_sale._assets_pos": [
             "l10n_ro_pos_partner/static/src/**/*",
+        ],
+        "web.assets_tests": [
+            "l10n_ro_pos_partner/static/tests/tours/**/*",
         ],
     },
     "installable": True,

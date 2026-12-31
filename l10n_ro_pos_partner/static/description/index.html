@@ -431,6 +431,13 @@ customer’s CUI, with or without the <tt class="docutils literal">RO</tt> prefi
 list as usual. If none does, the dialog offers <strong>Create from ANAF</strong>: it
 fetches the company from ANAF, creates it with its registered name and
 address, and puts it on the current order.</p>
+<p>The till holds only part of the customers. When none of them matches
+what was typed, the search goes on to the server by itself, without
+pressing Enter, and <strong>Create from ANAF</strong> is offered only once the server
+has found nobody either.</p>
+<p>A number starting with 0 is a phone number, not a CUI: typing a
+customer’s phone, with or without spaces, finds them and never offers
+ANAF.</p>
 <p>A CUI that ANAF does not know is refused with that reason, and no
 customer is created – the receipt should not go out to a company named
 after a number.</p>
