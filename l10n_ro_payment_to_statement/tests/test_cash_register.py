@@ -183,6 +183,40 @@ class TestCashRegister(TestPaymenttoStatement):
         self.assertEqual(next_day.balance_start, 90.0)
         self.assertEqual(next_day.balance_end_real, 190.0)
 
+    def _leave_stale(self, statement, balance_end_real):
+        """Put back an ending balance as the earlier versions left it."""
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE account_bank_statement SET balance_end_real = %s WHERE id = %s",
+            [balance_end_real, statement.id],
+        )
+        statement.invalidate_recordset()
+
+    def test_the_balance_set_with_the_first_line_is_repaired(self):
+        """A register made with its first line kept the balance after it."""
+        self._set_payment_account(self.cash_journal, self.transit_account)
+        first_day = self._post_payment().l10n_ro_statement_id
+        self._post_payment(amount=50.0)
+        next_day = self._post_payment(date="2024-01-16").l10n_ro_statement_id
+        self._leave_stale(first_day, 100.0)
+
+        changed = self.env["account.bank.statement"]._l10n_ro_repair_registers()
+
+        self.assertIn(first_day, changed)
+        self.assertEqual(first_day.balance_end_real, 150.0)
+        self.assertEqual(next_day.balance_start, 150.0)
+        self.assertEqual(next_day.balance_end_real, 250.0)
+
+    def test_a_balance_somebody_typed_is_not_repaired(self):
+        self._set_payment_account(self.cash_journal, self.transit_account)
+        first_day = self._post_payment().l10n_ro_statement_id
+        self._post_payment(amount=50.0)
+        self._leave_stale(first_day, 140.0)
+
+        self.env["account.bank.statement"]._l10n_ro_repair_registers()
+
+        self.assertEqual(first_day.balance_end_real, 140.0)
+
     def test_changing_the_amount_reaches_the_register(self):
         """One entry for both, so the register follows the payment by itself."""
         self._set_payment_account(self.cash_journal, self.transit_account)
