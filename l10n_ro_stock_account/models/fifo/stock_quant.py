@@ -41,8 +41,40 @@ class StockQuant(models.Model):
             )._l10n_ro_prime_fifo_stacks(
                 {(quant.product_id.id, quant.location_id.id) for quant in quants}
             )
-        for quant in ro_fifo_quants:
-            quant.value = quant.product_id.with_company(
-                quant.company_id
-            )._run_fifo_value(quant.quantity, location=quant.location_id)
+        # The stack of a location holds the moves of every lot together (the
+        # lots are not valued apart), so walking it for each quant on its own
+        # counts the oldest moves once per lot. Value the whole quantity of the
+        # location once and give each quant its share, as core shares the
+        # product's total value. The quantity is the one the stack is walked
+        # for: all the quants at the location itself, read in one query.
+        location_qty_by_pair = {}
+        for company, quants in ro_fifo_quants.grouped("company_id").items():
+            for product, location, quantity in (
+                self.env["stock.quant"]
+                .with_company(company)
+                .with_context(active_test=False)
+                ._read_group(
+                    [
+                        ("product_id", "in", quants.product_id.ids),
+                        ("location_id", "in", quants.location_id.ids),
+                    ],
+                    ["product_id", "location_id"],
+                    ["quantity:sum"],
+                )
+            ):
+                location_qty_by_pair[(company, product, location)] = quantity
+        for (company, product, location), quants in ro_fifo_quants.grouped(
+            lambda q: (q.company_id, q.product_id, q.location_id)
+        ).items():
+            product = product.with_company(company)
+            location_qty = location_qty_by_pair.get((company, product, location), 0)
+            if product.uom_id.compare(location_qty, 0) <= 0:
+                for quant in quants:
+                    quant.value = product._run_fifo_value(
+                        quant.quantity, location=location
+                    )
+                continue
+            location_value = product._run_fifo_value(location_qty, location=location)
+            for quant in quants:
+                quant.value = quant.quantity * location_value / location_qty
         return res
