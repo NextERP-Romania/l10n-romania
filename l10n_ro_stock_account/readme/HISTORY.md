@@ -1,3 +1,12 @@
+## 19.0.1.24.5 (2027-01-01)
+
+- **The lots of a product kept in one location no longer count the same cost
+  twice.** For a lot-tracked FIFO product not valued per lot, each lot's quant
+  was valued on its own from the oldest move of the location, so with several
+  lots in stock the quants were worth more than the stock account. The location
+  is now valued once and each quant takes its share by quantity, so the quants
+  add up to the remaining value of the incoming moves.
+
 ## 19.0.1.24.1 (2026-12-14)
 
 - Validating several transfers together: only the transfers holding

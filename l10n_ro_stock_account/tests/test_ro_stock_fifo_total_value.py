@@ -166,3 +166,89 @@ class FifoTotalValueCases:
             [("product_id", "=", self.product_fifo.id), ("remaining_qty", "=", True)]
         )
         self.assertEqual(found, expected)
+
+    def _l10n_ro_lot_move(self, product, src, dest, qty, lot_name, price=None):
+        """Move ``qty`` of one lot; a receipt without an order is valued at
+        the product cost, set to ``price``."""
+        if price is not None:
+            product.standard_price = price
+        vals = {
+            "product_id": product.id,
+            "product_uom_qty": qty,
+            "product_uom": product.uom_id.id,
+            "location_id": src.id,
+            "location_dest_id": dest.id,
+            "company_id": self.env.company.id,
+        }
+        move = self.env["stock.move"].create(vals)
+        move._action_confirm()
+        move._action_assign()
+        lot = self.env["stock.lot"].search(
+            [("product_id", "=", product.id), ("name", "=", lot_name)]
+        ) or self.env["stock.lot"].create({"name": lot_name, "product_id": product.id})
+        move.move_line_ids.unlink()
+        self.env["stock.move.line"].create(
+            {
+                "move_id": move.id,
+                "product_id": product.id,
+                "product_uom_id": product.uom_id.id,
+                "quantity": qty,
+                "lot_id": lot.id,
+                "location_id": src.id,
+                "location_dest_id": dest.id,
+            }
+        )
+        move.picked = True
+        move._action_done()
+        return move
+
+    def test_fifo_quant_value_lots_share_the_location_stack(self):
+        """Several lots of a product that is not valued per lot, in one
+        location: the quants share the location's FIFO value, they do not
+        each walk the stack from its oldest move."""
+        product = self.env["product.product"].create(
+            {
+                "name": "Product FIFO Lot",
+                "is_storable": True,
+                "categ_id": self.category_marfa_fifo.id,
+                "tracking": "lot",
+                "lot_valuated": False,
+            }
+        )
+        suppliers = self.env.ref("stock.stock_location_suppliers")
+        customers = self.env.ref("stock.stock_location_customers")
+        move_a = self._l10n_ro_lot_move(
+            product, suppliers, self.location, 8, "LOT-A", price=28.93
+        )
+        move_b = self._l10n_ro_lot_move(
+            product, suppliers, self.location, 20, "LOT-B", price=23.1125
+        )
+        moves_in = move_a | move_b
+
+        def check(expected):
+            quants = self.env["stock.quant"].search(
+                [
+                    ("product_id", "=", product.id),
+                    ("location_id", "=", self.location.id),
+                ]
+            )
+            self.assertEqual(len(quants), 2)
+            quants.invalidate_recordset(["value"])
+            moves_in.invalidate_recordset(["remaining_qty", "remaining_value"])
+            self.assertAlmostEqual(
+                sum(moves_in.mapped("remaining_value")), expected, places=2
+            )
+            self.assertAlmostEqual(sum(quants.mapped("value")), expected, places=2)
+            # one quant valued alone gets the same share as in the batch
+            for quant in quants:
+                value = quant.value
+                quant.invalidate_recordset(["value"])
+                self.assertAlmostEqual(
+                    self.env["stock.quant"].browse(quant.id).value, value, places=2
+                )
+
+        # 8 x 28.93 + 20 x 23.1125, not 8 x 28.93 counted for each lot
+        check(693.69)
+        # a delivery of lot B takes the oldest move of the location first
+        self._l10n_ro_lot_move(product, self.location, customers, 10, "LOT-B")
+        check(18 * 23.1125)

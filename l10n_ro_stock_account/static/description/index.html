@@ -564,6 +564,18 @@ Inventory Valuation reports drop from O(N) queries to O(distinct
 </div>
 </div>
 <div class="section" id="section-1">
+<h2>19.0.1.24.5 (2027-01-01)</h2>
+<ul class="simple">
+<li><strong>The lots of a product kept in one location no longer count the same
+cost twice.</strong> For a lot-tracked FIFO product not valued per lot, each
+lot’s quant was valued on its own from the oldest move of the
+location, so with several lots in stock the quants were worth more
+than the stock account. The location is now valued once and each quant
+takes its share by quantity, so the quants add up to the remaining
+value of the incoming moves.</li>
+</ul>
+</div>
+<div class="section" id="section-2">
 <h2>19.0.1.24.1 (2026-12-14)</h2>
 <ul class="simple">
 <li>Validating several transfers together: only the transfers holding
@@ -574,7 +586,7 @@ two places that compute it; a context key no longer lifts the access
 check on the manual value of a stock move.</li>
 </ul>
 </div>
-<div class="section" id="section-2">
+<div class="section" id="section-3">
 <h2>19.0.1.24.0 (2026-12-11)</h2>
 <ul class="simple">
 <li><strong>Unit Value</strong> on the stock move: what one unit stands at in the
@@ -584,7 +596,7 @@ unlike the unit price, and is shown in the move list and form to stock
 managers.</li>
 </ul>
 </div>
-<div class="section" id="section-3">
+<div class="section" id="section-4">
 <h2>19.0.1.23.1 (2026-12-10)</h2>
 <ul class="simple">
 <li><strong>A sale delivered on notice in several pickings leaves nothing on
@@ -595,7 +607,7 @@ the quantity delivered on notice so far, less what the earlier notices
 booked.</li>
 </ul>
 </div>
-<div class="section" id="section-4">
+<div class="section" id="section-5">
 <h2>19.0.1.21.2</h2>
 <ul class="simple">
 <li><strong>The negative stock compensation posts on the accounts of the move it
@@ -606,7 +618,7 @@ move’s Romanian type, in red when the move was overvalued, and takes
 <tt class="docutils literal">force_period_date</tt> as its date.</li>
 </ul>
 </div>
-<div class="section" id="section-5">
+<div class="section" id="section-6">
 <h2>19.0.1.11.0</h2>
 <ul class="simple">
 <li>Fix an internal transfer expensing the goods instead of handing them
@@ -661,7 +673,7 @@ extra one the button opened nothing at all. Both sets are listed now,
 covered by a test on a usage giving.</li>
 </ul>
 </div>
-<div class="section" id="section-6">
+<div class="section" id="section-7">
 <h2>19.0.1.8.0</h2>
 <ul class="simple">
 <li>Fix dropship moves retroactively repricing unrelated real stock of the
@@ -687,7 +699,7 @@ stock strictly from its own <tt class="docutils literal">total_value</tt>/<tt cl
 of which a dropship move ever touches.</li>
 </ul>
 </div>
-<div class="section" id="section-7">
+<div class="section" id="section-8">
 <h2>19.0.1.7.0</h2>
 <ul class="simple">
 <li>Fix missing stock valuation entries for dropshipped stock moves. A
@@ -718,7 +730,7 @@ deliberate regularisation entry if the accumulated balance is to be
 cleared.</li>
 </ul>
 </div>
-<div class="section" id="section-8">
+<div class="section" id="section-9">
 <h2>19.0.1.5.0</h2>
 <ul class="simple">
 <li>Keep the standard valuation for an internal transfer whose source
@@ -731,7 +743,7 @@ of credited, so the transfer deepened its negative balance instead of
 relieving it.</li>
 </ul>
 </div>
-<div class="section" id="section-9">
+<div class="section" id="section-10">
 <h2>19.0.1.3.0</h2>
 <ul class="simple">
 <li>Value an internal transfer at the cost the source warehouse actually
@@ -761,7 +773,7 @@ different mechanism: on this series the valuation layer is gone and
 the value lives on the move.</li>
 </ul>
 </div>
-<div class="section" id="section-10">
+<div class="section" id="section-11">
 <h2>19.0.1.1.1</h2>
 <ul class="simple">
 <li>Fix silent over-delivery in <tt class="docutils literal">stock_move._split_for_fifo_assignment</tt>:
@@ -786,7 +798,7 @@ instead of silently completing the transfer if the amount accounted
 for by the split still doesn’t match.</li>
 </ul>
 </div>
-<div class="section" id="section-11">
+<div class="section" id="section-12">
 <h2>19.0.1.0.0</h2>
 <ul class="simple">
 <li>Recognise the exchange rate difference on the 408 pivot (<em>Furnizori -
@@ -819,7 +831,7 @@ difference, whose liability arises at the invoice date - is taken at
 the invoice rate.</li>
 </ul>
 </div>
-<div class="section" id="section-12">
+<div class="section" id="section-13">
 <h2>19.0.0.26.1</h2>
 <ul class="simple">
 <li>Expose the <tt class="docutils literal">stock.move.l10n_ro_move_type</tt> selection as the module
@@ -828,7 +840,7 @@ duplicating the list. Up to 18.0 the same list was available as
 <tt class="docutils literal">VALUED_TYPE</tt> on <tt class="docutils literal">stock.valuation.layer</tt>. No functional change.</li>
 </ul>
 </div>
-<div class="section" id="section-13">
+<div class="section" id="section-14">
 <h2>19.0.0.25.1</h2>
 <ul class="simple">
 <li>Fix <tt class="docutils literal">IndexError: list index out of range</tt> in
@@ -843,7 +855,7 @@ the quantities are compared with the UoM rounding instead of raw
 floats.</li>
 </ul>
 </div>
-<div class="section" id="section-14">
+<div class="section" id="section-15">
 <h2>19.0.0.19.1</h2>
 <ul class="simple">
 <li>Fix
