@@ -20,7 +20,7 @@ The Romanian stock management report (*raport de gestiune*, form
 14-3-14) of a shop that keeps its stock at shelf price, VAT included.
 For a shop and a period it prints the opening balance, the entries and
 the exits document by document - receptions, transfers, price change
-minutes, the daily POS sales (Z), returns, inventory differences - and
+minutes, the POS sales of each session (Z), returns, inventory differences - and
 the closing balance. Under it, the retail accounts of the shop (371,
 378, 4428) are compared with the general ledger, each ledger row on the
 accounts its product actually hits, as mapped by the warehouse fiscal
@@ -35,3 +35,11 @@ is on the accounts, not a recalculation from today's prices.
 Retail columns on the Romanian storage sheet (fisa de magazie) are not
 implemented yet; the module already depends on `l10n_ro_stock_report` so
 they can be added here without moving anything.
+
+The POS sales of a session are split the way the storekeeper checks them
+against the register: the first line is what the till took, the sales of
+its X and Z report (with the Z number when the till's fiscal module keeps
+it on the session); then the services sold without stock, the promotions,
+the discounts given by hand, and the combo products unloaded
+below their shelf price. Together they make the shelf value
+of the goods that left, so the closing balance is the same.

@@ -84,10 +84,14 @@ class StockRetailManagementWizard(models.TransientModel):
         self.env["l10n.ro.retail.markup.line"].flush_model()
         # The till's session is on the picking only with point_of_sale
         # installed; without it no row is a POS sale.
+        picking = self.env["stock.picking"]
         pos_session = (
             SQL("sp.pos_session_id")
-            if "pos_session_id" in self.env["stock.picking"]._fields
+            if "pos_session_id" in picking._fields
             else SQL("NULL")
+        )
+        pos_order = (
+            SQL("sp.pos_order_id") if "pos_order_id" in picking._fields else SQL("NULL")
         )
         self.env.cr.execute(
             SQL(
@@ -98,6 +102,7 @@ class StockRetailManagementWizard(models.TransientModel):
                        + COALESCE(ml.vat, 0) AS retail_value,
                    sp.id AS picking_id, sp.name AS picking_name,
                    spt.code AS picking_code, %s AS pos_session_id,
+                   %s AS pos_order_id,
                    rp.name AS partner_name, src.usage AS src_usage,
                    dst.usage AS dst_usage
               FROM l10n_ro_retail_markup_line ml
@@ -111,6 +116,7 @@ class StockRetailManagementWizard(models.TransientModel):
              ORDER BY ml.date, ml.id
                 """,
                 pos_session,
+                pos_order,
                 self.warehouse_id.id,
                 self.company_id.id,
                 self.date_to,
@@ -140,8 +146,10 @@ class StockRetailManagementWizard(models.TransientModel):
         label = row["picking_name"] or ref
         if row["pos_session_id"]:
             if qty < 0:
-                day = fields.Date.to_string(row["date"])
-                return "pos_sale", ("pos_sale", day), day
+                # One line per session, as one Z report closes it; the label
+                # is the session's name, read once the documents are known.
+                session = row["pos_session_id"]
+                return "pos_sale", ("pos_sale", session), str(session)
             return "pos_return", ("pos_return", label), label
         code = row["picking_code"]
         if code == "incoming":
@@ -167,6 +175,10 @@ class StockRetailManagementWizard(models.TransientModel):
             "price_increase": self.env._("Price increase (PV)"),
             "correction_in": self.env._("Value correction"),
             "pos_sale": self.env._("POS sales (Z report)"),
+            "pos_services": self.env._("POS services and non-stock items"),
+            "pos_promotion": self.env._("POS discount (promotions)"),
+            "pos_discount": self.env._("POS discount (manual)"),
+            "pos_combo": self.env._("POS combo products unloaded"),
             "delivery": self.env._("Delivery"),
             "transfer_out": self.env._("Transfer out"),
             "supplier_return": self.env._("Return to supplier"),
@@ -199,22 +211,39 @@ class StockRetailManagementWizard(models.TransientModel):
                     "document": label,
                     "partner": row["partner_name"] or "",
                     "amount": 0.0,
+                    "pos_session": row["pos_session_id"],
+                    "pos_orders": set(),
+                    "session_pickings": False,
                 },
             )
             doc["date"] = max(doc["date"], row["date"])
             doc["amount"] += row["retail_value"]
+            if row["pos_order_id"]:
+                doc["pos_orders"].add(row["pos_order_id"])
+            elif row["pos_session_id"]:
+                # stock moved at closing: one transfer for the whole session
+                doc["session_pickings"] = True
 
         labels = self._kind_labels()
         entries, exits = [], []
         for doc in sorted(documents.values(), key=lambda d: (d["date"], d["document"])):
+            session_id = doc.pop("pos_session")
+            orders = doc.pop("pos_orders")
+            session_pickings = doc.pop("session_pickings")
             if currency.is_zero(doc["amount"]):
                 continue
+            doc["label"] = labels[doc["kind"]]
             if doc["kind"] in ENTRY_KINDS:
-                doc["label"] = labels[doc["kind"]]
                 entries.append(doc)
+                continue
+            doc["amount"] = -doc["amount"]
+            if doc["kind"] == "pos_sale":
+                exits.extend(
+                    self._pos_sale_lines(
+                        doc, session_id, orders, session_pickings, labels
+                    )
+                )
             else:
-                doc["label"] = labels[doc["kind"]]
-                doc["amount"] = -doc["amount"]
                 exits.append(doc)
         total_in = sum(d["amount"] for d in entries)
         total_out = sum(d["amount"] for d in exits)
@@ -230,6 +259,97 @@ class StockRetailManagementWizard(models.TransientModel):
             "ledger_closing": currency.round(ledger_closing),
             "reconciliation": self._reconciliation(closing_split),
         }
+
+    # -- POS sales split like the Z report ------------------------------
+    def _pos_sale_lines(self, doc, session_id, order_ids, session_pickings, labels):
+        """The exit of a session, split so its first line is the Z report.
+
+        The goods leave the shelf at their shelf price, and that is what 371
+        loses. What the till took -- the sales figure of the X and Z reports
+        -- is less by the promotions, the discounts given by hand and the
+        goods unloaded in a combo below their shelf price, and more by the
+        services, which have no shelf. Each comes on a line of its own; the
+        combo line takes whatever is left, so the lines still add up to the
+        shelf value and the closing balance does not move.
+        """
+        if "pos.session" not in self.env:
+            return [doc]
+        currency = self.company_id.currency_id
+        session = self.env["pos.session"].sudo().browse(session_id).exists()
+        if not session:
+            return [doc]
+        Order = self.env["pos.order"].sudo()
+        orders = Order.browse(list(order_ids))
+        if session_pickings:
+            orders |= session.order_ids
+        orders = orders.filtered(lambda order: order.amount_total >= 0)
+        split = self._pos_sale_split(orders)
+        base = {**doc, "document": self._pos_session_document(session), "partner": ""}
+        lines = [
+            {
+                **base,
+                "partner": self.env._("Collected at the closing of the till"),
+                "amount": currency.round(split["collected"]),
+            }
+        ]
+        for kind in ("pos_services", "pos_promotion", "pos_discount"):
+            amount = currency.round(split[kind])
+            if not currency.is_zero(amount):
+                lines.append(
+                    {**base, "kind": kind, "label": labels[kind], "amount": amount}
+                )
+        rest = currency.round(doc["amount"] - sum(line["amount"] for line in lines))
+        if not currency.is_zero(rest):
+            lines.append(
+                {
+                    **base,
+                    "kind": "pos_combo",
+                    "label": labels["pos_combo"],
+                    "amount": rest,
+                }
+            )
+        return lines
+
+    def _pos_session_document(self, session):
+        """The session's name, with the number of its Z report where the
+        till's fiscal module records it on the session."""
+        z_number = (
+            session["fiscool_z_report_number"]
+            if "fiscool_z_report_number" in session._fields
+            else False
+        )
+        if not z_number:
+            return session.name
+        return self.env._("%(session)s - Z no. %(z)s", session=session.name, z=z_number)
+
+    @api.model
+    def _pos_sale_split(self, orders):
+        """What the till took for ``orders``, and why it differs from the shelf.
+
+        ``collected`` is the total of the orders, VAT included -- the sales
+        of the Z report. ``pos_services`` takes off what was sold without
+        stock, ``pos_promotion`` adds back the reward lines of the loyalty
+        programs, ``pos_discount`` the percentage given by hand on a line.
+        """
+        lines = orders.lines
+        split = {
+            "collected": sum(orders.mapped("amount_total")),
+            "pos_services": 0.0,
+            "pos_promotion": 0.0,
+            "pos_discount": 0.0,
+        }
+        rewards = "is_reward_line" in lines._fields
+        for line in lines:
+            if rewards and line.is_reward_line:
+                split["pos_promotion"] -= line.price_subtotal_incl
+                continue
+            if not line.product_id.is_storable:
+                split["pos_services"] -= line.price_subtotal_incl
+                continue
+            if line.discount and line.discount < 100:
+                full = line.price_subtotal_incl / (1 - line.discount / 100)
+                split["pos_discount"] += full - line.price_subtotal_incl
+        return split
 
     def _reconciliation(self, shop_split):
         """Ledger against the general ledger for the accounts of the shop.
@@ -443,6 +563,7 @@ class StockRetailManagementWizard(models.TransientModel):
                     "partner": row["partner_name"] or "",
                     "amount": 0.0,
                     "pos_orders": set(),
+                    "pos_session": row["pos_session_id"],
                 },
             )
             doc["date"] = max(doc["date"], row["date"])
@@ -454,11 +575,14 @@ class StockRetailManagementWizard(models.TransientModel):
         entries, exits = [], []
         for doc in sorted(documents.values(), key=lambda d: (d["date"], d["document"])):
             orders = doc.pop("pos_orders")
+            session_id = doc.pop("pos_session")
             if currency.is_zero(doc["amount"]):
                 continue
             doc["label"] = labels[doc["kind"]]
             if doc["kind"] == "pos_sale":
                 doc["sales"] = currency.round(self._pos_sales_value(list(orders)))
+                session = self.env["pos.session"].sudo().browse(session_id)
+                doc["document"] = self._pos_session_document(session)
             if doc["kind"] in ENTRY_KINDS:
                 entries.append(doc)
             else:
