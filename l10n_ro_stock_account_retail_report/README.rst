@@ -56,12 +56,12 @@ The Romanian stock management report (*raport de gestiune*, form
 14-3-14) of a shop that keeps its stock at shelf price, VAT included.
 For a shop and a period it prints the opening balance, the entries and
 the exits document by document - receptions, transfers, price change
-minutes, the daily POS sales (Z), returns, inventory differences - and
-the closing balance. Under it, the retail accounts of the shop (371,
-378, 4428) are compared with the general ledger, each ledger row on the
-accounts its product actually hits, as mapped by the warehouse fiscal
-position. The paper ends with the signatures of the storekeeper and of
-accounting.
+minutes, the POS sales of each session (Z), returns, inventory
+differences - and the closing balance. Under it, the retail accounts of
+the shop (371, 378, 4428) are compared with the general ledger, each
+ledger row on the accounts its product actually hits, as mapped by the
+warehouse fiscal position. The paper ends with the signatures of the
+storekeeper and of accounting.
 
 All amounts are read from the markup ledger, so the report states what
 is on the accounts, not a recalculation from today's prices.
@@ -72,6 +72,14 @@ Storage sheet
 Retail columns on the Romanian storage sheet (fisa de magazie) are not
 implemented yet; the module already depends on ``l10n_ro_stock_report``
 so they can be added here without moving anything.
+
+The POS sales of a session are split the way the storekeeper checks them
+against the register: the first line is what the till took, the sales of
+its X and Z report (with the Z number when the till's fiscal module
+keeps it on the session); then the services sold without stock, the
+promotions, the discounts given by hand, and the combo products unloaded
+below their shelf price. Together they make the shelf value of the goods
+that left, so the closing balance is the same.
 
 **Table of contents**
 
@@ -91,9 +99,23 @@ Usage
   A shop kept at shelf price is reported from the retail markup ledger,
   VAT included. Any other shop is reported at cost, from the value of
   the stock moves that entered or left its locations: opening balance,
-  entries and exits per document (POS sales per day, with what the till
-  took for them), closing balance, and the stock accounts compared with
-  the general ledger.
+  entries and exits per document (POS sales per session, with what the
+  till took for them), closing balance, and the stock accounts compared
+  with the general ledger.
+
+Changelog
+=========
+
+19.0.1.4.0 (2027-01-02)
+-----------------------
+
+- POS sales are one line per session, as one Z report closes it, named
+  after the session and its Z number when the till records it.
+- In a shop kept at shelf price, the exit of a session is split: what
+  the till took (the sales of the X and Z report), the services sold
+  without stock, the promotions, the discounts given by hand, and the
+  combo products unloaded below their shelf price. The lines add up to
+  the shelf value, so the closing balance does not change.
 
 Bug Tracker
 ===========

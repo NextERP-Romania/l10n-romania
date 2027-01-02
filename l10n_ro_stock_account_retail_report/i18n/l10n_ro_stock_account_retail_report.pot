@@ -753,3 +753,39 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_ro_stock_account_retail_report.report_retail_management_document
 msgid "shared with other locations: compared for all of them"
 msgstr ""
+
+#. module: l10n_ro_stock_account_retail_report
+#. odoo-python
+#: code:addons/l10n_ro_stock_account_retail_report/wizard/retail_management_wizard.py:0
+msgid "POS services and non-stock items"
+msgstr ""
+
+#. module: l10n_ro_stock_account_retail_report
+#. odoo-python
+#: code:addons/l10n_ro_stock_account_retail_report/wizard/retail_management_wizard.py:0
+msgid "POS discount (promotions)"
+msgstr ""
+
+#. module: l10n_ro_stock_account_retail_report
+#. odoo-python
+#: code:addons/l10n_ro_stock_account_retail_report/wizard/retail_management_wizard.py:0
+msgid "POS discount (manual)"
+msgstr ""
+
+#. module: l10n_ro_stock_account_retail_report
+#. odoo-python
+#: code:addons/l10n_ro_stock_account_retail_report/wizard/retail_management_wizard.py:0
+msgid "POS combo products unloaded"
+msgstr ""
+
+#. module: l10n_ro_stock_account_retail_report
+#. odoo-python
+#: code:addons/l10n_ro_stock_account_retail_report/wizard/retail_management_wizard.py:0
+msgid "Collected at the closing of the till"
+msgstr ""
+
+#. module: l10n_ro_stock_account_retail_report
+#. odoo-python
+#: code:addons/l10n_ro_stock_account_retail_report/wizard/retail_management_wizard.py:0
+msgid "%(session)s - Z no. %(z)s"
+msgstr ""

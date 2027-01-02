@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 from datetime import date
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import UserError
@@ -90,11 +91,101 @@ class TestRetailManagementReport(TestRetailCommon):
             with self.subTest(expected=expected):
                 self.assertEqual(classify(self._row(**values))[0], expected)
 
-    def test_pos_sales_are_grouped_per_day(self):
+    def test_pos_sales_are_one_line_per_session(self):
+        """One session, one Z report: the sales of two sessions of the same
+        day are two lines, those of one session one."""
         classify = self.Wizard._classify
         first = classify(self._row(pos_session_id=1, quantity=-1, picking_name="A"))
-        second = classify(self._row(pos_session_id=2, quantity=-1, picking_name="B"))
-        self.assertEqual(first[1], second[1])
+        again = classify(self._row(pos_session_id=1, quantity=-1, picking_name="B"))
+        second = classify(self._row(pos_session_id=2, quantity=-1, picking_name="C"))
+        self.assertEqual(first[1], again[1])
+        self.assertNotEqual(first[1], second[1])
+
+    # -- POS sales split like the Z report --------------------------------
+    def _pos_session(self):
+        if "pos.session" not in self.env:
+            self.skipTest("point_of_sale is not installed")
+        # the test user keeps the shop, not the till
+        config = self.env["pos.config"].sudo().create({"name": "Casa MAG1"})
+        return self.env["pos.session"].sudo().create({"config_id": config.id})
+
+    def test_pos_sale_lines_start_with_the_z_report_and_add_up(self):
+        session = self._pos_session()
+        doc = {
+            "kind": "pos_sale",
+            "date": date(2026, 12, 31),
+            "document": str(session.id),
+            "partner": "",
+            "amount": 7317.05,
+            "label": "POS sales (Z report)",
+        }
+        split = {
+            "collected": 6957.98,
+            "pos_services": 0.0,
+            "pos_promotion": 317.08,
+            "pos_discount": 0.0,
+        }
+        wizard = self._wizard("2026-12-31", "2026-12-31")
+        with patch.object(type(wizard), "_pos_sale_split", return_value=split):
+            lines = wizard._pos_sale_lines(
+                doc, session.id, set(), True, wizard._kind_labels()
+            )
+        self.assertEqual(
+            [line["kind"] for line in lines],
+            ["pos_sale", "pos_promotion", "pos_combo"],
+        )
+        self.assertEqual(lines[0]["amount"], 6957.98)
+        self.assertTrue(lines[0]["document"].startswith(session.name))
+        # the free bags of a combo: what is left once the rest is explained
+        self.assertAlmostEqual(lines[2]["amount"], 41.99, places=2)
+        self.assertAlmostEqual(sum(line["amount"] for line in lines), 7317.05, places=2)
+
+    def test_pos_sale_split_reads_the_order_lines(self):
+        session = self._pos_session()
+        service = (
+            self.env["product.product"]
+            .sudo()
+            .create({"name": "Ambalare", "type": "service", "list_price": 5.0})
+        )
+
+        def line(product, qty, price, discount=0.0):
+            total = qty * price * (1 - discount / 100)
+            return (
+                0,
+                0,
+                {
+                    "product_id": product.id,
+                    "qty": qty,
+                    "price_unit": price,
+                    "discount": discount,
+                    "price_subtotal": total,
+                    "price_subtotal_incl": total,
+                    "tax_ids": [(6, 0, [])],
+                },
+            )
+
+        order = (
+            self.env["pos.order"]
+            .sudo()
+            .create(
+                {
+                    "session_id": session.id,
+                    "amount_tax": 0.0,
+                    "amount_total": 95.0,
+                    "amount_paid": 95.0,
+                    "amount_return": 0.0,
+                    "lines": [
+                        line(self.product_retail, 1, 100.0, discount=10.0),
+                        line(service, 1, 5.0),
+                    ],
+                }
+            )
+        )
+        split = self.Wizard._pos_sale_split(order)
+        self.assertAlmostEqual(split["collected"], 95.0)
+        self.assertAlmostEqual(split["pos_services"], -5.0)
+        self.assertAlmostEqual(split["pos_discount"], 10.0)
+        self.assertAlmostEqual(split["pos_promotion"], 0.0)
 
     # -- figures --------------------------------------------------------
     def test_balances_from_the_ledger(self):
