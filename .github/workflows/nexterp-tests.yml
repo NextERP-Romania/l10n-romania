@@ -50,7 +50,13 @@ jobs:
   test:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, nexterp-public]
-    container: ghcr.io/oca/oca-ci/py3.10-odoo19.0:latest
+    container:
+      image: ghcr.io/oca/oca-ci/py3.10-odoo19.0:latest
+      # Fara init, PID 1 din container e `tail -f /dev/null`, care nu culege
+      # procesele orfane: copiii Chrome raman zombie dupa fiecare tour, Odoo
+      # scrie "Killing chrome descendants-or-self ... (zombie)" ca WARNING,
+      # iar checklog pica jobul desi testele trec. --init pune tini ca PID 1.
+      options: --init
     name: test with Odoo (${{ matrix.shard }}/4)
     # Testele Odoo ruleaza intr-un singur proces, pe un singur nucleu, iar
     # nucleele serverului sunt lente: suita completa dura ~30 min. Modulele
