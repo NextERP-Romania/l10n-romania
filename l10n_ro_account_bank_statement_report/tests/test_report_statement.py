@@ -20,6 +20,11 @@ class TestReportStatement(AccountTestInvoicingCommon):
         cls.journal = cls.env["account.journal"].create(
             {"name": "Cash register", "code": "CSHT", "type": "cash"}
         )
+        # The report is read on the balances given here: a register that
+        # carries its opening balance over from the day before
+        # (l10n_ro_payment_to_statement) would replace them.
+        if "l10n_ro_auto_statement" in cls.journal._fields:
+            cls.journal.l10n_ro_auto_statement = False
 
     def _statement(self, balance_end_real):
         return self.env["account.bank.statement"].create(
